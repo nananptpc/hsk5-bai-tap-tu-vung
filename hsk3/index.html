@@ -118,12 +118,16 @@ function seedRnd(s){let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt
 function mix(arr,rnd=Math.random){const x=arr.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
 // Thứ tự một lần làm: danh sách [số câu gốc, thứ tự phương án]; câu trả lời lưu theo thứ tự này nên phải giữ nguyên tới khi nộp.
 const NOP={text:'',bank:[],ans:[],exp:[],lv:[],gl:[]};
-function order(b,day){
+function order(b,day,old){
   let ids=b.items.map((_,i)=>i);
-  if(day){const r=seedRnd(day+'#'+b.n),of=t=>mix(ids.filter(i=>b.items[i].t===t),r);const a=of(2).slice(0,4);ids=[...a,...of(3).slice(0,QN-a.length)]}// cả lớp cùng 10 câu trong ngày
+  if(b.bk){// có test bank: mỗi từ bốc một câu; quiz lấy 10 từ bất kỳ, làm lại thì tránh các câu vừa gặp
+    const G={},r=day?seedRnd(day+'#'+b.n):Math.random;ids.forEach(i=>(G[b.items[i].g[0]]=G[b.items[i].g[0]]||[]).push(i));
+    ids=mix(Object.values(G),r).slice(0,day?QN:999).map(g=>{const f=g.filter(i=>!(old||[]).includes(i));const c=f.length?f:g;return c[Math.floor(r()*c.length)]});
+  }else if(day){const r=seedRnd(day+'#'+b.n),of=t=>mix(ids.filter(i=>b.items[i].t===t),r);const a=of(2).slice(0,4);ids=[...a,...of(3).slice(0,QN-a.length)]}// cả lớp cùng 10 câu trong ngày
   const by=t=>mix(ids.filter(i=>b.items[i].t===t));
   return {i:[...by(2),...by(3)].map(i=>[i,mix([0,1,2,3])]),b:day?[]:mix(b.p.bank)};
 }
+const NC=b=>b.bk?b.nA+b.p.ans.length:total(b);// số câu một lần làm
 function view(b,o,day){
   if(!o)return b;
   return Object.assign({},b,{day:day||'',items:o.i.map(([i,p])=>{const it=b.items[i];return Object.assign({},it,{o:p.map(j=>it.o[j]),a:p.indexOf(it.a)})}),p:day?NOP:Object.assign({},b.p,{bank:o.b})});
@@ -146,7 +150,7 @@ let sst='',stm=0;
 function payload(){return {name:ST.name||'',days:ST.days||{},rec:ST.rec||{},att:(ST.att||[]).slice(-60),t:Date.now()}}
 let sending=false;
 async function sync(){
-  if(!ENDPOINT||sending)return;const q=ST.q||[];if(!q.length)return;
+  if(!ENDPOINT||sending)return;ST.q=(ST.q||[]).filter(x=>x.bai.includes('Quiz'));const q=ST.q;if(!q.length)return;
   sending=true;
   try{
     while(q.length){
@@ -155,9 +159,9 @@ async function sync(){
     }
   }catch(e){sst='err'}
   sending=false;
-  const el=document.getElementById('sst');if(el)el.innerHTML=sstHtml();
+  const el=document.getElementById('sst');if(el)el.innerHTML=sstHtml(!!el.dataset.nha);
 }
-function sstHtml(){if(ENDPOINT&&sst==='err')return '<span style="color:var(--bad)">Chưa gửi được kết quả cho cô (mất mạng?). Em mở lại trang khi có mạng, kết quả sẽ tự gửi.</span>';return sst==='ok'?'<span style="color:var(--ok)">✓ Kết quả của em đã được gửi cho cô.</span>':(DB?(ST.name.trim()?'Kết quả sẽ tự động gửi cho cô sau khi em nộp bài.':'Em nhập họ tên để kết quả được gửi cho cô.'):'Sau mỗi bài, em bấm “Sao chép mã kết quả” rồi gửi mã cho cô qua Zalo để cô theo dõi.')}
+function sstHtml(nha){if(nha&&DB)return 'Bài về nhà để em tự luyện, điểm không gửi cho cô.';if(ENDPOINT&&sst==='err')return '<span style="color:var(--bad)">Chưa gửi được kết quả cho cô (mất mạng?). Em mở lại trang khi có mạng, kết quả sẽ tự gửi.</span>';return sst==='ok'?'<span style="color:var(--ok)">✓ Điểm quiz của em đã được gửi cho cô.</span>':(DB?(ST.name.trim()?'Điểm quiz đầu giờ tự gửi cho cô khi em nộp. Bài về nhà không gửi.':'Em nhập họ tên trước khi làm bài nhé.'):'Sau mỗi bài, em bấm “Sao chép mã kết quả” rồi gửi mã cho cô qua Zalo để cô theo dõi.')}
 function code(){return 'HSK3:'+btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign(payload(),{att:(ST.att||[]).slice(-20)})))))}
 function summ(p){
   const D=p.days||{};const si=streakInfo(D);let dd=0;
@@ -192,7 +196,7 @@ async function teacher(){
   const ok=await Promise.race([READY,new Promise(r=>setTimeout(()=>r(false),10000))]);
   if(location.hash.slice(1)!=='giaovien')return;
   if(ok){try{const sn=await DB.collection('results').get();sn.docs.forEach(d=>{rows['db:'+d.id]=d.data()});msg='Đã tải '+sn.docs.length+' học sinh từ hệ thống.'}catch(e){msg='Chưa đọc được dữ liệu hệ thống: chỉ tài khoản chủ trang mới xem được.'}}
-  else msg=ENDPOINT?'Điểm học sinh tự gửi về Google Sheet của cô. Bảng dưới chỉ có các mã kết quả cô dán tay.':'Hiện các học sinh từ mã đã dán.';
+  else msg=ENDPOINT?'Điểm quiz đầu giờ tự gửi về Google Sheet của cô. Bảng dưới chỉ có các mã kết quả cô dán tay.':'Hiện các học sinh từ mã đã dán.';
   draw();
 }
 function veil(on,ms){clearTimeout(vt);document.body.classList.toggle('veil',on&&!!cur);if(on&&ms)vt=setTimeout(()=>veil(false),ms)}
@@ -254,7 +258,7 @@ function home(){
       const k=key(b)+(Z?'-quiz':''),r=Z?null:ST.rec[k],d=ST.draft[Z?k+':'+vnDay():k];
       let st=Z?'Nhập mã để làm':'Chưa làm',cl=Z?' quiz':'';
       if(Z&&d&&d.done){const s=score(view(b,d.o,vnDay()),d).s;st='✓ Hôm nay '+s+'/'+d.o.i.length;cl=' quiz done'}else if(Z&&d){st='Đang làm dở';cl=' quiz draft'}else if(r){st='✓ Tốt nhất '+r.best+'/'+r.total;cl=' done'}else if(d&&!d.done&&(Object.keys(d.a||{}).length||(d.b||[]).some(x=>x))){st='Đang làm dở';cl=' draft'}
-      h+='<button class="card'+cl+'" data-k="'+k+'"><b>'+BN(b)+'</b>'+(b.title?'<small>'+esc(b.title)+'</small>':'')+'<small>'+(Z?QN+' câu':(b.nA+b.nB)+' từ · '+total(b)+' câu')+'</small><div class="st">'+st+'</div></button>';
+      h+='<button class="card'+cl+'" data-k="'+k+'"><b>'+BN(b)+'</b>'+(b.title?'<small>'+esc(b.title)+'</small>':'')+'<small>'+(Z?QN+' câu':(b.nA+b.nB)+' từ · '+NC(b)+' câu')+'</small><div class="st">'+st+'</div></button>';
     }
     h+='</div>';
   }
@@ -264,7 +268,7 @@ function home(){
   $('#mn').onclick=()=>{MODE='nha';redraw()};$('#mq').onclick=()=>{MODE='quiz';redraw()};
   function redraw(){const y=scrollY;home();window.scrollTo(0,y);$(MODE==='quiz'?'#mq':'#mn').focus({preventScroll:true})}
 }
-function fresh(b,day){const d={a:{},b:day?[]:b.p.ans.map(()=>''),done:false};if(day||SHUF.has(b.n))d.o=order(b,day);return d}
+function fresh(b,day,old){const d={a:{},b:day?[]:b.p.ans.map(()=>''),done:false};if(day||SHUF.has(b.n))d.o=order(b,day,old);return d}
 let SRC=null,DK='';
 function openQuiz(b,day){
   SRC=b;DK=key(b)+(day?'-quiz:'+day:'');document.body.classList.add('prot');
@@ -289,10 +293,11 @@ function drawQuiz(){
       ['N','T','V'].map(l=>'<div>'+LVN[l]+': <b>'+sc.lv[l][0]+'/'+sc.lv[l][1]+'</b></div>').join('')+'</div>';
     if(sc.wrong.length){const seen=new Set();h+='<div class="rev"><h3>Từ cần ôn lại ('+sc.wrong.filter(g=>!seen.has(g[0])&&seen.add(g[0])).length+')</h3>'+[...new Set(sc.wrong.map(g=>g[0]))].map(w=>{const g=sc.wrong.find(x=>x[0]===w);return '<span><b>'+esc(g[0])+'</b> <span class="py">'+esc(g[1])+'</span> '+esc(g[3])+'</span>'}).join('')+'</div>'}
     else h+='<div class="rev" style="background:var(--okl)"><h3 style="color:var(--ok)">Chúc mừng, em làm đúng hết!</h3></div>';
-    h+='<div class="lb" style="margin-top:10px" id="sst">'+sstHtml()+'</div><div class="sticky-sub">'+(DB?'':'<button class="btn sec" id="cp">Sao chép mã kết quả</button>')+''+(qz?'':'<button class="btn" id="redo">Làm lại bài này</button>')+'<button class="btn sec" id="bk2">Về danh sách</button></div></div>';
+    h+='<div class="lb" style="margin-top:10px" id="sst"'+(qz?'':' data-nha="1"')+'>'+sstHtml(!qz)+'</div><div class="sticky-sub">'+(DB?'':'<button class="btn sec" id="cp">Sao chép mã kết quả</button>')+''+(qz?'':'<button class="btn" id="redo">Làm lại bài này</button>')+'<button class="btn sec" id="bk2">Về danh sách</button></div></div>';
   }else{
     h+='<h1>'+TT+'</h1><div class="sub">'+(qz?'Ngày '+vnShow(b.day):(b.nA+b.nB)+' từ')+' · '+T+' câu · làm hết rồi bấm “Nộp bài” ở cuối trang</div>';
   }
+  if(!qz&&SRC.bk&&!done)h+='<div class="ins">Mỗi từ có khoảng 10 câu trong ngân hàng đề. Mỗi lần làm lại, em sẽ gặp câu khác.</div>';
   let n=0;const s2=b.items.filter(x=>x.t===2),s3=b.items.filter(x=>x.t===3);
   const qhtml=it=>{
     const i=b.items.indexOf(it);n++;
@@ -340,7 +345,7 @@ function drawQuiz(){
   $('#bk').onclick=()=>{location.hash='home'};
   const bk2=$('#bk2');if(bk2)bk2.onclick=()=>{location.hash='home'};
   const cp=$('#cp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(code());cp.textContent='Đã sao chép'}catch(e){const t=document.createElement('textarea');t.className='cdt';t.readOnly=true;t.value=code();cp.after(t);t.select()}};
-  const rd=$('#redo');if(rd)rd.onclick=()=>{ST.draft[DK]=fresh(SRC);cur=view(SRC,ST.draft[DK].o);save();drawQuiz();window.scrollTo(0,0)};
+  const rd=$('#redo');if(rd)rd.onclick=()=>{ST.draft[DK]=fresh(SRC,'',(d.o?d.o.i:[]).map(x=>x[0]));cur=view(SRC,ST.draft[DK].o);save();drawQuiz();window.scrollTo(0,0)};
   if(!done){
     document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
       const i=+o.dataset.i,j=+o.dataset.j;d.a[i]=j;
@@ -365,7 +370,7 @@ function drawQuiz(){
     document.querySelectorAll('#bank span').forEach(s=>s.classList.toggle('u',used.has(s.dataset.w)));
   }
   function finish(){d.done=true;d.at=Date.now();const sc=score(b,d);
-    const dd=(ST.days=ST.days||{});const x=dd[dk(new Date())]||(dd[dk(new Date())]={n:0,s:0,t:0});x.n++;x.s+=sc.s;x.t+=T;(ST.att=ST.att||[]).push({k:k,s:sc.s,t:T,at:Date.now()});if(ENDPOINT){const si=streakInfo();let d7=0;for(let i=0;i<7;i++)if(ST.days[dayAgo(i)])d7++;(ST.q=ST.q||[]).push({name:ST.name.trim(),bai:'HSK3 · '+klabel(k),s:sc.s,t:T,N:sc.lv.N.join('/'),T:sc.lv.T.join('/'),V:sc.lv.V.join('/'),streak:si.cur,d7:d7,done:Object.keys(ST.rec).length+(qz||ST.rec[k]?0:1),at:new Date().toISOString(),day:dk(new Date())})}if(ST.att.length>60)ST.att=ST.att.slice(-60);
+    const dd=(ST.days=ST.days||{});const x=dd[dk(new Date())]||(dd[dk(new Date())]={n:0,s:0,t:0});x.n++;x.s+=sc.s;x.t+=T;(ST.att=ST.att||[]).push({k:k,s:sc.s,t:T,at:Date.now()});if(ENDPOINT&&qz){const si=streakInfo();let d7=0;for(let i=0;i<7;i++)if(ST.days[dayAgo(i)])d7++;(ST.q=ST.q||[]).push({name:ST.name.trim(),bai:'HSK3 · '+klabel(k),s:sc.s,t:T,N:sc.lv.N.join('/'),T:sc.lv.T.join('/'),V:sc.lv.V.join('/'),streak:si.cur,d7:d7,done:Object.keys(ST.rec).length+(qz||ST.rec[k]?0:1),at:new Date().toISOString(),day:dk(new Date())})}if(ST.att.length>60)ST.att=ST.att.slice(-60);
     const r=ST.rec[k];if(!qz&&(!r||sc.s>r.best))ST.rec[k]={best:sc.s,total:T};save();sync();drawQuiz();}
   function ask(left){
     const m=document.createElement('div');m.className='modal';
