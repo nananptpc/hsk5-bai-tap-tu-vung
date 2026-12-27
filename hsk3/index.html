@@ -139,7 +139,7 @@ function streakInfo(D){
   Object.keys(D).sort().forEach(k=>{run=prev&&Math.round((new Date(k)-new Date(prev))/864e5)===1?run+1:1;best=Math.max(best,run);prev=k});
   return {cur:c,best,today:!!D[dayAgo(0)]};
 }
-const ENDPOINT='';/* dán URL Apps Script vào đây */
+const ENDPOINT=location.hostname.endsWith('.github.io')?'https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec':'';/* dán URL Apps Script vào đây */
 let DB=ENDPOINT?true:null,UID=null;
 const READY=Promise.resolve(false);
 let sst='',stm=0;
@@ -192,7 +192,7 @@ async function teacher(){
   const ok=await Promise.race([READY,new Promise(r=>setTimeout(()=>r(false),10000))]);
   if(location.hash.slice(1)!=='giaovien')return;
   if(ok){try{const sn=await DB.collection('results').get();sn.docs.forEach(d=>{rows['db:'+d.id]=d.data()});msg='Đã tải '+sn.docs.length+' học sinh từ hệ thống.'}catch(e){msg='Chưa đọc được dữ liệu hệ thống: chỉ tài khoản chủ trang mới xem được.'}}
-  else msg='Hiện các học sinh từ mã đã dán.';
+  else msg=ENDPOINT?'Điểm học sinh tự gửi về Google Sheet của cô. Bảng dưới chỉ có các mã kết quả cô dán tay.':'Hiện các học sinh từ mã đã dán.';
   draw();
 }
 function veil(on,ms){clearTimeout(vt);document.body.classList.toggle('veil',on&&!!cur);if(on&&ms)vt=setTimeout(()=>veil(false),ms)}
@@ -365,7 +365,7 @@ function drawQuiz(){
     document.querySelectorAll('#bank span').forEach(s=>s.classList.toggle('u',used.has(s.dataset.w)));
   }
   function finish(){d.done=true;d.at=Date.now();const sc=score(b,d);
-    const dd=(ST.days=ST.days||{});const x=dd[dk(new Date())]||(dd[dk(new Date())]={n:0,s:0,t:0});x.n++;x.s+=sc.s;x.t+=T;(ST.att=ST.att||[]).push({k:k,s:sc.s,t:T,at:Date.now()});if(ENDPOINT){const si=streakInfo();let d7=0;for(let i=0;i<7;i++)if(ST.days[dayAgo(i)])d7++;(ST.q=ST.q||[]).push({name:ST.name.trim(),bai:klabel(k),s:sc.s,t:T,N:sc.lv.N.join('/'),T:sc.lv.T.join('/'),V:sc.lv.V.join('/'),streak:si.cur,d7:d7,done:Object.keys(ST.rec).length+(ST.rec[k]?0:1),at:new Date().toISOString(),day:dk(new Date())})}if(ST.att.length>60)ST.att=ST.att.slice(-60);
+    const dd=(ST.days=ST.days||{});const x=dd[dk(new Date())]||(dd[dk(new Date())]={n:0,s:0,t:0});x.n++;x.s+=sc.s;x.t+=T;(ST.att=ST.att||[]).push({k:k,s:sc.s,t:T,at:Date.now()});if(ENDPOINT){const si=streakInfo();let d7=0;for(let i=0;i<7;i++)if(ST.days[dayAgo(i)])d7++;(ST.q=ST.q||[]).push({name:ST.name.trim(),bai:'HSK3 · '+klabel(k),s:sc.s,t:T,N:sc.lv.N.join('/'),T:sc.lv.T.join('/'),V:sc.lv.V.join('/'),streak:si.cur,d7:d7,done:Object.keys(ST.rec).length+(qz||ST.rec[k]?0:1),at:new Date().toISOString(),day:dk(new Date())})}if(ST.att.length>60)ST.att=ST.att.slice(-60);
     const r=ST.rec[k];if(!qz&&(!r||sc.s>r.best))ST.rec[k]={best:sc.s,total:T};save();sync();drawQuiz();}
   function ask(left){
     const m=document.createElement('div');m.className='modal';
