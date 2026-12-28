@@ -20,6 +20,7 @@ img{max-width:100%;border-radius:8px;display:block;margin:0 auto 10px}
 .m2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.mL{position:sticky;top:50px}.m2 .igrid{grid-template-columns:repeat(2,1fr);margin-bottom:8px}.m2 .box{font-size:15px;padding:8px 10px}.m2 .q{margin-bottom:12px}.m2 .letters button{padding:6px 0;font-size:15px}.m2 .letters{gap:4px}
 .igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.igrid figure{margin:0;text-align:center}.igrid img{margin:0}.igrid figcaption{font-weight:bold;color:#b8326a}
 ruby{margin:0 1px}rt{font-size:.55em;color:#7a5564;font-weight:normal;user-select:none}
+.row3{grid-template-columns:repeat(3,1fr)}.row3 button{text-align:center;padding:10px 4px;line-height:1.9}
 #msg{position:fixed;left:0;right:0;bottom:0;text-align:center;background:#2b1a22;color:#fff;padding:8px;font-size:14px}
 #msg:empty{display:none}
 </style></head><body>
@@ -61,7 +62,7 @@ async function tick(){
 async function poll(){ try{await tick()}catch(e){say('Mất kết nối, đang thử lại…')} setTimeout(poll,3000+Math.random()*1000) }
 
 const dis=no=>st.locked[no]?'disabled':'';
-const opts=(no,o)=>'<div class="opts">'+o.map((x,i)=>`<button ${dis(no)} class="${mine[no]===L[i]?'sel':''}" data-no="${no}" data-v="${L[i]}">${L[i]}.　${E(x)}</button>`).join('')+'</div>';
+const opts=(no,o)=>'<div class="opts'+(E===rb?' row3':'')+'">'+o.map((x,i)=>`<button ${dis(no)} class="${mine[no]===L[i]?'sel':''}" data-no="${no}" data-v="${L[i]}">${L[i]}.　${E(x)}</button>`).join('')+'</div>';
 const letters=(no,n)=>'<div class="letters">'+[...L.slice(0,n)].map(k=>`<button ${dis(no)} class="${mine[no]===k?'sel':''}" data-no="${no}" data-v="${k}">${k}</button>`).join('')+'</div>';
 const text=(no,rows,ph)=>`<textarea id="t${no}" rows="${rows}" ${dis(no)} placeholder="${esc(ph)}">${esc(mine[no]||'')}</textarea><button class="pri" ${dis(no)} data-send="${no}">Gửi bài</button>`;
 const q=(no,title,body)=>`<div class="q"><p><b>${+no}.</b> ${E(title)}${st.locked[no]?' 🔒':''}</p>${body}</div>`;

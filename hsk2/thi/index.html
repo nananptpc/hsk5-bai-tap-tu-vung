@@ -2,6 +2,9 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Đề mô phỏng HSK2 (3.0) · làm ở nhà</title>
 <style>
+#play{margin-bottom:18px}#quit{margin-top:22px}.trio,.m2{margin-top:4px}
+.row3{grid-template-columns:repeat(3,1fr)}.row3 button{text-align:center;padding:10px 4px;line-height:1.9}
+
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.trio button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}.trio b{font-size:22px}.trio img{margin:0;width:100%}
 .m2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.mL{position:sticky;top:58px}.m2 .igrid{grid-template-columns:repeat(2,1fr);margin-bottom:8px}.m2 .box{font-size:15px;padding:8px 10px}.m2 .q{margin-bottom:12px}.m2 .letters button{padding:6px 0;font-size:15px}.m2 .letters{gap:4px}
 .igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.igrid figure{margin:0;text-align:center}.igrid img{margin:0}.igrid figcaption{font-weight:bold;color:#b8326a}
@@ -75,9 +78,9 @@ function choose(){
 }
 
 // ---- vẽ câu hỏi ----
-function choice(no,o,key,show,letters){
+function choice(no,o,key,show,letters,row){
   const n=letters||o.length;
-  return `<div class="${letters?'letters':'opts'}">`+Array.from({length:n},(_,i)=>{const k=L[i]; let c=A[no]===k?'sel':''; if(show){ if(k===key)c='ok'; else if(A[no]===k)c='no' }
+  return `<div class="${letters?'letters':row?'opts row3':'opts'}">`+Array.from({length:n},(_,i)=>{const k=L[i]; let c=A[no]===k?'sel':''; if(show){ if(k===key)c='ok'; else if(A[no]===k)c='no' }
     return `<button class="${c}" ${show?'disabled':''} data-no="${no}" data-v="${k}">${letters?k:k+'.　'+rb(o[i])}</button>`}).join('')+'</div>';
 }
 const qbox=(no,title,body,note)=>`<div class="q"><p><b>${no}.</b> ${rb(title)}</p>${body}${note?`<div class="note">${esc(note)}</div>`:''}</div>`;
@@ -94,10 +97,10 @@ function block(s,show){
     h=`<div class="m2"><div class="mL">`+(s.ex?`<div class="box">例如：${rb(s.ex[0])}　→　${esc(s.ex[1])}</div>`:'')+left+`</div><div class="mR">`
       +s.items.map((t,i)=>qbox(n+i,t,choice(n+i,null,s.keys[i],show,s.nopt||6),'')+sc(s.lines&&s.lines[i])).join('')+`</div></div>`;
   }
-  if(s.type==='one') h=(show?`<div class="box">${s.q.lines.map(esc).join('\n')}\n问：${esc(s.q.q)}</div>`:'')+qbox(n,'',choice(n,s.q.o,s.q.a,show),'');
+  if(s.type==='one') h=(show?`<div class="box">${s.q.lines.map(esc).join('\n')}\n问：${esc(s.q.q)}</div>`:'')+qbox(n,'',choice(n,s.q.o,s.q.a,show,0,1),'');
   if(s.type==='bank') h=`<div class="box">${s.words.map((w,i)=>L[i]+' '+rb(w)).join('　')}</div>`+(s.ex?`<div class="box">例如：${fillTxt(s.ex[0],s.words[L.indexOf(s.ex[1])])}</div>`:'')+(s.ins?`<p>${esc(s.ins)}</p>`:'')
     +s.items.map((x,i)=>`<div class="q"><p><b>${n+i}.</b> ${fillTxt(x[0],show?s.words[L.indexOf(x[1])]:'')}</p>${choice(n+i,null,x[1],show,6)}${show&&x[2]?`<div class="note">${esc(x[2])}</div>`:''}</div>`).join('');
-  if(s.type==='short') h=`<div class="box">${rb(s.p)}</div>`+qbox(n,'★ '+s.q,choice(n,s.o,s.a,show),'');
+  if(s.type==='short') h=`<div class="box">${rb(s.p)}</div>`+qbox(n,'★ '+s.q,choice(n,s.o,s.a,show,0,1),'');
   if(s.type==='fill') h=`<p>Điền một chữ Hán theo pinyin gợi ý.</p>`+s.items.map((x,i)=>{const no=n+i, ok=show&&(A[no]||'').trim()===x.k;
     return `<div class="q"><p><b>${no}.</b> ${rb(x.b)} （　　）<small>${esc(x.py)}</small> ${rb(x.a)}</p><input data-t="${no}" maxlength="3" ${show?'disabled':''} value="${esc(A[no]||'')}" placeholder="Gõ 1 chữ Hán" style="${show?(ok?'border-color:#1d7a46':'border-color:#c0262d'):''}">${show?`<div class="note">Đáp án: ${esc(x.k)}</div>`:''}</div>`}).join('');
   return h;
