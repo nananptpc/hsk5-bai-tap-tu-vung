@@ -122,7 +122,7 @@ function summ(p){
   const at=p.att||[];const T=at.reduce((a,x)=>a+x.t,0);
   return {si,dd,av:T?Math.round(at.reduce((a,x)=>a+x.s,0)*100/T):0,last:Object.keys(D).sort().pop()||'—',done:Object.keys(p.rec||{}).length,n:at.length};
 }
-const klabel=k=>{const m=/m(\d)-b(\d+)/.exec(k);return m?'模拟 ('+m[1]+') · Buổi '+(+m[2]):k};
+const klabel=k=>{const m=/m(\d)-b(\d+)/.exec(k);return m?(m[1]==='3'?'Giáo trình 5上 · Bài ':'模拟 ('+m[1]+') · Buổi ')+(+m[2]):k};
 async function teacher(){
   cur=null;document.body.classList.remove('prot');document.title='Giáo viên · HSK5';
   let rows={},msg='Đang tải…',open=null;
@@ -160,6 +160,8 @@ const LVN={N:'nhận biết',T:'thông hiểu',V:'vận dụng'};
 const key=b=>'m'+b.e+'-b'+String(b.n).padStart(2,'0');
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)ST=Object.assign(ST,s)}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}try{window.claude?.hot?.snapshot(()=>({ST}))}catch(e){}}
+const EN=b=>b.e===3?'Giáo trình 5上':'模拟 ('+b.e+')';
+const BN=b=>(b.e===3?'Bài ':'Buổi ')+b.n;
 const total=b=>b.items.length+b.p.ans.length;
 function route(){
   veil(false);
@@ -168,19 +170,19 @@ function route(){
 }
 function home(){
   cur=null;document.body.classList.remove('prot');document.title='HSK5 · Bài tập từ vựng 模拟';
-  let h='<h1>HSK5 · Bài tập từ vựng</h1><div class="sub">Chọn một buổi để làm bài. Mỗi buổi gồm 3 dạng: phân biệt từ dễ nhầm · điền từ vào câu · điền từ vào đoạn văn.</div>';
+  let h='<h1>HSK5 · Bài tập từ vựng</h1><div class="sub">Chọn một bài hoặc một buổi để làm. Mỗi phần gồm 3 dạng: phân biệt từ dễ nhầm · điền từ vào câu · điền từ vào đoạn văn.</div>';
   h+='<div class="who"><label for="nm">Họ tên:</label><input id="nm" placeholder="Nhập họ tên của em" value="'+esc(ST.name)+'"></div>';
   const si=streakInfo();let cal='';
   for(let i=27;i>=0;i--){const x=ST.days?.[dayAgo(i)];cal+='<i class="'+(x?(x.n>1?'d2':'d1'):'')+(i===0?' t':'')+'" title="'+dayAgo(i)+'"></i>'}
   h+='<div class="sk"><div class="top"><div style="text-align:center"><div class="fire">'+si.cur+' ngày</div><div class="lb">chuỗi học liên tiếp</div></div><div style="text-align:center"><div class="fire" style="color:var(--teal-d)">'+si.best+'</div><div class="lb">kỷ lục</div></div><div style="flex:1;min-width:200px;font-size:15px">'+(si.today?'Hôm nay em đã học rồi. Giữ vững nhé!':(si.cur?'Hôm nay chưa học, nộp một buổi để giữ chuỗi '+si.cur+' ngày.':'Nộp một buổi bài tập để bắt đầu chuỗi học mới.'))+'</div></div><div class="cal">'+cal+'</div><div class="lb" style="text-align:center">28 ngày gần nhất (ô viền hồng là hôm nay; mỗi ngày nộp ít nhất một buổi là tính một ngày học)</div><div class="lb" id="sst" style="text-align:center;margin-top:8px">'+sstHtml()+'</div></div>';
-  for(const e of [1,2]){
+  for(const e of [3,1,2]){
     const bs=DATA.filter(x=>x.e===e);
-    h+='<h2 class="ex">模拟 ('+e+') · '+bs.length+' buổi · '+bs.reduce((s,b)=>s+b.nA+b.nB,0)+' từ</h2><div class="grid">';
+    h+='<h2 class="ex">'+(e===3?'Giáo trình HSK5 上 · '+bs.length+' bài · ':'模拟 ('+e+') · '+bs.length+' buổi · ')+bs.reduce((s,b)=>s+b.nA+b.nB,0)+' từ</h2><div class="grid">';
     for(const b of bs){
       const k=key(b),r=ST.rec[k],d=ST.draft[k];
       let st='Chưa làm',cl='';
       if(r){st='✓ Tốt nhất '+r.best+'/'+r.total;cl=' done'}else if(d&&!d.done&&(Object.keys(d.a||{}).length||(d.b||[]).some(x=>x))){st='Đang làm dở';cl=' draft'}
-      h+='<button class="card'+cl+'" data-k="'+k+'"><b>Buổi '+b.n+'</b><small>'+(b.nA+b.nB)+' từ · '+total(b)+' câu</small><div class="st">'+st+'</div></button>';
+      h+='<button class="card'+cl+'" data-k="'+k+'"><b>'+BN(b)+'</b>'+(b.title?'<small>'+esc(b.title)+'</small>':'')+'<small>'+(b.nA+b.nB)+' từ · '+total(b)+' câu</small><div class="st">'+st+'</div></button>';
     }
     h+='</div>';
   }
@@ -192,7 +194,7 @@ function fresh(b){return {a:{},b:b.p.ans.map(()=>''),done:false}}
 function openQuiz(b){
   cur=b;document.body.classList.add('prot');const k=key(b);
   if(!ST.draft[k])ST.draft[k]=fresh(b);
-  document.title='Buổi '+b.n+' · 模拟 ('+b.e+')';
+  document.title=BN(b)+' · '+EN(b);
   drawQuiz();
 }
 function answered(b,d){return Object.keys(d.a).length+d.b.filter(x=>x).length}
@@ -204,16 +206,16 @@ function score(b,d){
 }
 function drawQuiz(){
   const b=cur,k=key(b),d=ST.draft[k],done=d.done,T=total(b);
-  let h='<div class="bar"><div class="row"><button class="back" id="bk">← Các buổi</button><div class="t">Buổi '+b.n+' · 模拟 ('+b.e+')</div><div class="c" id="cnt"></div></div><div class="prog"><i id="pg"></i></div></div>';
+  let h='<div class="bar"><div class="row"><button class="back" id="bk">← Các buổi</button><div class="t">'+BN(b)+' · '+EN(b)+'</div><div class="c" id="cnt"></div></div><div class="prog"><i id="pg"></i></div></div>';
   if(done){
     const sc=score(b,d);
-    h+='<div class="res-box"><div class="nm">'+(ST.name?esc(ST.name)+' · ':'')+'Buổi '+b.n+' · 模拟 ('+b.e+') · '+new Date(d.at||Date.now()).toLocaleDateString('vi-VN')+'</div><div class="big">'+sc.s+' / '+T+'</div><div>'+Math.round(sc.s*100/T)+'% câu đúng</div><div class="lvs">'+
+    h+='<div class="res-box"><div class="nm">'+(ST.name?esc(ST.name)+' · ':'')+BN(b)+' · '+EN(b)+' · '+new Date(d.at||Date.now()).toLocaleDateString('vi-VN')+'</div><div class="big">'+sc.s+' / '+T+'</div><div>'+Math.round(sc.s*100/T)+'% câu đúng</div><div class="lvs">'+
       ['N','T','V'].map(l=>'<div>'+LVN[l]+': <b>'+sc.lv[l][0]+'/'+sc.lv[l][1]+'</b></div>').join('')+'</div>';
     if(sc.wrong.length){const seen=new Set();h+='<div class="rev"><h3>Từ cần ôn lại ('+sc.wrong.filter(g=>!seen.has(g[0])&&seen.add(g[0])).length+')</h3>'+[...new Set(sc.wrong.map(g=>g[0]))].map(w=>{const g=sc.wrong.find(x=>x[0]===w);return '<span><b>'+esc(g[0])+'</b> <span class="py">'+esc(g[1])+'</span> '+esc(g[3])+'</span>'}).join('')+'</div>'}
     else h+='<div class="rev" style="background:var(--okl)"><h3 style="color:var(--ok)">Chúc mừng, em làm đúng hết!</h3></div>';
-    h+='<div class="lb" style="margin-top:10px" id="sst">'+sstHtml()+'</div><div class="sticky-sub">'+(DB?'':'<button class="btn sec" id="cp">Sao chép mã kết quả</button>')+'<button class="btn" id="redo">Làm lại buổi này</button><button class="btn sec" id="bk2">Về danh sách</button></div></div>';
+    h+='<div class="lb" style="margin-top:10px" id="sst">'+sstHtml()+'</div><div class="sticky-sub">'+(DB?'':'<button class="btn sec" id="cp">Sao chép mã kết quả</button>')+'<button class="btn" id="redo">Làm lại phần này</button><button class="btn sec" id="bk2">Về danh sách</button></div></div>';
   }else{
-    h+='<h1>Buổi '+b.n+' · 模拟 ('+b.e+')</h1><div class="sub">'+(b.nA+b.nB)+' từ · '+T+' câu · làm hết rồi bấm “Nộp bài” ở cuối trang</div>';
+    h+='<h1>'+BN(b)+' · '+EN(b)+'</h1><div class="sub">'+(b.nA+b.nB)+' từ · '+T+' câu · làm hết rồi bấm “Nộp bài” ở cuối trang</div>';
   }
   let n=0;const s2=b.items.filter(x=>x.t===2),s3=b.items.filter(x=>x.t===3);
   const qhtml=it=>{
@@ -227,16 +229,16 @@ function drawQuiz(){
     let fb='';
     if(done){
       const ok=sel===it.a;
-      fb='<div class="fb '+(ok?'ok':'no')+'"><span class="v">'+(ok?'✓ Đúng':(sel===undefined?'✗ Chưa chọn':'✗ Sai'))+' — đáp án '+'ABCD'[it.a]+'. '+esc(it.o[it.a])+'</span><br>'+esc(it.x)+'<br>Từ mục tiêu: <b>'+esc(it.g[0])+'</b> <span class="py">'+esc(it.g[1])+'</span> ('+esc(it.g[2])+') '+esc(it.g[3])+'<br><span class="cs">'+esc(it.q.replace('____',it.o[it.a]))+'</span></div>';
+      fb='<div class="fb '+(ok?'ok':'no')+'"><span class="v">'+(ok?'✓ Đúng':(sel===undefined?'✗ Chưa chọn':'✗ Sai'))+' — đáp án '+'ABCD'[it.a]+'. '+esc(it.o[it.a])+'</span><br>'+esc(it.x)+'<br>Từ mục tiêu: <b>'+esc(it.g[0])+'</b> <span class="py">'+esc(it.g[1])+'</span> ('+esc(it.g[2])+') '+esc(it.g[3])+'<br><span class="cs">'+esc(it.q.split('____').join(it.o[it.a]))+'</span></div>';
     }
     return '<div class="q'+(done?(sel===it.a?' ok':' no'):'')+'"><div class="qs"><span class="qn">'+n+'.</span>'+esc(it.q)+(done?'<span class="lv">'+LVN[it.l]+'</span>':'')+'</div><div class="opts">'+o+'</div>'+fb+'</div>';
   };
   h+='<h2 class="ex">Dạng 1 · Phân biệt từ dễ nhầm</h2><div class="ins">Chọn từ thích hợp nhất để hoàn thành câu.</div>'+s2.map(qhtml).join('');
   h+='<h2 class="ex">Dạng 2 · Điền từ vào câu</h2><div class="ins">Mỗi câu có một chỗ trống. Chọn A, B, C hoặc D.</div>'+s3.map(qhtml).join('');
   // dạng 3
-  const P=b.p,nb=P.ans.length,CIR='①②③④⑤⑥⑦⑧⑨⑩';
+  const P=b.p,nb=P.ans.length,CIR='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
   h+='<h2 class="ex">Dạng 3 · Điền từ vào đoạn văn</h2><div class="ins">Chọn từ trong ngân hàng từ cho chỗ trống ①–'+CIR[nb-1]+'. Mỗi từ dùng một lần; có '+(P.bank.length-nb)+' từ thừa.</div>';
-  h+='<div class="bank" id="bank">'+P.bank.map((w,i)=>'<span data-w="'+esc(w)+'"><b>'+'ABCDEFGHIJKL'[i]+'.</b>'+esc(w)+'</span>').join('')+'</div>';
+  h+='<div class="bank" id="bank">'+P.bank.map((w,i)=>'<span data-w="'+esc(w)+'"><b>'+'ABCDEFGHIJKLMNOP'[i]+'.</b>'+esc(w)+'</span>').join('')+'</div>';
   const parts=P.text.split('____');let ph='';
   parts.forEach((t,i)=>{
     ph+=esc(t);
@@ -245,7 +247,7 @@ function drawQuiz(){
         const ok=d.b[i]===P.ans[i];
         ph+='<span class="num">'+CIR[i]+'</span><span class="res '+(ok?'ok':'no')+'">'+(ok?esc(P.ans[i]):'<s>'+esc(d.b[i]||'—')+'</s><b>'+esc(P.ans[i])+'</b>')+'</span>';
       }else{
-        ph+='<span class="num">'+CIR[i]+'</span><select data-bi="'+i+'" class="'+(d.b[i]?'':'empty')+'"><option value="">　　</option>'+P.bank.map((w,j)=>'<option value="'+esc(w)+'"'+(d.b[i]===w?' selected':'')+'>'+'ABCDEFGHIJKL'[j]+'. '+esc(w)+'</option>').join('')+'</select>';
+        ph+='<span class="num">'+CIR[i]+'</span><select data-bi="'+i+'" class="'+(d.b[i]?'':'empty')+'"><option value="">　　</option>'+P.bank.map((w,j)=>'<option value="'+esc(w)+'"'+(d.b[i]===w?' selected':'')+'>'+'ABCDEFGHIJKLMNOP'[j]+'. '+esc(w)+'</option>').join('')+'</select>';
       }
     }
   });
