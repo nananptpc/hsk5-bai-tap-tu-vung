@@ -23,11 +23,39 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px soli
 nav:empty{display:none}nav button{flex:1;max-width:220px}
 audio{display:none}
 .err{color:#c0262d}
+ruby{margin:0 1px}rt{font-size:.55em;line-height:1.2;color:#7a5564;font-family:'American Typewriter',serif;font-weight:normal;user-select:none}
+.marked{line-height:2}
+button.ok rt,button.no rt,button.sel rt{color:#fff}
 </style></head><body>
 <header><span id="head">Đề thi thử HSK4 (3.0)</span><b id="clock"></b></header>
 <main id="main"></main><nav id="nav"></nav><audio id="au" preload="auto"></audio>
 <script>
 const ENDPOINT='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec', EXAMS=["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11"], L="ABCDEF", LISTEN_END=32, RW_MIN=65;
+// Gắn pinyin trên đầu từng từ. PY = [[[từ, pinyin], …], …] (mỗi phần tử là một chuỗi trong đề)
+const makePinyin=PY=>{
+  const HAN=/[\u4e00-\u9fff]/, full=new Map(), first={}, cnt={}, dict={};
+  for(const t of PY){ const s=t.map(x=>x[0]).join(''); full.set(s,t); (first[s[0]]=first[s[0]]||[]).push(s);
+    for(const [w,p] of t) if(p){ cnt[w]=cnt[w]||{}; cnt[w][p]=(cnt[w][p]||0)+1 } }
+  for(const k in first) first[k].sort((a,b)=>b.length-a.length);
+  for(const w in cnt) dict[w]=Object.keys(cnt[w]).sort((a,b)=>cnt[w][b]-cnt[w][a])[0];
+  function split(s){ const out=[]; let i=0;
+    while(i<s.length){
+      const k=(first[s[i]]||[]).find(k=>k.length>1&&s.startsWith(k,i));
+      if(k){ out.push(...full.get(k)); i+=k.length; continue }
+      let n=Math.min(6,s.length-i); while(n>0&&!dict[s.substr(i,n)])n--;
+      const w=s.substr(i,n||1); out.push([w,dict[w]||'']); i+=w.length }
+    return out }
+  return root=>{ const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), nodes=[];
+    while(walk.nextNode()){ const n=walk.currentNode, el=n.parentElement;
+      if(HAN.test(n.nodeValue)&&!el.closest('textarea,option,ruby')){ const note=el.closest('.note'); if(!note||/^参考/.test(note.textContent))nodes.push(n) } }
+    for(const n of nodes){ const span=document.createElement('span');
+      for(const [w,p] of split(n.nodeValue)){ if(!p){span.append(w);continue}
+        const r=document.createElement('ruby'), rt=document.createElement('rt'); rt.textContent=p; r.append(w,rt); span.append(r) }
+      n.replaceWith(span) } };
+};
+let pinyinize=null;
+// đánh pinyin cho những phần đã hiện đáp án
+const mark=els=>{ pinyinize=pinyinize||makePinyin(D.py); els.forEach(e=>{e.classList.add('marked');pinyinize(e)}) };
 const $=s=>document.querySelector(s), main=$('#main'), nav=$('#nav'), au=$('#au');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -50,7 +78,7 @@ function home(){
     if(!name||!code){$('#err').textContent='Em nhập đủ họ tên và mã nhé.';return}
     store.set('thi_name',name); $('#err').textContent='Đang mở đề…';
     let pack; try{pack=await fetch(`de${num}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('#err').textContent='Không tải được đề, em kiểm tra mạng nhé.';return}
-    D=null; for(const k of ['luyen','thi']){ try{D=await open_(pack[k],code);access=k;break}catch(e){} }
+    D=null; pinyinize=null; for(const k of ['luyen','thi']){ try{D=await open_(pack[k],code);access=k;break}catch(e){} }
     if(!D){$('#err').textContent='Mã không đúng với đề này.';return}
     au.src=`audio/${num}.mp3`; choose();
   };
@@ -101,6 +129,7 @@ function drawP(){
   const all=slides(); page=Math.max(0,Math.min(all.length-1,page)); const s=all[page]; au.pause(); stopAt=null;
   $('#head').textContent=`Đề ${num} · Tự luyện · ${page+1}/${all.length}`;
   main.innerHTML=(s.t?`<button class="pri wide" id="play">▶ Nghe (hoặc nghe lại)</button><p></p>`:'')+block(s,seen[page])+`<button class="wide" id="quit">← Về trang chọn chế độ</button>`;
+  if(seen[page])mark([main]);
   nav.innerHTML=`<button id="prev">← Trước</button><button class="pri" id="see">${seen[page]?'Làm lại câu này':'Kiểm tra'}</button><button id="next">Sau →</button>`;
   if(s.t)$('#play').onclick=()=>clip(s.t[0],s.t[1]);
   $('#prev').onclick=()=>{page--;drawP();scrollTo(0,0)}; $('#next').onclick=()=>{page++;drawP();scrollTo(0,0)};
@@ -149,7 +178,7 @@ function result(){
   const {l,r}=score(); $('#head').textContent=`Đề ${num} · Kết quả`; $('#clock').textContent='';
   main.innerHTML=`<h1>${l+r} / 64 câu đúng</h1><p>Nghe ${l}/32 · Đọc ${r}/32 · Phần viết cô chấm.</p><p id="sst">${sent?'✓ Cô đã nhận được bài của em.':''}</p>${sent?'':'<button class="wide" id="again">Gửi lại</button>'}<h2>Xem lại bài</h2>`
     +slides().map(s=>(s.t?`<button data-a="${s.t[0]}" data-b="${s.t[1]}">▶ Nghe lại</button><p></p>`:'')+block(s,true)).join('');
-  nav.innerHTML=`<button id="quit">← Chọn đề khác</button>`; $('#quit').onclick=()=>{mode='';home()};
+  mark([main]); nav.innerHTML=`<button id="quit">← Chọn đề khác</button>`; $('#quit').onclick=()=>{mode='';home()};
   if($('#again'))$('#again').onclick=send;
 }
 main.addEventListener('click',e=>{
