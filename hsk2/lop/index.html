@@ -16,7 +16,8 @@ button:disabled{cursor:default;opacity:.65}
 .q{margin:0 0 22px}.q p{margin-bottom:8px}
 .box{background:#fbe3ec;border-radius:12px;padding:12px 14px;margin-bottom:16px;white-space:pre-line}
 img{max-width:100%;border-radius:8px;display:block;margin:0 auto 10px}
-.trio{display:grid;gap:10px;margin-bottom:6px}.trio button{display:flex;align-items:center;gap:14px;padding:6px 12px}.trio b{font-size:22px;min-width:24px}.trio img{margin:0;max-height:120px;width:auto}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.trio button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}.trio b{font-size:22px}.trio img{margin:0;width:100%}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.mL{position:sticky;top:50px}.m2 .igrid{grid-template-columns:repeat(2,1fr);margin-bottom:8px}.m2 .box{font-size:15px;padding:8px 10px}.m2 .q{margin-bottom:12px}.m2 .letters button{padding:6px 0;font-size:15px}.m2 .letters{gap:4px}
 .igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.igrid figure{margin:0;text-align:center}.igrid img{margin:0}.igrid figcaption{font-weight:bold;color:#b8326a}
 ruby{margin:0 1px}rt{font-size:.55em;color:#7a5564;font-weight:normal;user-select:none}
 #msg{position:fixed;left:0;right:0;bottom:0;text-align:center;background:#2b1a22;color:#fff;padding:8px;font-size:14px}
@@ -80,8 +81,8 @@ function draw(){
   if(s.type==='match'){
     const left=s.imgs?'<div class="igrid">'+s.imgs.map((n,i)=>`<figure><img src="${esc(s.base+n)}" alt=""><figcaption>${L[i]}</figcaption></figure>`).join('')+'</div>'
       :'<p class="box">'+s.words.map((w,i)=>L[i]+'　'+E(w)).join('\n')+'</p>';
-    h=(s.imgs&&!s.items[0]?'<p class="box">🎧 Nghe cô phát rồi chọn tranh đúng.</p>':'')+(s.ex?`<p class="box">例如：${E(s.ex[0])}　→　${esc(s.ex[1])}</p>`:'')+left
-      +s.items.map((t,i)=>q(no0+i,'',(t?`<p>${E(t)}</p>`:'')+letters(no0+i,s.nopt))).join('');
+    h=(s.imgs&&!s.items[0]?'<p class="box">🎧 Nghe cô phát rồi chọn tranh đúng.</p>':'')+'<div class="m2"><div class="mL">'+(s.ex?`<p class="box">例如：${E(s.ex[0])}　→　${esc(s.ex[1])}</p>`:'')+left+'</div><div class="mR">'
+      +s.items.map((t,i)=>q(no0+i,'',(t?`<p>${E(t)}</p>`:'')+letters(no0+i,s.nopt))).join('')+'</div></div>';
   }
   if(s.type==='fill') h='<p class="box">Điền một chữ Hán theo pinyin gợi ý.</p>'+s.items.map((x,i)=>q(no0+i,'',`<p>${E(x.b)} （　　）<small>${esc(x.py)}</small> ${E(x.a)}</p>`+text(no0+i,1,'Gõ 1 chữ Hán'))).join('');
   if(s.type==='pic') h=(String(s.img).startsWith('data:image/')?`<img src="${esc(s.img)}" alt="">`:'')+q(no0,'用“'+s.w+'”造句',text(no0,2,'Gõ câu của em'));
