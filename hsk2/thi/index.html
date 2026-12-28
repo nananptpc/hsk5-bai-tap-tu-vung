@@ -2,7 +2,8 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Đề mô phỏng HSK2 (3.0) · làm ở nhà</title>
 <style>
-.trio{display:grid;gap:10px;margin-bottom:6px}.trio button{display:flex;align-items:center;gap:14px;padding:6px 12px}.trio b{font-size:22px;min-width:24px}.trio img{margin:0;max-height:140px;width:auto}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.trio button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}.trio b{font-size:22px}.trio img{margin:0;width:100%}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.mL{position:sticky;top:58px}.m2 .igrid{grid-template-columns:repeat(2,1fr);margin-bottom:8px}.m2 .box{font-size:15px;padding:8px 10px}.m2 .q{margin-bottom:12px}.m2 .letters button{padding:6px 0;font-size:15px}.m2 .letters{gap:4px}
 .igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.igrid figure{margin:0;text-align:center}.igrid img{margin:0}.igrid figcaption{font-weight:bold;color:#b8326a}
 .blank{display:inline-block;min-width:2em;border-bottom:2px solid #2b1a22;text-align:center;color:#b8326a}
 
@@ -90,8 +91,8 @@ function block(s,show){
   if(s.type==='match'){
     const left=s.imgs?`<div class="igrid">`+s.imgs.map((x,i)=>`<figure><img src="${B+x}" alt=""><figcaption>${L[i]}</figcaption></figure>`).join('')+`</div>`
       :`<div class="box">${s.words.map((w,i)=>L[i]+'　'+rb(w)).join('\n')}</div>`;
-    h=(s.ex?`<div class="box">例如：${rb(s.ex[0])}　→　${esc(s.ex[1])}</div>`:'')+left
-      +s.items.map((t,i)=>qbox(n+i,t,choice(n+i,null,s.keys[i],show,s.nopt||6),'')+sc(s.lines&&s.lines[i])).join('');
+    h=`<div class="m2"><div class="mL">`+(s.ex?`<div class="box">例如：${rb(s.ex[0])}　→　${esc(s.ex[1])}</div>`:'')+left+`</div><div class="mR">`
+      +s.items.map((t,i)=>qbox(n+i,t,choice(n+i,null,s.keys[i],show,s.nopt||6),'')+sc(s.lines&&s.lines[i])).join('')+`</div></div>`;
   }
   if(s.type==='one') h=(show?`<div class="box">${s.q.lines.map(esc).join('\n')}\n问：${esc(s.q.q)}</div>`:'')+qbox(n,'',choice(n,s.q.o,s.q.a,show),'');
   if(s.type==='bank') h=`<div class="box">${s.words.map((w,i)=>L[i]+' '+rb(w)).join('　')}</div>`+(s.ex?`<div class="box">例如：${fillTxt(s.ex[0],s.words[L.indexOf(s.ex[1])])}</div>`:'')+(s.ins?`<p>${esc(s.ins)}</p>`:'')
