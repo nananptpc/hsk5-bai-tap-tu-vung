@@ -278,7 +278,7 @@ function home(){
     }
   }else for(const e of [1]){
     const bs=DATA.filter(x=>x.e===e);
-    h+='<h2 class="ex">'+'Giáo trình New HSK 3 · '+bs.length+' bài · '+bs.reduce((s,b)=>s+b.nA+b.nB,0)+' từ</h2><div class="grid">';
+    h+='<h2 class="ex">'+'Giáo trình New HSK 4 · '+bs.length+' bài · '+bs.reduce((s,b)=>s+b.nA+b.nB,0)+' từ</h2><div class="grid">';
     for(const b of bs){
       const k=key(b)+(Z?'-quiz':''),r=Z?null:ST.rec[k],d=ST.draft[Z?k+':'+vnDay():k];
       let st=Z?'Nhập mã để làm':'Chưa làm',cl=Z?' quiz':'';
@@ -420,4 +420,4 @@ window.addEventListener('hashchange',route);
 </script>
 </body>
 </html>
-<script>if(location.hostname.endsWith('.github.io')){const a=document.createElement('a');a.href='../';a.textContent='← HSK (3.0) - từ mới';a.style.cssText='display:block;text-align:center;padding:12px 8px 0;color:#1f7a7a';document.body.prepend(a);const t=a.cloneNode();t.href='../tra-tu/?c=4';t.textContent='Tra từ HSK4';a.after(t);const g=a.cloneNode();g.href='ngu-phap-bai-1-10.pdf';g.textContent='Ngữ pháp bài 1–10 (PDF)';t.after(g);}</script>\n
+<script>if(location.hostname.endsWith('.github.io')){const a=document.createElement('a');a.href='../';a.textContent='← HSK (3.0) - từ mới';a.style.cssText='display:block;text-align:center;padding:12px 8px 0;color:#1f7a7a';document.body.prepend(a);const t=a.cloneNode();t.href='../tra-tu/?c=4';t.textContent='Tra từ HSK4';a.after(t);const g=a.cloneNode();g.href='ngu-phap-bai-1-10.pdf';g.textContent='Ngữ pháp bài 1–10 (PDF)';t.after(g);}</script><script src="../luyen-tap/nut.js"></script>
