@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lớp học trực tiếp · HSK1</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}html{color-scheme:light}
+body{font-family:'American Typewriter','Yuanti SC','PingFang SC',serif;background:#fffafc;color:#2b1a22;font-size:18px;line-height:1.6}
+input,select,button{font:inherit;color:inherit}
+button{border:2px solid #efc3d5;background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer}button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e58bb0;outline-offset:2px}
+button.pri{background:#b8326a;border-color:#b8326a;color:#fff}
+ruby{margin:0 1px}rt{font-size:.55em;line-height:1.2;color:#7a5564;font-family:'American Typewriter',serif;user-select:none}.nopy rt{display:none}
+.q{margin:0 0 26px}.qt{margin-bottom:8px;font-size:1.12em}.star{margin:0 0 8px;font-size:1.08em;color:#b8326a}
+.gap{display:inline-block;min-width:2.4em}
+.opts{display:grid;gap:8px}.opts .ch{text-align:left}.letters{display:flex;gap:6px}.letters .ch{flex:1;padding:8px 0}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.trio .ch{padding:5px;text-align:center;border-radius:12px}.trio img,.grid img{aspect-ratio:3/2;object-fit:cover}.trio img{width:100%;display:block;border-radius:8px;margin-bottom:2px}
+.ch.sel{background:#b8326a;border-color:#b8326a;color:#fff}.ch.ok{background:#1d7a46;border-color:#1d7a46;color:#fff}.ch.no{background:#c0262d;border-color:#c0262d;color:#fff}
+.ch.sel rt,.ch.ok rt,.ch.no rt{color:#fff}.letters .ch:disabled:not(.ok):not(.no):not(.sel){opacity:.4}
+.play{border-color:#b8326a;color:#b8326a;padding:3px 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;text-align:center}.grid img{width:100%;display:block;border-radius:8px}.grid b,.bank b{color:#b8326a}
+.bank{background:#fbe3ec;border-radius:12px;padding:10px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:1.08em}.bank.col{display:grid;gap:4px}
+.script,.ex,.qt,.star{line-height:1.8}.script{background:#fbe3ec;border-radius:12px;padding:8px 14px;margin-bottom:10px}
+.note{border-left:5px solid #b8326a;background:#fff;padding:6px 12px;margin-top:8px;font-size:15.5px}
+.ex{border:2px dashed #efc3d5;border-radius:12px;padding:8px 14px;margin-bottom:16px;font-size:16px}.ex .trio{max-width:330px;font-size:14px}.ex .trio .ch{border:0;padding:2px}
+.hint{color:#7a5564;font-size:15px;margin-bottom:10px}
+
+header{background:#fbe3ec;color:#b8326a;padding:10px 14px;font-weight:bold;position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px}header span{flex:1}header button{padding:4px 10px;font-size:14px;border-color:#b8326a}
+main{max-width:640px;margin:0 auto;padding:16px 14px 70px}input{width:100%;border:2px solid #efc3d5;border-radius:12px;padding:10px 14px;background:#fff;margin:8px 0}
+button.pri{width:100%}.box{background:#fbe3ec;border-radius:12px;padding:10px 14px;margin-bottom:16px}
+#msg{position:fixed;left:0;right:0;bottom:0;text-align:center;background:#2b1a22;color:#fff;padding:8px;font-size:14px}#msg:empty{display:none}
+</style></head><body>
+<header><span id="head">Lớp học HSK1</span><button id="py">Pinyin: bật</button></header><main id="main"></main><div id="msg" role="status"></div>
+<script>
+const L="ABCDEF", $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// chuỗi "từ|pinyin" -> chữ có pinyin
+const rb=s=>String(s||'').split(' ').map(t=>{ if(t==='/')return '<br>'; if(t==='(_)')return '（<span class="gap"></span>）';
+  const [w,p]=t.split('|'); return p?`<ruby>${esc(w)}<rt>${esc(p.replace(/_/g,' '))}</rt></ruby>`:esc(w)}).join('');
+const imgOk=u=>String(u).startsWith('data:image/jpeg;base64,')?esc(u):'';
+const mmss=x=>`${Math.floor(x/60)}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+// c: {A: lựa chọn, show: hiện đáp án, dis(no): khóa, play: có nút nghe}
+function qHtml(q,c){
+  const pick=c.A[q.no], dis=c.show||(c.dis&&c.dis(q.no))?'disabled':'';
+  const cls=k=>c.show?(k===q.a?'ok':k===pick?'no':''):(k===pick?'sel':'');
+  const b=(k,h,x='')=>`<button ${dis||x} class="ch ${cls(k)}" data-no="${q.no}" data-v="${k}">${h}</button>`;
+  const body=q.img?`<div class="trio">${q.img.map((u,i)=>b(L[i],`<img src="${imgOk(u)}" alt="Tranh ${L[i]}"><b>${L[i]}</b>`)).join('')}</div>`
+    :q.o?`<div class="opts">${q.o.map((x,i)=>b(L[i],`<b>${L[i]}</b> <span>${rb(x)}</span>`)).join('')}</div>`
+    :`<div class="letters">${[...L.slice(0,q.k)].map(k=>b(k,k,k===c.used?'disabled title="Đã dùng ở ví dụ"':'')).join('')}</div>`;
+  return `<div class="q"><div class="qt"><b>${+q.no}.</b>${c.play&&q.t?` <button class="play" data-a="${q.t[0]}" data-b="${q.t[1]}">▶ Nghe</button>`:''} <span>${rb(q.p)}</span></div>`
+    +(q.star?`<div class="star">★ ${rb(q.star)}</div>`:'')+(c.show&&q.script?`<div class="script">${rb(q.script)}</div>`:'')+body+(c.show&&q.note?`<div class="note">${esc(q.note)}</div>`:'')+'</div>';
+}
+function exHtml(e){ if(!e)return ''; return `<div class="ex"><b>例如 (ví dụ)：</b> ${e.lines.map(rb).join('<br>')}`
+  +(e.img?`<div class="trio">${e.img.map((u,i)=>`<div class="ch"><img src="${imgOk(u)}" alt="Tranh ${L[i]}"><b>${L[i]}${L[i]===e.a?' ✓':''}</b></div>`).join('')}</div>`:e.o?`<div>${e.o.map((x,i)=>`${L[i]} ${rb(x)}${L[i]===e.a?' ✓':''}`).join('　')}</div>`:` → <b>${esc(e.a)}</b>`)+'</div>' }
+function headHtml(s){
+  return (s.grid?`<div class="grid">${s.grid.map((u,i)=>`<div><img src="${imgOk(u)}" alt="Tranh ${L[i]}"><b>${L[i]}</b></div>`).join('')}</div>`:'')
+   +(s.words?`<div class="bank">${s.words.map((w,i)=>`<span><b>${L[i]}</b> ${rb(w)}</span>`).join('')}</div>`:'')
+   +(s.sents?`<div class="bank col">${s.sents.map((w,i)=>`<span><b>${L[i]}</b> ${rb(w)}</span>`).join('')}</div>`:'') }
+
+const main=$('#main');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)||(location.hostname==='localhost'&&u.startsWith('http://localhost:'));
+let api=''; try{api=decodeURIComponent(location.hash.slice(1))}catch(e){}
+if(!okUrl(api))api='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec';
+$('#py').onclick=()=>{const off=document.body.classList.toggle('nopy');$('#py').textContent='Pinyin: '+(off?'tắt':'bật')};
+let uid=store.get('hsk_uid')||Math.random().toString(36).slice(2,12); store.set('hsk_uid',uid);
+let name=store.get('hsk_name')||'', st=null,s=null,tag='',mine={},joined='',drawn='',t;
+function say(m){$('#msg').textContent=m;clearTimeout(t);t=setTimeout(()=>$('#msg').textContent='',2500)}
+async function call(a,extra){ const r=await fetch(api,{method:'POST',body:JSON.stringify({a,...extra}),signal:AbortSignal.timeout(20000)}); const j=await r.json(); if(j.error)throw j.error; return j }
+function login(){
+  main.innerHTML=`<p>Nhập tên của em để vào lớp:</p><input id="nm" maxlength="30" value="${esc(name)}" placeholder="Ví dụ: Minh Anh"><button class="pri" id="go">Vào lớp</button>`;
+  $('#go').onclick=()=>{const v=$('#nm').value.trim(); if(!v){say('Em chưa nhập tên');return} name=v; store.set('hsk_name',v); main.innerHTML='<p>Đang vào lớp…</p>'; poll()};
+}
+const mineExam=()=>String(st.exam).startsWith('HSK1-');
+async function tick(){
+  const r=await call('get',{ver:tag}); st=r.state;
+  if(mineExam()&&joined!==st.session){ await call('join',{id:uid,name}); joined=st.session; mine={}; try{mine=JSON.parse(store.get('hsk_a_'+st.session)||'{}')}catch(e){} }
+  if('content' in r)s=r.content; tag=r.tag;
+  const sig=JSON.stringify([st.session,st.exam,st.slide,st.qs,st.qs.map(n=>!!st.locked[n]),!!s]);
+  if(sig!==drawn){drawn=sig;draw()}
+}
+async function poll(){ try{await tick()}catch(e){say('Mất kết nối, đang thử lại…')} setTimeout(poll,3000+Math.random()*1000) }
+function draw(){
+  const on=mineExam()&&s&&Array.isArray(s.qs)&&st.qs.length;
+  $('#head').textContent=name+(on?' · '+s.title:' · Lớp học HSK1');
+  if(!on){main.innerHTML='<p>Đã vào lớp. Chờ cô bắt đầu nhé.</p>';return}
+  main.innerHTML=(s.listen?'<p class="box">🎧 Nghe cô phát rồi chọn đáp án.</p>':'')+(st.qs.some(n=>st.locked[n])?'<p class="box">🔒 Câu này đã khóa.</p>':'')+headHtml(s)+s.qs.map(q=>qHtml(q,{A:mine,used:s.used,dis:n=>st.locked[n]})).join('');
+}
+async function send(no,v){
+  const before=mine[no], session=st.session; mine[no]=v;
+  const back=()=>{ if(mine[no]===v)mine[no]=before; draw() };
+  try{ const r=await call('submit',{id:uid,name,no,value:v,session});
+    if(r.ok){store.set('hsk_a_'+session,JSON.stringify(mine));say('Đã gửi ✓')} else {back();say('Câu này đã khóa')} }
+  catch(e){ back(); say('Chưa gửi được, em bấm lại nhé') }
+}
+main.addEventListener('click',e=>{ const b=e.target.closest('[data-v]'); if(!b||b.disabled)return;
+  b.parentNode.querySelectorAll('.ch').forEach(x=>x.classList.toggle('sel',x===b)); send(+b.dataset.no,b.dataset.v) });
+login();
+</script></body></html>
