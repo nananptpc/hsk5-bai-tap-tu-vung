@@ -28,7 +28,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const okUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)||(location.hostname==='localhost'&&u.startsWith('http://localhost:'));
 let api=''; try{api=decodeURIComponent(location.hash.slice(1))}catch(e){}
 if(okUrl(api))store.set('hsk_live_api',api); else api=store.get('hsk_live_api')||'';
-if(!okUrl(api))api='';
+if(!okUrl(api))api='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec';
 let uid=store.get('hsk_uid')||Math.random().toString(36).slice(2,12); store.set('hsk_uid',uid);
 let name=store.get('hsk_name')||'', st=null, s=null, tag='', mine={}, joined='';
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
