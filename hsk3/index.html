@@ -154,14 +154,15 @@ async function sync(){
   sending=true;
   try{
     while(q.length){
-      await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});
-      q.shift();save();sst='ok';
+      const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});
+      const a=(await r.text()).trim();if(a!=='ok'&&a!=='no name')throw new Error(a);/* chỉ bỏ khỏi hàng đợi khi Sheet đã trả lời */
+      q.shift();save();sst=a==='ok'?'ok':'';
     }
   }catch(e){sst='err'}
   sending=false;
   const el=document.getElementById('sst');if(el)el.innerHTML=sstHtml(!!el.dataset.nha);
 }
-function sstHtml(nha){if(nha&&DB)return 'Bài về nhà để em tự luyện, điểm không gửi cho cô.';if(ENDPOINT&&sst==='err')return '<span style="color:var(--bad)">Chưa gửi được kết quả cho cô (mất mạng?). Em mở lại trang khi có mạng, kết quả sẽ tự gửi.</span>';return sst==='ok'?'<span style="color:var(--ok)">✓ Điểm quiz của em đã được gửi cho cô.</span>':(DB?(ST.name.trim()?'Điểm quiz đầu giờ tự gửi cho cô khi em nộp. Bài về nhà không gửi.':'Em nhập họ tên trước khi làm bài nhé.'):'Sau mỗi bài, em bấm “Sao chép mã kết quả” rồi gửi mã cho cô qua Zalo để cô theo dõi.')}
+function sstHtml(nha){if(nha&&DB)return 'Bài về nhà để em tự luyện, điểm không gửi cho cô.';if(ENDPOINT&&sst!=='err'&&(ST.q||[]).length)return 'Đang gửi kết quả cho cô, em chờ một chút rồi hãy đóng trang…';if(ENDPOINT&&sst==='err')return '<span style="color:var(--bad)">Chưa gửi được kết quả cho cô (mất mạng?). Em mở lại trang khi có mạng, kết quả sẽ tự gửi.</span>';return sst==='ok'?'<span style="color:var(--ok)">✓ Điểm quiz của em đã được gửi cho cô.</span>':(DB?(ST.name.trim()?'Điểm quiz đầu giờ tự gửi cho cô khi em nộp. Bài về nhà không gửi.':'Em nhập họ tên trước khi làm bài nhé.'):'Sau mỗi bài, em bấm “Sao chép mã kết quả” rồi gửi mã cho cô qua Zalo để cô theo dõi.')}
 function code(){return 'HSK3:'+btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign(payload(),{att:(ST.att||[]).slice(-20)})))))}
 function summ(p){
   const D=p.days||{};const si=streakInfo(D);let dd=0;
