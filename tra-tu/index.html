@@ -44,8 +44,8 @@ async function load(n){
   D.sort((a,b)=>(a.e===3?0:a.e)-(b.e===3?0:b.e)||a.n-b.n);
   return C[n]=D.map(b=>{const W=new Map();for(const g of [...b.items.map(i=>i.g),...(b.p.gl||[])])if(g&&!W.has(g[0]+g[1]))W.set(g[0]+g[1],g);return {b,words:[...W.values()]}});
 }
-let CO={};fetch('../hsk4/collocations.json').then(r=>r.json()).then(j=>{CO=j;if(c===4)draw()}).catch(()=>{});
-const row=(g,l)=>'<div class="r'+(c===4&&CO[g[0]]?' k" tabindex="0" role="button" data-w="'+esc(g[0])+'" data-p="'+esc(g[1])+'" data-v="'+esc(g[3]):'')+'"><b lang="zh">'+esc(g[0])+'</b><span class="py">'+esc(g[1])+'</span><span>'+esc(g[3])+' <small>('+esc(g[2])+')</small></span><span class="l">'+esc(l)+'</span></div>';
+const CO={};for(const n of [4,5])fetch('../hsk'+n+'/collocations.json').then(r=>r.json()).then(j=>{CO[n]=j;if(c===n)draw()}).catch(()=>{});
+const row=(g,l)=>'<div class="r'+((CO[c]||{})[g[0]]?' k" tabindex="0" role="button" data-w="'+esc(g[0])+'" data-p="'+esc(g[1])+'" data-v="'+esc(g[3]):'')+'"><b lang="zh">'+esc(g[0])+'</b><span class="py">'+esc(g[1])+'</span><span>'+esc(g[3])+' <small>('+esc(g[2])+')</small></span><span class="l">'+esc(l)+'</span></div>';
 async function draw(){
   const want=c;
   $('#lv').innerHTML=LV.map(n=>'<button data-n="'+n+'" aria-pressed="'+(n===c)+'">HSK'+n+'</button>').join('');
@@ -66,11 +66,11 @@ async function draw(){
     const w=words.filter(hit);if(!w.length)continue;n+=w.length;
     h+='<h2>'+esc(sec(b).join(''))+(b.title?' · '+esc(b.title):'')+'</h2>'+w.map(g=>row(g,'')).join('');
   }
-  $('#n').textContent=n+' từ'+(c===4?' · bấm vào một từ để xem collocation':'');$('#out').innerHTML=h||'<p class="n">Không thấy từ nào. Em thử gõ khác nhé.</p>';
+  $('#n').textContent=n+' từ'+(CO[c]?' · bấm vào một từ để xem collocation':'');$('#out').innerHTML=h||'<p class="n">Không thấy từ nào. Em thử gõ khác nhé.</p>';
 }
 function pop(el){
   const d=el.dataset,p=$('#pop');
-  p.innerHTML='<h3 id="pw" lang="zh">'+esc(d.w)+' <small>'+esc(d.p)+' · '+esc(d.v)+'</small></h3><ul>'+CO[d.w].map(x=>'<li><b lang="zh">'+esc(x[0])+'</b><span class="py">'+esc(x[1])+'</span><span>'+esc(x[2])+'</span></li>').join('')+'</ul><button>Đóng</button>';
+  p.innerHTML='<h3 id="pw" lang="zh">'+esc(d.w)+' <small>'+esc(d.p)+' · '+esc(d.v)+'</small></h3><ul>'+CO[c][d.w].map(x=>'<li><b lang="zh">'+esc(x[0])+'</b><span class="py">'+esc(x[1])+'</span><span>'+esc(x[2])+'</span></li>').join('')+'</ul><button>Đóng</button>';
   p.querySelector('button').onclick=()=>p.close();p.showModal();
 }
 $('#out').onclick=e=>{const el=e.target.closest('.r.k');if(el)pop(el)};
