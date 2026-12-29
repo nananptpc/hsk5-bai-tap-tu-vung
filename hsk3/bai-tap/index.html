@@ -101,7 +101,7 @@ const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.
 const norm=s=>String(s||'').normalize('NFKC').replace(/[\s。.,，、!！?？:：;；“”"'‘’]/g,'');
 const TABS=[['阅读 一','Đọc 1','1–10'],['阅读 二','Đọc 2','11–20'],['阅读 三','Đọc 3','21–30'],['书写','Viết','31–40'],['翻译','Dịch','8 câu'],['改错','Sửa lỗi','8 câu'],['连词成句','Sắp xếp','8 câu']];
 // #N: bản đầy đủ. #Nv: bản kèm phiếu viết tay (có QR), online chỉ có phần máy chấm (阅读 + 连词成句). GIAY = các bài đã có phiếu
-const GIAY=[1,2,3,4,5,6,7,8,9,10],vis=()=>P?[0,1,2,6]:[0,1,2,3,4,5,6];
+const GIAY=[1,2,3,4,5,6,7,8,9,10,11,12,13],vis=()=>P?[0,1,2,6]:[0,1,2,3,4,5,6];
 // bản đầy đủ có khoá: chỉ lưu dấu SHA-256 của mật mã, máy nào mở rồi thì nhớ
 const KH='543b46f86af1dda75e9ff61554fbb03a2e7146f337161db86557733dbba51e73',MK='hsk3-baitap:mo';let tay=false,mo=false;
 const daMo=()=>{if(tay)return true;try{return localStorage.getItem(MK)===KH}catch(e){return false}};
