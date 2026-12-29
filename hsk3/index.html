@@ -92,7 +92,7 @@ body.veil #veil{display:flex}body.veil .wrap{filter:blur(22px);pointer-events:no
 .today input{font:inherit;width:100%;max-width:340px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;text-align:center}
 .next{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;font-size:15px;color:var(--mut);margin-top:8px}
 </style>
-</head>
+<script src="../theme.js"></script></head>
 <body>
 <div class="wrap" id="app"></div><div id="veil">Em hãy quay lại trang này để tiếp tục làm bài.<br>Nội dung được ẩn khi rời khỏi cửa sổ.</div>
 <script>
@@ -249,7 +249,7 @@ function home(){
   h+='<div class="who"><label for="nm">Họ tên:</label><input id="nm" placeholder="Nhập họ tên của em" value="'+esc(ST.name)+'"></div>';
   const si=streakInfo();let cal='';
   for(let i=27;i>=0;i--){const x=ST.days?.[dayAgo(i)];cal+='<i class="'+(x?(x.n>1?'d2':'d1'):'')+(i===0?' t':'')+'" title="'+dayAgo(i)+'"></i>'}
-  h+='<div class="sk"><div class="top"><div style="text-align:center"><div class="fire">'+si.cur+' ngày</div><div class="lb">chuỗi học liên tiếp</div></div><div style="text-align:center"><div class="fire" style="color:var(--teal-d)">'+si.best+'</div><div class="lb">kỷ lục</div></div><div style="flex:1;min-width:200px;font-size:15px">'+(si.today?'Hôm nay em đã học rồi. Giữ vững nhé!':(si.cur?'Hôm nay chưa học, nộp một bài để giữ chuỗi '+si.cur+' ngày.':'Nộp một bài tập để bắt đầu chuỗi học mới.'))+'</div></div><div class="cal">'+cal+'</div><div class="lb" style="text-align:center">28 ngày gần nhất (ô viền hồng là hôm nay; mỗi ngày nộp ít nhất một bài là tính một ngày học)</div><div class="lb" id="sst" style="text-align:center;margin-top:8px">'+sstHtml()+'</div></div>';
+  h+='<div class="sk"><div class="top"><div style="text-align:center"><div class="fire">'+si.cur+' ngày</div><div class="lb">chuỗi học liên tiếp</div></div><div style="text-align:center"><div class="fire" style="color:var(--teal-d)">'+si.best+'</div><div class="lb">kỷ lục</div></div><div style="flex:1;min-width:200px;font-size:15px">'+(si.today?'Hôm nay em đã học rồi. Giữ vững nhé!':(si.cur?'Hôm nay chưa học, nộp một bài để giữ chuỗi '+si.cur+' ngày.':'Nộp một bài tập để bắt đầu chuỗi học mới.'))+'</div></div><div class="cal">'+cal+'</div><div class="lb" style="text-align:center">28 ngày gần nhất (ô có viền đậm là hôm nay; mỗi ngày nộp ít nhất một bài là tính một ngày học)</div><div class="lb" id="sst" style="text-align:center;margin-top:8px">'+sstHtml()+'</div></div>';
   const Z=MODE==='quiz';
   h+='<div class="modes"><button class="mode" id="mn" aria-pressed="'+!Z+'"><b>Bài về nhà</b><small>Làm cả bài, làm lại bao nhiêu lần cũng được.</small></button><button class="mode qz" id="mq" aria-pressed="'+Z+'"><b>Quiz đầu giờ</b><small>'+QN+' câu, cần mã 6 số của cô, mỗi bài một lần trong ngày.</small></button></div>';
   for(const e of [1]){

@@ -22,8 +22,11 @@ h2{color:var(--pink);font-size:25px;margin:0;line-height:1.35}h2 small{font-size
 .ds{padding:0 18px 14px}.nh{border-top:1.5px solid var(--line)}.nh>summary{padding:4px 0}.nh>summary:hover h3{color:var(--pink)}
 h3{color:var(--teal-d);margin:0;font-size:19px}.nh .g{padding:4px 0 14px;gap:10px}a.c{padding:14px 18px;background:#f6fafa}a.c span{font-size:18px}
 @media(max-width:560px){h2 small{display:block;margin:0}.ds{padding:0 14px 10px}}
-</style></head><body><main class="wrap">
-<h1>HSK (3.0)</h1><div class="sub">@nananp.tpc</div>
+.tm{display:flex;justify-content:center;gap:8px;margin:0 0 22px;flex-wrap:wrap}.tm button{font:inherit;font-size:15px;color:var(--mut);background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.tm button[aria-pressed=true]{border-color:var(--pink);color:var(--pink);font-weight:bold}.tm button:hover{background:var(--teal-l)}.tm i{width:16px;height:16px;border-radius:50%}
+</style><script src="theme.js"></script></head><body><main class="wrap">
+<h1>HSK (3.0)</h1><div class="sub" style="margin-bottom:10px">@nananp.tpc</div>
+<div class="tm" role="group" aria-label="Chọn màu trang"><button data-t="hong"><i style="background:#f49abb"></i>Hồng đáng iu</button><button data-t="xanh"><i style="background:#74c3ee"></i>Thiên thanh</button></div>
 <details class="cap" id="hsk1"><summary><h2>HSK1 <small>Bài 1–15 · 336 từ</small></h2></summary><div class="ds">
 <details class="nh"><summary><h3>Từ vựng</h3></summary><div class="g"><a class="c" href="tra-tu/?c=1"><span>Tra từ HSK1</span><small>Danh sách từ theo bài hoặc ABC</small></a></div></details>
 <details class="nh"><summary><h3>Bài tập</h3></summary><div class="g"><a class="c" href="hsk1/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ</small></a><a class="c" href="luyen-tap/?c=1"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a><a class="c" href="hsk1/doc-hieu/"><span>Đọc hiểu 100 câu</span><small>Ôn luyện tự do · làm bài tập</small></a></div></details>
@@ -53,6 +56,10 @@ h3{color:var(--teal-d);margin:0;font-size:19px}.nh .g{padding:4px 0 14px;gap:10p
 </div></details>
 </main>
 <script>
+(function(){
+  var b=[].slice.call(document.querySelectorAll('.tm button')),ve=function(){b.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.t===hskTheme.get())})};
+  b.forEach(function(x){x.onclick=function(){hskTheme.set(x.dataset.t);ve()}});addEventListener('hsktheme',ve);ve();
+})();
 (function(){
   // nhớ các mục đang mở; vào bằng link #hsk1… thì mở cấp đó
   var ds=[].slice.call(document.querySelectorAll('details')),mo=null;

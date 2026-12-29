@@ -81,7 +81,7 @@ body.veil #veil{display:flex}body.veil .wrap{filter:blur(22px);pointer-events:no
 .sk textarea{width:100%;font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;min-height:150px}
 @media(max-width:560px){.opts{grid-template-columns:1fr}.qs{font-size:19px}.pas{font-size:19px;padding:12px}}
 </style>
-</head>
+<script src="../theme.js"></script></head>
 <body>
 <div class="wrap" id="app"></div><div id="veil">Em hãy quay lại trang này để tiếp tục làm bài.<br>Nội dung được ẩn khi rời khỏi cửa sổ.</div>
 <script>
@@ -175,7 +175,7 @@ function home(){
   h+='<div class="who"><label for="nm">Họ tên:</label><input id="nm" placeholder="Nhập họ tên của em" value="'+esc(ST.name)+'"></div>';
   const si=streakInfo();let cal='';
   for(let i=27;i>=0;i--){const x=ST.days?.[dayAgo(i)];cal+='<i class="'+(x?(x.n>1?'d2':'d1'):'')+(i===0?' t':'')+'" title="'+dayAgo(i)+'"></i>'}
-  h+='<div class="sk"><div class="top"><div style="text-align:center"><div class="fire">'+si.cur+' ngày</div><div class="lb">chuỗi học liên tiếp</div></div><div style="text-align:center"><div class="fire" style="color:var(--teal-d)">'+si.best+'</div><div class="lb">kỷ lục</div></div><div style="flex:1;min-width:200px;font-size:15px">'+(si.today?'Hôm nay em đã học rồi. Giữ vững nhé!':(si.cur?'Hôm nay chưa học, nộp một buổi để giữ chuỗi '+si.cur+' ngày.':'Nộp một buổi bài tập để bắt đầu chuỗi học mới.'))+'</div></div><div class="cal">'+cal+'</div><div class="lb" style="text-align:center">28 ngày gần nhất (ô viền hồng là hôm nay; mỗi ngày nộp ít nhất một buổi là tính một ngày học)</div><div class="lb" id="sst" style="text-align:center;margin-top:8px">'+sstHtml()+'</div></div>';
+  h+='<div class="sk"><div class="top"><div style="text-align:center"><div class="fire">'+si.cur+' ngày</div><div class="lb">chuỗi học liên tiếp</div></div><div style="text-align:center"><div class="fire" style="color:var(--teal-d)">'+si.best+'</div><div class="lb">kỷ lục</div></div><div style="flex:1;min-width:200px;font-size:15px">'+(si.today?'Hôm nay em đã học rồi. Giữ vững nhé!':(si.cur?'Hôm nay chưa học, nộp một buổi để giữ chuỗi '+si.cur+' ngày.':'Nộp một buổi bài tập để bắt đầu chuỗi học mới.'))+'</div></div><div class="cal">'+cal+'</div><div class="lb" style="text-align:center">28 ngày gần nhất (ô có viền đậm là hôm nay; mỗi ngày nộp ít nhất một buổi là tính một ngày học)</div><div class="lb" id="sst" style="text-align:center;margin-top:8px">'+sstHtml()+'</div></div>';
   for(const e of [3,1,2]){
     const bs=DATA.filter(x=>x.e===e);
     h+='<h2 class="ex">'+(e===3?'Giáo trình HSK5 上 · '+bs.length+' bài · ':'模拟 ('+e+') · '+bs.length+' buổi · ')+bs.reduce((s,b)=>s+b.nA+b.nB,0)+' từ</h2><div class="grid">';
