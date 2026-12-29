@@ -1,4 +1,6 @@
-// Theme dùng chung: đổi màu trong mọi <style> của trang theo lựa chọn ở trang chủ (localStorage hsk_theme: hong | xanh).
+var HSK_MAU = 'hong';  // MÀU CHO CẢ LỚP: gõ hong (hồng đáng iu) hoặc xanh (thiên thanh), rồi bấm Commit changes
+
+// Theme dùng chung: đổi màu trong mọi <style> của trang theo HSK_MAU ở dòng 1. Học sinh không tự đổi được.
 // Mỗi trang phải có dòng <script src="…/theme.js"></script> ngay trước </head>. Màu đúng (xanh lá) / sai (đỏ) giữ nguyên.
 (function(){
   // [màu gốc, hồng đáng iu, thiên thanh]
@@ -10,10 +12,9 @@
     ['b8326a','b8326a','1f6d9e'],['962654','962654','1a5a84'],['fbe3ec','fbe3ec','d9effb'],['fffafc','fffafc','f4fbff'],
     ['2b1a22','2b1a22','1b2c38'],['7a5564','7a5564','52697a'],['efc3d5','efc3d5','b9dcf0'],['e58bb0','e58bb0','5aaede']],
     A=[['58,166,166','201,58,117','36,120,174'],['246,250,250','255,247,250','244,251,255'],['20,40,40','58,31,42','20,40,56'],['29,42,44','58,31,42','27,44,56']];
-  var K='hsk_theme',H={},R={},goc=new WeakMap(),them;
+  var H={},R={},goc=new WeakMap(),them;
   M.forEach(function(m){H[m[0]]=m});A.forEach(function(m){R[m[0]]=m});
-  function doc(){var t='';try{t=localStorage.getItem(K)}catch(e){}return t==='xanh'?'xanh':'hong'}
-  var T=doc(),i=function(){return T==='xanh'?2:1};
+  var T=HSK_MAU==='xanh'?'xanh':'hong',i=function(){return T==='xanh'?2:1};
   function doi(s){return s.replace(/#([0-9a-f]{6})\b/gi,function(a,h){var m=H[h.toLowerCase()];return m?'#'+m[i()]:a})
     .replace(/rgba\((\d+),\s*(\d+),\s*(\d+)/g,function(a,r,g,b){var m=R[r+','+g+','+b];return m?'rgba('+m[i()]:a})
     .replace(/background:var\(--teal\);color:#fff/g,'background:var(--teal-d);color:#fff')}
@@ -26,8 +27,6 @@
     document.documentElement.setAttribute('data-theme',T)}
   tat();
   new MutationObserver(function(l){l.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeName==='STYLE'&&!goc.has(n))to(n)})})}).observe(document.documentElement,{childList:true,subtree:true});
-  window.hskTheme={get:function(){return T},set:function(t){T=t==='xanh'?'xanh':'hong';try{localStorage.setItem(K,T)}catch(e){}tat()}};
-  // đổi ở tab khác hoặc bấm nút quay lại thì trang này đổi theo
-  addEventListener('storage',function(e){if(e.key===K||e.key===null){T=doc();tat();dispatchEvent(new Event('hsktheme'))}});
-  addEventListener('pageshow',function(e){if(e.persisted&&doc()!==T){T=doc();tat();dispatchEvent(new Event('hsktheme'))}});
+  window.hskTheme={get:function(){return T},set:function(t){T=t==='xanh'?'xanh':'hong';tat()}};
+  try{localStorage.removeItem('hsk_theme')}catch(e){} // lựa chọn riêng của bản cũ, không dùng nữa
 })();
