@@ -86,9 +86,9 @@ select.gap{max-width:100%}.qs select.gap{width:122px}
 @media(max-width:620px){.ops{grid-template-columns:1fr}.tabs button{font-size:13px}.q.tight{margin-left:0}}
 .gt{margin-top:8px;padding-top:8px;border-top:1px dashed #9cc;line-height:1.65}
 </style>
-</head>
+<script src="../../theme.js"></script></head>
 <body>
-<main class="wrap"><a class="home" id="bk" href="../../#hsk3">← HSK (3.0) - từ mới · HSK3</a><div id="app"><p style="text-align:center">Đang tải bài…</p></div></main>
+<main class="wrap"><a class="home" id="bk" href="../../#hsk3">← HSK (3.0) · HSK3</a><div id="app"><p style="text-align:center">Đang tải bài…</p></div></main>
 <script>
 const KEY='hsk3-baitap:v1',ENDPOINT=location.hostname.endsWith('.github.io')?'https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec':'';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -164,7 +164,7 @@ function sstHtml(){if(!ENDPOINT)return 'Bản này mở ngoài trang của lớp
   if(sst==='err')return '<span class="st-bad">Chưa nộp được bài (mất mạng?). Em mở lại trang khi có mạng, bài sẽ tự gửi.</span>';
   return S.q.length?'Đang nộp bài, em chờ một chút rồi hãy đóng trang…':'<span class="st-ok">✓ Đã nộp bài.</span>'}
 function home(){
-  $('#bk').textContent='← HSK (3.0) - từ mới · HSK3';$('#bk').href='../../#hsk3';document.title='HSK3 (3.0) · Bài tập theo bài';
+  $('#bk').textContent='← HSK (3.0) · HSK3';$('#bk').href='../../#hsk3';document.title='HSK3 (3.0) · Bài tập theo bài';
   const card=(d,v)=>{const b=S.b[d.n+v];return '<a href="#'+d.n+v+'"><b>Bài '+d.n+'</b><span lang="zh">'+esc(d.zh)+'</span><small>'+esc(d.vi)+'</small><em>'+(!b?'Chưa làm':b.t?'Đã nộp '+b.t+' lần · cao nhất '+b.best+'/'+(v?38:51):'Đang làm')+'</em></a>'};
   $('#app').innerHTML='<h1>HSK3 (3.0) · Bài tập theo bài</h1><div class="sub">18 bài · form đề HSK3 (3.0): <span lang="zh">阅读, 书写, 翻译, 改错, 连词成句</span></div>'+(S.q.length?'<div class="ins" id="sst" style="text-align:center">'+sstHtml()+'</div>':'')+'<h2>Bản đầy đủ · làm hết trên máy</h2><div class="ls">'+D.map(d=>card(d,'')).join('')+'</div><h2>Bản kèm phiếu viết tay</h2><div class="ins">Phần đọc và sắp xếp câu làm ở đây, phần viết làm trên phiếu giấy cô phát.</div><div class="ls">'+D.filter(d=>GIAY.includes(d.n)).map(d=>card(d,'v')).join('')+'</div>'}
 function draw(top){
