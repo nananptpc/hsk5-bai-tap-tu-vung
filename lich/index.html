@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch học tiếng Trung</title>
+<style>
+
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fbe3ec;color:#2b1a22;font:16px/1.5 "American Typewriter","Noto Serif","Yuanti SC",serif}
+main{max-width:680px;margin:0 auto;padding:20px 14px 40px}
+h1{margin:8px 0 2px;color:#b8326a;font-size:28px;text-align:center}
+.tuan{margin:0 0 18px;text-align:center;color:#7a5564}
+h2{margin:0 0 12px;color:#b8326a;font-size:20px}
+section{background:#fffafc;border:2px solid #efc3d5;border-radius:18px;padding:16px;margin-bottom:16px}
+.bao{background:#b8326a;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+[hidden]{display:none!important}
+ul{list-style:none;margin:0;padding:0}
+.ngay{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:12px;border-radius:14px;border:2px solid transparent;margin-bottom:8px;background:#fff}
+.ngay{border-color:#efc3d5}
+.ngay.dam{background:#fbe3ec}
+.ngay.homnay{border-color:#b8326a;box-shadow:0 0 0 3px #e58bb0}
+.thu{color:#b8326a;font-weight:bold}
+.thu small{display:block;font-weight:normal;color:#7a5564}
+.gio{font-weight:bold}
+.them{color:#7a5564}
+.nhan{display:inline-block;background:#b8326a;color:#fff;border-radius:99px;padding:0 9px;font-size:13px;margin-left:6px}
+table{width:100%;border-collapse:collapse;text-align:center}
+th{background:#b8326a;color:#fff;padding:8px 4px;font-weight:bold}
+td{padding:8px 4px;border-bottom:1px solid #efc3d5}
+.xong{color:#b8326a;font-weight:bold}
+.chua{display:inline-block;border:1px dashed #b8326a;border-radius:99px;padding:0 10px;color:#b8326a}
+.bai{display:flex;flex-wrap:wrap;gap:8px}
+.bai li{background:#fbe3ec;border:2px solid #efc3d5;border-radius:12px;padding:6px 14px;color:#b8326a;font-weight:bold}
+</style>
+<script src="../theme.js"></script>
+</head>
+<body>
+<main>
+<h1>Lịch học tiếng Trung</h1>
+<p class="tuan" id="tuan">Đang tải lịch…</p>
+<div class="bao" id="bu" hidden></div>
+<div class="bao" id="cu" hidden>Lịch này của tuần trước, chờ cô cập nhật tuần mới.</div>
+<div id="xem" hidden>
+<section><h2>Lịch trong tuần</h2><ul id="lich"></ul></section>
+<section><h2>Đề moni</h2>
+<table><thead><tr><th>Đề</th><th>Ngày</th><th>Nghe</th><th>Đọc</th></tr></thead><tbody id="moni"></tbody></table>
+</section>
+<section id="khungbai"><h2>Quyển hạ: các bài</h2><ul class="bai" id="bai"></ul></section>
+</div>
+</main>
+<script>
+// Cô sửa lịch trong Google Sheet, trang tự đọc
+const SHEET="1OQau5CO7vOLy7MA-1rUT4ZTEVvAB6jCKE8Imwr6fSXY";
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
+function csv(s){
+  const hang=[[""]];let trong=false;
+  for(let i=0;i<s.length;i++){
+    const c=s[i],h=hang[hang.length-1];
+    if(c==='"'){if(trong&&s[i+1]==='"'){h[h.length-1]+='"';i++}else trong=!trong}
+    else if(!trong&&c===",")h.push("");
+    else if(!trong&&c==="\n")hang.push([""]);
+    else if(c!=="\r")h[h.length-1]+=c;
+  }
+  return hang.map(h=>h.map(o=>o.trim()));
+}
+async function tab(ten){
+  const r=await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent(ten),{cache:"no-store"});
+  if(!r.ok)throw new Error(r.status);
+  return csv(await r.text()).slice(1).filter(h=>h.some(Boolean));
+}
+// "28/12/2026" -> "2026-12-28"
+const iso=s=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s||"");return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):""};
+const ngan=d=>+d.slice(8)+"/"+ +d.slice(5,7);
+const cong=(d,n)=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+
+function ve(lich,moni,chung){
+  const muc=k=>chung.find(h=>h[0].startsWith(k))?.[1]||"";
+  const batDau=iso(muc("Thứ 2"));
+  const homNay=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Ho_Chi_Minh"}).format(new Date());
+  const cuoi=batDau&&cong(batDau,6);
+  $("tuan").textContent=batDau?"Tuần "+ngan(batDau)+"/"+batDau.slice(0,4)+" – "+ngan(cuoi)+"/"+cuoi.slice(0,4)+" · giờ Việt Nam":"Giờ Việt Nam";
+  const thongBao=muc("Thông báo"),an=iso(muc("Ẩn"));
+  $("bu").textContent=thongBao;
+  $("bu").hidden=!thongBao||(!!an&&homNay>an);
+  $("cu").hidden=!cuoi||homNay<=cuoi;
+  $("lich").replaceChildren(...lich.map(([thu,gio,buoi,noidung,ghichu,dam],i)=>{
+    const ngay=batDau&&cong(batDau,i);
+    const li=el("li","ngay"+(dam?" dam":"")+(ngay===homNay?" homnay":""));
+    const trai=el("div","thu",thu);if(ngay)trai.append(el("small","",ngan(ngay)));
+    const phai=el("div"),dong=el("div","gio",gio);
+    if(ngay===homNay)dong.append(el("span","nhan","hôm nay"));
+    if(ghichu)dong.append(el("span","nhan",ghichu));
+    phai.append(dong,el("div","",buoi),el("div","them",noidung));
+    li.append(trai,phai);return li;
+  }));
+  $("moni").replaceChildren(...moni.map(([ten,ngay,nghe,doc])=>{
+    const tr=el("tr");tr.append(el("td","",ten),el("td","",ngay||"–"));
+    for(const t of [nghe,doc]){
+      const td=el("td");td.append(el("span",t==="xong"?"xong":t==="chưa"?"chua":"",t||"–"));tr.append(td);
+    }
+    return tr;
+  }));
+  const ds=muc("Quyển").split(",").map(b=>b.trim()).filter(Boolean);
+  $("bai").replaceChildren(...ds.map(b=>el("li","",b)));
+  $("khungbai").hidden=!ds.length;
+  $("xem").hidden=false;
+}
+Promise.all([tab("Lịch tuần"),tab("Đề moni"),tab("Chung")]).then(d=>ve(...d))
+  .catch(()=>$("tuan").textContent="Chưa tải được lịch, em tải lại trang nhé.");
+</script>
+</body>
+</html>
