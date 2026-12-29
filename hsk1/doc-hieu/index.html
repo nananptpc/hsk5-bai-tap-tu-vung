@@ -83,7 +83,7 @@ function qHtml(i,no,o,a,show){
 }
 function home(f){
   run=null;const r=Object.values(S.st).filter(x=>x).length,b=Object.values(S.b).filter(x=>x.t).length;
-  put('<h1>HSK1 · Đọc hiểu 100 câu</h1><div class="sub">Đọc đoạn ngắn, trả lời câu hỏi ★, chọn A, B, C hoặc D.</div><div class="g"><button class="c" id="g1"><b>Ôn luyện tự do</b><small>Tự chọn dạng câu và số câu. Chọn xong là biết đúng sai, có dịch và giải thích. Không gửi điểm.</small><span class="st">'+r+'/100 câu đã làm đúng</span></button><button class="c" id="g2"><b>Làm bài tập</b><small>5 bài, mỗi bài 20 câu. Nộp bài mới xem được đáp án, điểm gửi cho cô.</small><span class="st">'+b+'/5 bài đã nộp</span></button></div>'+(S.q.length?'<p class="sub" id="sst" role="status" style="margin-top:14px">'+sstHtml()+'</p>':''),f);
+  put('<h1>HSK1 · Đọc hiểu 100 câu</h1><div class="sub">Đọc đoạn ngắn, trả lời câu hỏi ★, chọn A, B, C hoặc D.</div><div class="g"><button class="c" id="g1"><b>Ôn luyện tự do</b><small>Tự chọn dạng câu và số câu. Chọn xong là biết đúng sai, có dịch và giải thích.</small><span class="st">'+r+'/100 câu đã làm đúng</span></button><button class="c" id="g2"><b>Làm bài tập</b><small>5 bài, mỗi bài 20 câu. Nộp bài mới xem được đáp án.</small><span class="st">'+b+'/5 bài đã nộp</span></button></div>'+(S.q.length?'<p class="sub" id="sst" role="status" style="margin-top:14px">'+sstHtml()+'</p>':''),f);
   $('#g1').onclick=()=>setup(true);$('#g2').onclick=()=>list(true);
 }
 /* ---------- ôn luyện tự do ---------- */
@@ -111,10 +111,10 @@ function sumUp(){
 /* ---------- làm bài tập ---------- */
 const B=n=>S.b[n]=S.b[n]||{t:0,best:0,w:null},qs=n=>Array.from({length:SIZE},(_,k)=>n*SIZE+k);
 const fresh=n=>({q:mix(qs(n)),o:qs(n).map(()=>mix(R4)),a:{},done:false}),pts=(n,w)=>qs(n).filter(i=>w.a[i]===D[i].a).length;
-function sstHtml(){if(!ENDPOINT)return 'Bản này mở ngoài trang của lớp nên điểm không gửi cho cô.';
-  if(sst==='err')return '<span class="st-bad">Chưa gửi được cho cô (mất mạng?). Em mở lại trang khi có mạng, bài sẽ tự gửi.</span>';
-  if(S.q.length)return 'Đang gửi cho cô, em chờ một chút rồi hãy đóng trang…';
-  return '<span class="st-ok">✓ Bài của em đã được gửi cho cô.</span>'}
+function sstHtml(){if(!ENDPOINT)return 'Bản này mở ngoài trang của lớp nên bài không được nộp.';
+  if(sst==='err')return '<span class="st-bad">Chưa nộp được (mất mạng?). Em mở lại trang khi có mạng, bài sẽ tự gửi.</span>';
+  if(S.q.length)return 'Đang nộp bài, em chờ một chút rồi hãy đóng trang…';
+  return '<span class="st-ok">✓ Đã nộp bài.</span>'}
 function list(f){
   run=null;let h='<h1>Làm bài tập</h1><div class="sub">Mỗi bài 20 câu. Bài làm dở được lưu trên máy này.</div><div class="who"><label>Họ tên của em<input id="nm" autocomplete="name" maxlength="60" value="'+esc(S.name)+'"></label><div class="err" id="ne" role="alert"></div></div><div class="g" style="margin-top:12px">';
   for(let n=0;n<NB;n++){const b=S.b[n]||{t:0},w=b.w,c=w&&!w.done?Object.keys(w.a).length:0;h+='<button class="c" data-b="'+n+'"><b>Bài '+(n+1)+'</b><small>20 câu</small><span class="st">'+(c?'Đang làm dở: '+c+'/20 câu':b.t?'Đã nộp '+b.t+' lần · cao nhất '+b.best+'/20':'Chưa làm')+'</span></button>'}

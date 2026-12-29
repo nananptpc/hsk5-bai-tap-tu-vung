@@ -12,52 +12,55 @@ h1{text-align:center;color:var(--teal-d);margin:0 0 4px}.sub{text-align:center;c
 a.c{display:block;background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px 22px;color:inherit;text-decoration:none}
 a.c:hover,a.c:focus-visible{border-color:var(--teal);background:var(--teal-l)}
 a.c b{display:block;font-size:30px;color:var(--pink)}a.c span{display:block}a.c small{color:var(--mut)}
-nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}@media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}}nav a{text-align:center;text-decoration:none;color:var(--pink);background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 0;font-size:19px}nav a.on{background:var(--pink);border-color:var(--pink);color:#fff}.js section{display:none}.js section.on{display:block}
-h2{color:var(--pink);border-bottom:2px solid var(--line);margin:30px 0 10px}h2 small{font-size:15px;color:var(--mut);font-weight:normal}
-h3{color:var(--teal-d);margin:0 0 8px}.g>div>a.c{margin-bottom:10px;padding:14px 18px}a.c span{font-size:18px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:48px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;flex:none;width:10px;height:10px;border-right:2.5px solid var(--teal-d);border-bottom:2.5px solid var(--teal-d);transform:rotate(45deg);margin-right:6px;transition:transform .15s}
+details[open]>summary::after{transform:rotate(-135deg)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.cap{background:#fff;border:2px solid var(--line);border-radius:18px;margin-bottom:12px;scroll-margin-top:12px}.cap[open]{border-color:var(--teal)}
+.cap>summary{padding:10px 18px;border-radius:16px}.cap>summary:hover{background:var(--teal-l)}
+h2{color:var(--pink);font-size:25px;margin:0;line-height:1.35}h2 small{font-size:15px;color:var(--mut);font-weight:normal;margin-left:6px}
+.ds{padding:0 18px 14px}.nh{border-top:1.5px solid var(--line)}.nh>summary{padding:4px 0}.nh>summary:hover h3{color:var(--pink)}
+h3{color:var(--teal-d);margin:0;font-size:19px}.nh .g{padding:4px 0 14px;gap:10px}a.c{padding:14px 18px;background:#f6fafa}a.c span{font-size:18px}
+@media(max-width:560px){h2 small{display:block;margin:0}.ds{padding:0 14px 10px}}
 </style></head><body><main class="wrap">
-<h1>HSK (3.0) - từ mới</h1><div class="sub">Em chọn cấp độ hoặc mục Khác.</div>
-<nav aria-label="Chọn cấp độ"><a href="#hsk1">HSK1</a><a href="#hsk2">HSK2</a><a href="#hsk3">HSK3</a><a href="#hsk4">HSK4</a><a href="#hsk5">HSK5</a><a href="#khac">Khác</a></nav>
-<section id="hsk1"><h2>HSK1 <small>Bài 1–15 · 336 từ</small></h2><div class="g">
-<div><h3>Từ vựng</h3><a class="c" href="tra-tu/?c=1"><span>Tra từ HSK1</span><small>Danh sách từ theo bài hoặc ABC</small></a></div>
-<div><h3>Bài tập</h3><a class="c" href="hsk1/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ</small></a><a class="c" href="luyen-tap/?c=1"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a><a class="c" href="hsk1/doc-hieu/"><span>Đọc hiểu 100 câu</span><small>Ôn luyện tự do · làm bài tập (điểm gửi cho cô)</small></a></div>
-<div><h3>Đề thi thử</h3><a class="c" href="hsk1/thi/"><span>Làm ở nhà</span><small>2 đề · tự luyện · thi thật (cần mã cô phát)</small></a><a class="c" href="hsk1/lop/"><span>Học trên lớp</span><small>Vào bằng link cô gửi</small></a></div>
-</div></section>
-<section id="hsk2"><h2>HSK2 <small>Bài 1–15 · 211 từ</small></h2><div class="g">
-<div><h3>Từ vựng</h3><a class="c" href="tra-tu/?c=2"><span>Tra từ HSK2</span><small>Danh sách từ theo bài hoặc ABC</small></a></div>
-<div><h3>Bài tập</h3><a class="c" href="hsk2/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ</small></a><a class="c" href="luyen-tap/?c=2"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a></div>
-<div><h3>Đề thi thử</h3><a class="c" href="hsk2/thi/"><span>Làm ở nhà</span><small>2 đề · tự luyện · thi thật (cần mã cô phát)</small></a><a class="c" href="hsk2/lop/"><span>Học trên lớp</span><small>Vào bằng link cô gửi</small></a></div>
-</div></section>
-<section id="hsk3"><h2>HSK3 <small>Bài 1–18 · 488 từ</small></h2><div class="g">
-<div><h3>Từ vựng</h3><a class="c" href="tra-tu/?c=3"><span>Tra từ HSK3</span><small>Danh sách từ theo bài hoặc ABC</small></a></div>
-<div><h3>Bài tập</h3><a class="c" href="hsk3/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ</small></a><a class="c" href="luyen-tap/?c=3"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a></div>
-</div></section>
-<section id="hsk4"><h2>HSK4 <small>Quyển 01 · Bài 1–10</small></h2><div class="g">
-<div><h3>Từ vựng</h3><a class="c" href="tra-tu/?c=4"><span>Tra từ HSK4</span><small>Bấm vào từ để xem collocation</small></a></div>
-<div><h3>Bài tập</h3><a class="c" href="hsk4/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ · ôn từng từ</small></a><a class="c" href="luyen-tap/?c=4"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a></div>
-<div><h3>Đề thi thử</h3><a class="c" href="thi/"><span>Làm ở nhà</span><small>Tự luyện · thi thật (cần mã cô phát)</small></a><a class="c" href="lop/"><span>Học trên lớp</span><small>Vào bằng link cô gửi</small></a></div>
-<div><h3>Ngữ pháp</h3><a class="c" href="hsk4/ngu-phap-bai-1-10.pdf"><span>Ngữ pháp bài 1–10 (PDF)</span><small>Tóm tắt · dịch câu Việt → Trung</small></a></div>
-</div></section>
-<section id="hsk5"><h2>HSK5 <small>模拟 (1), (2) · Giáo trình 5上</small></h2><div class="g">
-<div><h3>Từ vựng</h3><a class="c" href="tra-tu/?c=5"><span>Tra từ HSK5</span><small>Danh sách từ theo bài hoặc ABC</small></a></div>
-<div><h3>Bài tập</h3><a class="c" href="hsk5/"><span>Bài tập từ vựng</span><small>Bài tập theo buổi và theo bài</small></a><a class="c" href="luyen-tap/?c=5"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a></div>
-</div></section>
-<section id="khac"><h2>Khác <small>Chuyên đề ngữ pháp</small></h2><div class="g">
-<div><h3>Bài tập</h3><a class="c" href="khac/dinh-ngu-da-tang-hsk1/"><span>Định ngữ đa tầng · HSK1</span><small>多层定语 · từ vựng HSK1 · có pinyin</small></a><a class="c" href="khac/dinh-ngu-da-tang/"><span>Định ngữ đa tầng</span><small>多层定语 · từ vựng HSK3 · điểm gửi cho cô</small></a></div>
-</div></section>
+<h1>HSK (3.0) - từ mới</h1><div class="sub">Em bấm vào từng mục để mở hoặc đóng.</div>
+<details class="cap" id="hsk1"><summary><h2>HSK1 <small>Bài 1–15 · 336 từ</small></h2></summary><div class="ds">
+<details class="nh"><summary><h3>Từ vựng</h3></summary><div class="g"><a class="c" href="tra-tu/?c=1"><span>Tra từ HSK1</span><small>Danh sách từ theo bài hoặc ABC</small></a></div></details>
+<details class="nh"><summary><h3>Bài tập</h3></summary><div class="g"><a class="c" href="hsk1/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ</small></a><a class="c" href="luyen-tap/?c=1"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a><a class="c" href="hsk1/doc-hieu/"><span>Đọc hiểu 100 câu</span><small>Ôn luyện tự do · làm bài tập</small></a></div></details>
+<details class="nh"><summary><h3>Đề thi thử</h3></summary><div class="g"><a class="c" href="hsk1/thi/"><span>Làm ở nhà</span><small>2 đề · tự luyện · thi thật (cần mã cô phát)</small></a><a class="c" href="hsk1/lop/"><span>Học trên lớp</span><small>Vào bằng link cô gửi</small></a></div></details>
+</div></details>
+<details class="cap" id="hsk2"><summary><h2>HSK2 <small>Bài 1–15 · 211 từ</small></h2></summary><div class="ds">
+<details class="nh"><summary><h3>Từ vựng</h3></summary><div class="g"><a class="c" href="tra-tu/?c=2"><span>Tra từ HSK2</span><small>Danh sách từ theo bài hoặc ABC</small></a></div></details>
+<details class="nh"><summary><h3>Bài tập</h3></summary><div class="g"><a class="c" href="hsk2/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ</small></a><a class="c" href="luyen-tap/?c=2"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a></div></details>
+<details class="nh"><summary><h3>Đề thi thử</h3></summary><div class="g"><a class="c" href="hsk2/thi/"><span>Làm ở nhà</span><small>2 đề · tự luyện · thi thật (cần mã cô phát)</small></a><a class="c" href="hsk2/lop/"><span>Học trên lớp</span><small>Vào bằng link cô gửi</small></a></div></details>
+</div></details>
+<details class="cap" id="hsk3"><summary><h2>HSK3 <small>Bài 1–18 · 488 từ</small></h2></summary><div class="ds">
+<details class="nh"><summary><h3>Từ vựng</h3></summary><div class="g"><a class="c" href="tra-tu/?c=3"><span>Tra từ HSK3</span><small>Danh sách từ theo bài hoặc ABC</small></a></div></details>
+<details class="nh"><summary><h3>Bài tập</h3></summary><div class="g"><a class="c" href="hsk3/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ</small></a><a class="c" href="luyen-tap/?c=3"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a></div></details>
+</div></details>
+<details class="cap" id="hsk4"><summary><h2>HSK4 <small>Quyển 01 · Bài 1–10</small></h2></summary><div class="ds">
+<details class="nh"><summary><h3>Từ vựng</h3></summary><div class="g"><a class="c" href="tra-tu/?c=4"><span>Tra từ HSK4</span><small>Bấm vào từ để xem collocation</small></a></div></details>
+<details class="nh"><summary><h3>Bài tập</h3></summary><div class="g"><a class="c" href="hsk4/"><span>Bài tập từ vựng</span><small>Bài về nhà · quiz đầu giờ · ôn từng từ</small></a><a class="c" href="luyen-tap/?c=4"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a></div></details>
+<details class="nh"><summary><h3>Đề thi thử</h3></summary><div class="g"><a class="c" href="thi/"><span>Làm ở nhà</span><small>Tự luyện · thi thật (cần mã cô phát)</small></a><a class="c" href="lop/"><span>Học trên lớp</span><small>Vào bằng link cô gửi</small></a></div></details>
+<details class="nh"><summary><h3>Ngữ pháp</h3></summary><div class="g"><a class="c" href="hsk4/ngu-phap-bai-1-10.pdf"><span>Ngữ pháp bài 1–10 (PDF)</span><small>Tóm tắt · dịch câu Việt → Trung</small></a></div></details>
+</div></details>
+<details class="cap" id="hsk5"><summary><h2>HSK5 <small>模拟 (1), (2) · Giáo trình 5上</small></h2></summary><div class="ds">
+<details class="nh"><summary><h3>Từ vựng</h3></summary><div class="g"><a class="c" href="tra-tu/?c=5"><span>Tra từ HSK5</span><small>Danh sách từ theo bài hoặc ABC</small></a></div></details>
+<details class="nh"><summary><h3>Bài tập</h3></summary><div class="g"><a class="c" href="hsk5/"><span>Bài tập từ vựng</span><small>Bài tập theo buổi và theo bài</small></a><a class="c" href="luyen-tap/?c=5"><span>Luyện tập tự do</span><small>Tự chọn bài và số câu</small></a></div></details>
+</div></details>
+<details class="cap" id="khac"><summary><h2>Khác <small>Chuyên đề ngữ pháp</small></h2></summary><div class="ds">
+<details class="nh"><summary><h3>Bài tập</h3></summary><div class="g"><a class="c" href="khac/dinh-ngu-da-tang-hsk1/"><span>Định ngữ đa tầng · HSK1</span><small>多层定语 · từ vựng HSK1 · có pinyin</small></a><a class="c" href="khac/dinh-ngu-da-tang/"><span>Định ngữ đa tầng</span><small>多层定语 · từ vựng HSK3</small></a></div></details>
+</div></details>
 </main>
 <script>
 (function(){
-  var secs=document.querySelectorAll('section'), tabs=document.querySelectorAll('nav a');
-  function show(){
-    var h=location.hash.slice(1);
-    if(!/^(hsk[1-5]|khac)$/.test(h)){ try{h=localStorage.getItem('hsk_cap')}catch(e){} }
-    if(!/^(hsk[1-5]|khac)$/.test(h))h='hsk1';
-    secs.forEach(function(x){x.classList.toggle('on',x.id===h)});
-    tabs.forEach(function(x){x.classList.toggle('on',x.hash==='#'+h)});
-    try{localStorage.setItem('hsk_cap',h)}catch(e){}
-  }
-  tabs.forEach(function(x){x.onclick=function(e){e.preventDefault();history.replaceState(null,'',x.hash);show()}});
-  document.documentElement.classList.add('js'); addEventListener('hashchange',show); show();
+  // nhớ các mục đang mở; vào bằng link #hsk1… thì mở cấp đó
+  var ds=[].slice.call(document.querySelectorAll('details')),mo=null;
+  var ten=function(d){var c=d.closest('.cap');return d===c?c.id:c.id+'/'+d.querySelector('h3').textContent};
+  try{mo=JSON.parse(localStorage.getItem('hsk_mo'));if(!Array.isArray(mo)){var c=localStorage.getItem('hsk_cap');mo=c?[c]:[]}}catch(e){mo=mo||[]}
+  ds.forEach(function(d){d.open=mo.indexOf(ten(d))>=0});
+  function link(){var h=location.hash.slice(1),d=/^(hsk[1-5]|khac)$/.test(h)&&document.getElementById(h);if(d){d.open=true;d.scrollIntoView()}}
+  link();addEventListener('hashchange',link);
+  ds.forEach(function(d){d.addEventListener('toggle',function(){try{localStorage.setItem('hsk_mo',JSON.stringify(ds.filter(function(x){return x.open}).map(ten)))}catch(e){}})});
 })();
 </script></body></html>
