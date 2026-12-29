@@ -78,7 +78,7 @@ textarea{width:100%;margin-top:8px;border:1.5px solid var(--line);border-radius:
 <script>
 const COLS=['sở hữu','这 / 那','số + lượng từ','cụm chủ vị + 的','đặc điểm + 的','danh từ'];
 const EX=[
-{t:'分析',v:'Xếp từng phần của cụm từ vào đúng ô. Bấm vào một phần để đưa vào ô đang sáng; bấm vào ô khác để đổi ô, bấm vào ô đã điền để lấy ra.',k:'slot',d:[
+{t:'分析',v:'Xếp các phần cho sẵn vào đúng ô. Cụm từ hoàn chỉnh chỉ hiện sau khi em làm xong và bấm Kiểm tra. Bấm vào một phần để đưa vào ô đang sáng; bấm vào ô khác để đổi ô, bấm vào ô đã điền để lấy ra.',k:'slot',d:[
  ['我的','那','两件','妈妈上个月买的','红色的','衣服'],['小明的','这','三张','他姐姐拍的','很漂亮的','照片'],['我们学校的','那','五位','校长请来的','很有名的','老师'],['王老师的','这','四本','他自己写的','很有意思的','书'],['妹妹的','那','双','她昨天刚买的','白色的','鞋']]},
 {t:'填“的”',v:'Bấm vào từng ô: lần 1 điền 的, lần 2 đánh dấu × (không cần 的), lần 3 xóa.',k:'de',d:['我_的_那_×_两本_×_我爸爸昨天买_的_20块_的_书','姐姐_的_这_×_三条_×_她自己做_的_很漂亮_的_裙子','那_×_两个_×_学生昨天送_的_红色_的_杯子','小王_的_那_×_辆_×_他爸爸去年买_的_白色_的_汽车','爷爷_的_这_×_四张_×_他朋友画_的_很大_的_画儿','他_的_那_×_三个_×_他在北京认识_的_很热情_的_中国_×_朋友']},
 {t:'填量词',v:'Chọn lượng từ trong khung điền vào chỗ trống. Mỗi từ dùng một lần.',k:'lt',bank:['本','件','双','辆','张','条','只','杯'],d:['我的那两_件_奶奶做的红色的毛衣','哥哥的那_辆_他去年买的黑色的汽车','老师的这三_本_学生们都喜欢看的很有意思的小说','她的这_双_妈妈上星期买的200块的运动鞋','弟弟的那两_只_他每天都照顾的白色的小狗','我的这四_张_朋友在上海拍的很好看的照片','爸爸的这_杯_我刚买的很热的咖啡','小美的那_条_她男朋友送的蓝色的裙子']},
@@ -137,7 +137,7 @@ function qHtml(e,i,no){
   let h='',ans='',why='',n='<span class="qn">'+no+'.</span>';
   if(x.k==='slot'){
     const A=a||Array(6).fill(null),C=A[cur[i]]===null?cur[i]:A.indexOf(null);
-    h='<div class="qs">'+n+esc(d.join(''))+'</div><div class="slots">'+COLS.map((c,j)=>'<button class="slot'+(A[j]!==null?' f':'')+(!D&&C===j?' cur':'')+(D?(A[j]===j?' r-ok':' r-no'):'')+'"'+at('slot',j)+dis+' aria-label="Ô '+c+(A[j]!==null?': '+d[A[j]]:', trống')+'"><small>'+c+'</small><span lang="zh">'+(A[j]!==null?esc(d[A[j]]):'')+'</span></button>').join('')+'</div>';
+    h='<div class="qs">'+n+(D&&filled(e,i)?esc(d.join('')):'<span class="tag" style="margin:0">Xếp 6 phần bên dưới thành một cụm từ</span>')+'</div><div class="slots">'+COLS.map((c,j)=>'<button class="slot'+(A[j]!==null?' f':'')+(!D&&C===j?' cur':'')+(D?(A[j]===j?' r-ok':' r-no'):'')+'"'+at('slot',j)+dis+' aria-label="Ô '+c+(A[j]!==null?': '+d[A[j]]:', trống')+'"><small>'+c+'</small><span lang="zh">'+(A[j]!==null?esc(d[A[j]]):'')+'</span></button>').join('')+'</div>';
     if(!D)h+='<div class="chips">'+S.w.c[e][i].map(j=>'<button class="chip"'+at('put',j)+(A.includes(j)?' disabled':'')+'>'+esc(d[j])+'</button>').join('')+'</div>';
     ans=d.join(' ＋ ');
   }else if(x.k==='de'){
