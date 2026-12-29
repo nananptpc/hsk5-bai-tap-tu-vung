@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Định ngữ đa tầng HSK1 · Bài tập</title>
+<style>
+:root{--teal:#3aa6a6;--teal-d:#1f7a7a;--teal-l:#d8eef0;--pink:#b8326a;--pink-l:#fbe3ec;--ink:#1d2a2c;--mut:#5d6f72;--ok:#1d8a4b;--okl:#dff3e6;--bad:#c0392b;--badl:#fbe4e1;--line:#cfe0e2}
+*{box-sizing:border-box}html{color-scheme:light}
+body{margin:0;background:#f6fafa;color:var(--ink);font-family:"American Typewriter","Yuanti SC","PingFang SC","Noto Sans SC",sans-serif;font-size:17px;line-height:1.65}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:14px 16px 60px}
+.home{display:block;text-align:center;color:var(--teal-d);margin-bottom:6px}
+h1{font-size:28px;margin:4px 0 0;text-align:center}.sub{text-align:center;color:var(--mut);margin-bottom:14px}
+h2{font-size:20px;margin:18px 0 4px;padding:6px 12px;background:var(--teal-l);border-left:5px solid var(--teal);border-radius:4px}
+.ins{color:var(--mut);font-size:15px;margin:4px 0 8px}
+.who{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
+.who input{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;width:260px;max-width:100%;background:#fff}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 12px}
+.box summary{cursor:pointer;font-weight:bold;color:var(--teal-d)}
+.fm{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.fm div{background:var(--teal-l);border-radius:8px;text-align:center;padding:6px 4px;line-height:1.4}
+.fm small{display:block;color:var(--mut);font-size:13px}.fm b{font-size:18px;font-weight:normal}
+.box ul{margin:6px 0 0;padding-left:20px}
+.tabs{position:sticky;top:0;z-index:5;background:#f6fafa;border-bottom:1px solid var(--line);margin:0 -16px 6px;padding:8px 16px;display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:4px 0;line-height:1.25;min-height:44px}
+.tabs small{display:block;font-size:12px;color:var(--mut)}
+.tabs button.full{background:var(--okl);border-color:var(--ok)}
+.tabs button[aria-current=true]{border-color:var(--pink);background:var(--pink-l);font-weight:bold}
+.q{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.q.ok{border-color:var(--ok)}.q.no{border-color:var(--bad)}.q.see{border-color:var(--pink)}
+.qs{font-size:20px;line-height:1.9}.qs.vi{font-size:17px;line-height:1.6}.qn{font-weight:bold;color:var(--teal-d);margin-right:8px;font-size:18px}
+.tag{font-size:13px;color:var(--mut);margin-left:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1.5px solid var(--teal);background:#fff;border-radius:10px;padding:5px 12px;font-size:19px;min-height:44px}
+.chip:hover:not(:disabled){background:var(--teal-l)}.chip:disabled{opacity:.3;cursor:default}
+.lineup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:62px;margin-top:8px;padding:8px;border:1.5px dashed var(--teal);border-radius:12px;background:#f6fafa}
+.lineup .ph{color:var(--mut);font-size:15px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.slot{border:1.5px dashed var(--teal);border-radius:10px;background:#f6fafa;padding:4px;min-height:74px;font-size:18px;line-height:1.35;text-align:center;display:flex;flex-direction:column;align-items:center}
+.slot small{font-size:12.5px;color:var(--mut)}.slot span{margin:auto}
+.slot.cur{border:2px solid var(--pink);background:var(--pink-l)}.slot.f{border-style:solid;background:#fff}
+.gap{display:inline-block;min-width:40px;min-height:40px;margin:2px 3px;border:1.5px dashed var(--teal);border-radius:9px;background:#f6fafa;padding:0 6px;font-size:19px;line-height:1.6}
+.gap.f{border-style:solid;background:var(--teal-l);font-weight:bold}
+.r-ok{border:1.5px solid var(--ok)!important;background:var(--okl)!important;color:var(--ok)}
+.r-no{border:1.5px solid var(--bad)!important;background:var(--badl)!important;color:var(--bad)}
+select.gap{padding:2px 4px;min-width:64px}
+.bank{background:#fff;border:2px dashed var(--teal);border-radius:12px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center;font-size:20px}
+.bank .u{text-decoration:line-through;color:#7f9799}
+.word{border:1.5px solid var(--pink);color:var(--pink);border-radius:8px;padding:1px 10px;margin-right:10px}
+.pos{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--teal);background:#fff;margin:2px 5px;font-weight:bold;color:var(--teal-d);font-size:17px}
+.pos:hover:not(:disabled){background:var(--teal-l)}.pos.sel{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+.ins-b{width:40px;height:40px;border-radius:50%;border:1.5px dashed var(--pink);background:#fff;color:var(--pink);font-size:20px;line-height:1}
+.ins-b:hover{background:var(--pink-l)}.pc{font-size:20px;background:var(--teal-l);border-radius:8px;padding:4px 10px}
+.pc.nn{background:var(--pink-l)}
+textarea{width:100%;margin-top:8px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:19px;background:#fff;resize:vertical;min-height:52px;display:block}
+.lk{border:0;background:none;color:var(--teal-d);text-decoration:underline;padding:8px 4px 0;font-size:15px}
+.fb{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;font-size:16px}
+.fb .v{font-weight:bold}.ok .fb .v{color:var(--ok)}.no .fb .v{color:var(--bad)}.see .fb .v{color:var(--pink)}
+.fb .a{font-size:19px;background:var(--okl);border-radius:6px;padding:2px 8px;display:inline-block;margin-top:3px}
+ruby rt{font-size:.55em;color:var(--pink);font-family:"American Typewriter",serif;line-height:1.1}rt{padding:0 .3em}ruby{ruby-align:center}.word,.fb .a{display:inline-block;line-height:2;padding-top:3px}.qs{line-height:2.3}.chip,.pc{line-height:1.9}
+.nav{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.btn{border:1.5px solid var(--teal-d);border-radius:12px;padding:10px 24px;background:var(--teal-d);color:#fff}
+.btn:hover{background:#176262}.btn.sec{background:#fff;color:var(--ink);border-color:var(--line)}.btn.sec:hover{background:var(--teal-l)}
+.btn.sub-b{background:var(--pink);border-color:var(--pink)}.btn.sub-b:hover{background:#962654}
+.res{background:#fff;border:2px solid var(--teal);border-radius:16px;padding:14px 18px;text-align:center;margin-bottom:12px}
+.res .big{font-size:44px;font-weight:bold;color:var(--teal-d);line-height:1.2}
+.ck{background:#fff;border:2px solid var(--teal);border-radius:14px;padding:10px 16px;margin:16px 0 0;text-align:center}.ck b{font-size:22px;color:var(--teal-d)}.btn:disabled{background:#e4ecec;border-color:#e4ecec;color:var(--mut);cursor:not-allowed}
+.st-ok{color:var(--ok)}.st-bad{color:var(--bad)}
+.err{color:var(--bad);text-align:center;margin:-8px 0 10px}
+.modal{position:fixed;inset:0;background:rgba(20,40,40,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal>div{background:#fff;border-radius:16px;padding:18px 22px;max-width:380px;text-align:center}
+@media(max-width:620px){.fm,.slots{grid-template-columns:repeat(3,1fr)}.tabs{gap:3px;padding:6px 8px}.tabs small{font-size:11px}}
+</style>
+</head>
+<body>
+<main class="wrap"><a class="home" href="../../#khac">← HSK (3.0) - từ mới · Khác</a><div id="app"></div></main>
+<script>
+const COLS=["sở hữu", "这 / 那", "số + lượng từ", "đặc điểm + 的", "danh từ"];
+const EX=[
+{"t": "分析", "v": "Xếp các phần cho sẵn vào đúng ô. Cụm từ hoàn chỉnh chỉ hiện sau khi em làm xong và bấm Kiểm tra. Bấm vào một phần để đưa vào ô đang sáng; bấm vào ô khác để đổi ô, bấm vào ô đã điền để lấy ra.", "k": "slot", "d": [["我的", "那", "两本", "新的", "中文书"], ["我妈妈的", "这", "三件", "很漂亮的", "衣服"], ["他的", "那", "两只", "很小的", "狗"], ["姐姐的", "这", "三个", "很大的", "杯子"], ["我朋友的", "那", "两个", "很贵的", "手机"]]},
+{"t": "填“的”", "v": "Bấm vào từng ô: lần 1 điền 的, lần 2 đánh dấu × (không cần 的), lần 3 xóa.", "k": "de", "d": ["我_的_那_×_两本_×_新_的_书", "妈妈_的_这_×_件_×_很漂亮_的_衣服", "他_的_那_×_三个_×_中国_×_朋友", "哥哥_的_那_×_两只_×_很小_的_猫", "这_×_两杯_×_很热_的_茶", "姐姐_的_那_×_个_×_很贵_的_手机"]},
+{"t": "填量词", "v": "Chọn lượng từ trong khung điền vào chỗ trống. Mỗi từ dùng một lần.", "k": "lt", "d": ["老师的那两_本_新的中文书", "妹妹的这_件_很好看的衣服", "他的那三_只_很小的狗", "这两_杯_很热的茶", "我的那三_个_中国朋友", "那_家_很大的商店"], "bank": ["个", "本", "件", "只", "杯", "家"]},
+{"t": "选择位置", "v": "Từ trong khung hồng đứng ở vị trí nào? Bấm A, B, C hoặc D.", "k": "pos", "d": [["两本", "A我的B那C新的D书", "C"], ["那", "A哥哥的B三只C很小的D猫", "B"], ["我妈妈的", "A这B两件C很漂亮的D衣服", "A"], ["很贵的", "A姐姐的B那C个D手机", "D"], ["这", "A老师的B三本C很好看的D书", "B"], ["三个", "A我的B这C中国D朋友", "C"]]},
+{"t": "连词成句", "v": "Bấm các từ theo đúng thứ tự để ghép thành cụm từ hoặc câu. Bấm vào từ đã xếp để lấy ra.", "k": "ord", "d": [["老师的", "那", "三本", "很好看的", "中文书"], ["弟弟的", "那", "三件", "很大的", "衣服"], ["妹妹的", "这", "两只", "很好看的", "猫"], ["朋友的", "那", "个", "很便宜的", "手机"], ["爸爸的", "这", "两杯", "很热的", "茶"], ["我的", "那", "两本", "新的", "书", "在", "桌子上", "。"], ["我", "想买", "那", "两件", "很便宜的", "衣服", "。"], ["你", "看见", "我的", "那", "两个", "新的", "杯子", "了吗", "？"]]},
+{"t": "扩展", "v": "Mở rộng cụm từ: mỗi lần có một phần mới, bấm dấu + ở chỗ em muốn chèn.", "k": "ext", "d": [["书", ["新的", "我的", "那", "两本"], "我的那两本新的书"], ["衣服", ["很漂亮的", "这", "妈妈的", "三件"], "妈妈的这三件很漂亮的衣服"], ["朋友", ["中国", "那", "他的", "三个"], "他的那三个中国朋友"]]},
+{"t": "改错", "v": "Mỗi cụm từ có MỘT lỗi sai. Sửa trực tiếp trong ô cho đúng.", "k": "fix", "d": [["我的两本那新的书", "我的那两本新的书", "这/那 đứng trước số + lượng từ", "我的那两本新的?书"], ["那妈妈的三件很漂亮的衣服", "妈妈的那三件很漂亮的衣服", "Phần sở hữu đứng đầu cụm, trước 这/那"], ["他的这两很大的杯子", "他的这两个很大的杯子", "Sau số từ phải có lượng từ"], ["姐姐的那只猫很小的", "姐姐的那只很小的猫", "Danh từ chính đứng cuối cụm"], ["哥哥的这三件很好看的书", "哥哥的这三本很好看的书", "书 dùng lượng từ 本"], ["我的那的两个中国朋友", "我的那两个中国朋友", "Sau 这/那 không dùng 的"]]},
+{"t": "翻译", "v": "Dịch sang tiếng Trung.", "k": "tr", "d": [["Hai quyển sách mới kia của tôi", "我的那两本新的书", "我的?那[两2]本新的?书"], ["Ba bộ quần áo rất đẹp này của mẹ", "妈妈的这三件很漂亮的衣服", "我?妈妈的?这[三3]件(很|非常)(漂亮|好看)的衣服"], ["Con mèo rất nhỏ kia của em gái", "妹妹的那只很小的猫", "我?妹妹的?那一?只(很|非常)小的小?猫"], ["Hai người bạn Trung Quốc này của anh ấy", "他的这两个中国朋友", "他的?这[两2][个位]中国朋友"], ["Chiếc điện thoại rất đắt kia của anh trai ở trên bàn.", "哥哥的那个很贵的手机在桌子上。", "我?哥哥的?那一?[个部](很|非常)贵的手机在桌子上面?"], ["Tôi muốn mua hai cái cốc rất đẹp kia.", "我想买那两个很好看的杯子。", "我(想|要|想要)买那[两2]个(很|非常)(好看|漂亮)的杯子"]]},
+{"t": "造句", "v": "Viết một câu với danh từ cho sẵn, dùng đủ các phần của công thức. Phần này không tính điểm, câu của em được gửi cho cô xem.", "k": "free", "d": [["书", "我的这两本新的书很好看。"], ["衣服", "妈妈的那件很漂亮的衣服很贵。"], ["朋友", "他的那三个中国朋友都很忙。"]]}
+];
+const PY={"我": "wǒ", "你": "nǐ", "他": "tā", "的": "de", "这": "zhè", "那": "nà", "两": "liǎng", "三": "sān", "本": "běn", "件": "jiàn", "只": "zhī", "个": "gè", "杯": "bēi", "家": "jiā", "新": "xīn", "很": "hěn", "大": "dà", "小": "xiǎo", "漂亮": "piàoliang", "好看": "hǎokàn", "贵": "guì", "便宜": "piányi", "热": "rè", "忙": "máng", "都": "dōu", "书": "shū", "中文": "Zhōngwén", "中国": "Zhōngguó", "朋友": "péngyou", "衣服": "yīfu", "狗": "gǒu", "猫": "māo", "茶": "chá", "杯子": "bēizi", "手机": "shǒujī", "商店": "shāngdiàn", "妈妈": "māma", "爸爸": "bàba", "姐姐": "jiějie", "哥哥": "gēge", "妹妹": "mèimei", "弟弟": "dìdi", "老师": "lǎoshī", "在": "zài", "桌子上": "zhuōzi shang", "想": "xiǎng", "买": "mǎi", "看见": "kànjiàn", "了": "le", "吗": "ma"};
+const TOTAL=EX.reduce((n,e)=>n+(e.k==='free'?0:e.d.length),0);
+const KEY='dinhngu-hsk1:v1',ENDPOINT=location.hostname.endsWith('.github.io')?'https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec':'';
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PYR=new RegExp(Object.keys(PY).sort((a,b)=>b.length-a.length).join('|'),'g');
+const z=t=>S.nopy?esc(t):esc(t).replace(PYR,w=>'<ruby>'+w+'<rt>'+PY[w]+'</rt></ruby>');
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+const norm=s=>String(s||'').normalize('NFKC').replace(/[\s。.,，、!！?？:：;；“”"'‘’]/g,'');
+const chipMix=n=>{let a;do a=mix(range(n));while(a.every((x,i)=>x===i));return a};
+let S={name:'',tries:0,best:0,q:[],w:null},tab=0,cur={},sst='',sending=false;
+function fresh(){return{o:EX.map(e=>mix(range(e.d.length))),c:EX.map(e=>e.k==='slot'||e.k==='ord'?e.d.map(x=>chipMix(x.length)):0),a:EX.map(e=>e.d.map(()=>null)),chk:[],done:false}}
+function load(){try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+  if(!S.name)for(const k of['hsk1vocab:v1','hsk2vocab:v1'])try{S.name=S.name||(JSON.parse(localStorage.getItem(k))||{}).name||''}catch(e){}
+  if(!S.w)S.w=fresh();if(!S.w.chk)S.w.chk=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const locked=e=>S.w.done||!!S.w.chk[e];// đã kiểm tra hoặc đã nộp thì khóa phần đó
+const gaps=s=>s.split('_').filter((_,i)=>i%2);
+// trạng thái một câu: đã làm xong chưa, đúng chưa
+function filled(e,i){const x=EX[e],a=S.w.a[e][i],d=x.d[i];if(a===null||a===undefined)return false;
+  switch(x.k){case'slot':case'de':return a.every(v=>v!==null&&v!=='');case'ord':return a.length===d.length;case'ext':return a.length===d[1].length+1;
+  case'fix':return norm(a)!==''&&norm(a)!==norm(d[0]);case'tr':case'free':return norm(a)!=='';default:return a!==''}}
+function right(e,i){const x=EX[e],a=S.w.a[e][i],d=x.d[i];if(!filled(e,i))return false;
+  switch(x.k){case'slot':case'ord':return a.every((v,j)=>v===j);case'de':return gaps(d).every((v,j)=>v===a[j]);case'lt':return a===gaps(d)[0];case'pos':return a===d[2];
+  case'ext':return a.map(v=>v<0?d[0]:d[1][v]).join('')===d[2];
+  case'fix':return norm(a)===norm(d[1])||!!d[3]&&new RegExp('^(?:'+d[3]+')$').test(norm(a));
+  case'tr':return norm(a)===norm(d[1])||new RegExp('^(?:'+d[2]+')$').test(norm(a))}return false}
+const cnt=e=>EX[e].d.filter((_,i)=>filled(e,i)).length,pts=e=>EX[e].d.filter((_,i)=>right(e,i)).length;
+const sum=(a,b)=>range(b-a+1).reduce((n,j)=>n+pts(a+j),0);
+
+function qHtml(e,i,no){
+  const x=EX[e],d=x.d[i],a=S.w.a[e][i],D=locked(e),dis=D?' disabled':'',at=(k,v)=>' data-act="'+k+'" data-i="'+i+'" data-v="'+v+'"';
+  let h='',ans='',why='',n='<span class="qn">'+no+'.</span>';
+  if(x.k==='slot'){
+    const A=a||Array(5).fill(null),C=A[cur[i]]===null?cur[i]:A.indexOf(null);
+    h='<div class="qs">'+n+(D&&filled(e,i)?z(d.join('')):'<span class="tag" style="margin:0">Xếp 5 phần bên dưới thành một cụm từ</span>')+'</div><div class="slots">'+COLS.map((c,j)=>'<button class="slot'+(A[j]!==null?' f':'')+(!D&&C===j?' cur':'')+(D?(A[j]===j?' r-ok':' r-no'):'')+'"'+at('slot',j)+dis+' aria-label="Ô '+c+(A[j]!==null?': '+d[A[j]]:', trống')+'"><small>'+c+'</small><span lang="zh">'+(A[j]!==null?z(d[A[j]]):'')+'</span></button>').join('')+'</div>';
+    if(!D)h+='<div class="chips">'+S.w.c[e][i].map(j=>'<button class="chip"'+at('put',j)+(A.includes(j)?' disabled':'')+'>'+z(d[j])+'</button>').join('')+'</div>';
+    ans=d.join(' ＋ ');
+  }else if(x.k==='de'){
+    const A=a||gaps(d).map(()=>'');let g=-1;
+    h='<div class="qs">'+n+d.split('_').map((t,j)=>{if(j%2===0)return z(t);g++;return '<button class="gap'+(A[g]?' f':'')+(D?(A[g]===t?' r-ok':' r-no'):'')+'"'+at('de',g)+dis+' aria-label="Ô '+(g+1)+': '+(A[g]||'trống')+'">'+(A[g]||'&nbsp;')+'</button>'}).join('')+'</div>';
+    ans=d.replace(/_×_/g,'').replace(/_/g,'');
+  }else if(x.k==='lt'){
+    const p=d.split('_'),cl='gap'+(a?' f':'')+(D?(a===p[1]?' r-ok':' r-no'):'');
+    h='<div class="qs">'+n+z(p[0])+(D?'<span class="'+cl+'">'+esc(a||'—')+'</span>':'<select class="'+cl+'" data-sel="'+i+'" aria-label="Lượng từ câu '+no+'"><option value=""></option>'+x.bank.map(w=>'<option'+(w===a?' selected':'')+'>'+w+'</option>').join('')+'</select>')+z(p[2])+'</div>';
+    ans=p.join('');
+  }else if(x.k==='pos'){
+    h='<div class="qs">'+n+'<span class="word">'+z(d[0])+'</span>'+d[1].split(/([ABCD])/).map(t=>/^[ABCD]$/.test(t)?'<button class="pos'+(a===t?' sel':'')+(D?(t===d[2]?' r-ok':a===t?' r-no':''):'')+'"'+at('pos',t)+dis+' aria-pressed="'+(a===t)+'">'+t+'</button>':z(t)).join('')+'</div>';
+    ans=d[1].replace(d[2],d[0]).replace(/[ABCD]/g,'');
+  }else if(x.k==='ord'){
+    const A=a||[];
+    h='<div class="qs vi">'+n+'<span class="tag" style="margin:0">'+(i>4?'Ghép thành câu':'Ghép thành cụm từ')+'</span></div><div class="lineup">'+(A.length?A.map((j,p)=>'<button class="chip"'+at('back',p)+(D?' disabled style="opacity:1"':'')+'>'+z(d[j])+'</button>').join(''):'<span class="ph">'+(D?'Chưa làm':'Bấm các từ bên dưới')+'</span>')+'</div>';
+    if(!D)h+='<div class="chips">'+S.w.c[e][i].map(j=>'<button class="chip"'+at('add',j)+(A.includes(j)?' disabled':'')+'>'+z(d[j])+'</button>').join('')+'</div>';
+    ans=d.join('');
+  }else if(x.k==='ext'){
+    const A=a||[-1],st=A.length-1,nx=d[1][st],plus=p=>!D&&nx?'<button class="ins-b"'+at('ins',p)+' aria-label="Chèn vào vị trí '+(p+1)+'">+</button>':'';
+    h='<div class="qs">'+n+(D?z(d[0]):nx?'Thêm <span class="word">'+z(nx)+'</span><span class="tag" style="margin:0">bước '+(st+1)+'/'+d[1].length+'</span>':'<span class="tag" style="margin:0">Đã thêm đủ '+d[1].length+' phần</span>')+'</div><div class="lineup">'+plus(0)+A.map((v,p)=>'<span class="pc'+(v<0?' nn':'')+'">'+z(v<0?d[0]:d[1][v])+'</span>'+plus(p+1)).join('')+'</div>';
+    if(!D&&st)h+='<button class="lk"'+at('undo',0)+'>Lùi một bước</button>';
+    ans=d[2];
+  }else if(x.k==='free'||x.k==='tr'||x.k==='fix'){
+    const v=a===null?(x.k==='fix'?d[0]:''):a;
+    h='<div class="qs'+(x.k==='tr'?' vi':'')+'">'+n+z(d[0])+'</div><textarea rows="'+(x.k==='free'?2:1)+'" data-txt="'+i+'" lang="zh" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"'+(D?' readonly':'')+' aria-label="Câu trả lời '+no+'">'+esc(v)+'</textarea>';
+    if(!D&&x.k==='fix')h+='<button class="lk"'+at('orig',0)+'>Trả lại câu gốc</button>';
+    ans=d[1];if(x.k==='fix')why=d[2];
+  }
+  let cl='';
+  if(D){
+    const ok=right(e,i),f=filled(e,i);let v;
+    if(x.k==='free'){cl=' see';v=!f?'Chưa viết.':S.w.done?'Đã gửi câu này cho cô xem.':'Câu này sẽ được gửi cho cô khi em nộp bài.'}
+    else if(ok){cl=' ok';v='✓ Đúng'}
+    else if(x.k==='tr'&&f){cl=' see';v='Khác câu mẫu: chưa tính điểm, cô sẽ xem lại.'}
+    else{cl=' no';v=f?'✗ Sai':'✗ Chưa làm xong'}
+    h+='<div class="fb"><span class="v">'+v+'</span>'+(why?' · '+esc(why):'')+(e===0&&!f?'<br>Em làm lại và xếp đủ các ô để xem đáp án.</div>':'<br>'+(x.k==='free'||x.k==='tr'?'Câu mẫu: ':'Đáp án: ')+'<span class="a" lang="zh">'+z(ans)+'</span></div>');
+  }
+  return '<div class="q'+cl+'" id="q'+i+'">'+h+'</div>';
+}
+function sstHtml(){if(!ENDPOINT)return 'Bản này mở ngoài trang của lớp nên điểm không gửi cho cô.';
+  if(sst==='err')return '<span class="st-bad">Chưa gửi được cho cô (mất mạng?). Em mở lại trang khi có mạng, bài sẽ tự gửi.</span>';
+  if(S.q.length)return 'Đang gửi cho cô, em chờ một chút rồi hãy đóng trang…';
+  return '<span class="st-ok">✓ Bài của em đã được gửi cho cô.</span>'}
+function draw(top){
+  const W=S.w,D=W.done,x=EX[tab],last=tab===EX.length-1;
+  let h='<h1>Định ngữ đa tầng · HSK1</h1><div class="sub"><span lang="zh">多层定语</span> · 9 bài tập · '+TOTAL+' câu tính điểm</div>';
+  if(D)h+='<div class="res"><div>'+esc(S.name)+' · lần '+S.tries+'</div><div class="big">'+sum(0,7)+' / '+TOTAL+'</div><div id="sst" role="status">'+sstHtml()+'</div><div class="nav" style="margin-top:12px"><button class="btn sec" id="redo">Làm lại từ đầu</button></div></div>';
+  else h+='<div class="who"><label for="nm">Họ tên:</label><input id="nm" autocomplete="name" maxlength="60" placeholder="Nhập họ tên của em" value="'+esc(S.name)+'"></div><div class="err" id="ne" role="alert"></div>';
+  h+='<details class="box"'+(S.hide?'':' open')+' id="th"><summary>Ghi nhớ công thức</summary><div class="fm">'+['我的','那','两本','新的','中文书'].map((w,i)=>'<div><small>'+COLS[i]+'</small><b lang="zh">'+z(w)+'</b></div>').join('')+'</div>Hai quyển sách tiếng Trung mới kia của tôi<ul><li>Danh từ chính luôn đứng cuối cùng.</li><li>Có 的 sau sở hữu và đặc điểm. Không có 的 sau 这/那 và số + lượng từ.</li><li>Tên nước, tên tiếng đứng sát danh từ, không cần 的: 中国朋友, 中文书.</li><li>Số lượng là một thì thường bỏ 一: 这本书, 那件衣服.</li><li>Thiếu phần nào thì bỏ phần đó, thứ tự giữ nguyên.</li></ul></details>';
+  h+='<div style="text-align:center"><button class="btn sec" id="pyb" aria-pressed="'+!S.nopy+'">Pinyin: '+(S.nopy?'tắt':'bật')+'</button></div>';
+  h+='<nav class="tabs" aria-label="Các bài tập">'+EX.map((e,i)=>'<button data-tab="'+i+'" aria-current="'+(i===tab)+'" aria-label="练习 '+(i+1)+'"></button>').join('')+'</nav>';
+  h+='<h2 id="hd" tabindex="-1">练习 '+(tab+1)+'. '+x.t+'</h2><div class="ins">'+x.v+'</div>';
+  if(x.bank&&!locked(tab))h+='<div class="bank" id="bank"></div>';
+  h+=W.o[tab].map((i,n)=>qHtml(tab,i,n+1)).join('');
+  if(!D)h+='<div class="ck" id="ck" role="status"></div>';
+  h+='<div class="nav">'+(tab?'<button class="btn sec" id="pv">← 练习 '+tab+'</button>':'')+(last?'':'<button class="btn" id="nx">练习 '+(tab+2)+' →</button>')+(!D&&last?'<button class="btn sub-b" id="sb">Nộp bài</button>':'')+'</div>';
+  $('#app').innerHTML=h;bar();
+  if(top){const y=$('.tabs').getBoundingClientRect().top+scrollY;scrollTo(0,y);$('#hd').focus({preventScroll:true})}
+  const go=n=>{tab=n;cur={};draw(true)};
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(+b.dataset.tab));
+  if($('#pv'))$('#pv').onclick=()=>go(tab-1);if($('#nx'))$('#nx').onclick=()=>go(tab+1);
+  if($('#nm'))$('#nm').oninput=e=>{S.name=e.target.value;$('#ne').textContent='';save()};
+  $('#th').ontoggle=e=>{S.hide=!e.target.open;save()};
+  $('#pyb').onclick=()=>{S.nopy=!S.nopy;save();const y=scrollY;draw();scrollTo(0,y);$('#pyb').focus({preventScroll:true})};
+  if($('#sb'))$('#sb').onclick=submit;
+  if($('#redo'))$('#redo').onclick=()=>{S.w=fresh();save();go(0)};
+}
+function bar(){
+  document.querySelectorAll('[data-tab]').forEach((b,i)=>{const n=EX[i].d.length,c=locked(i)&&EX[i].k!=='free'?pts(i):cnt(i);b.innerHTML=(i+1)+'<small>'+c+'/'+n+'</small>';b.classList.toggle('full',c===n)});
+  ckBox();const bk=$('#bank');if(bk){const u=S.w.a[tab];bk.innerHTML=EX[tab].bank.map(w=>'<span'+(u.includes(w)?' class="u"':'')+'>'+w+'</span>').join('')}
+}
+function ckBox(){
+  const el=$('#ck');if(!el)return;const n=EX[tab].d.length,c=cnt(tab),fr=EX[tab].k==='free';let h;
+  if(locked(tab))h=fr?'Em so câu của mình với câu mẫu ở trên nhé.':'Đúng <b>'+pts(tab)+'/'+n+'</b> câu. Phần này đã khóa, điểm được tính khi em nộp bài.';
+  else if(tab===0&&c<n)h='<button class="btn" id="kt" disabled>Kiểm tra 练习 1</button><div class="ins" style="margin:6px 0 0">Làm xong cả '+n+' câu mới xem được đáp án (đã xong '+c+'/'+n+').</div>';
+  else h='<button class="btn" id="kt">'+(fr?'Xem câu mẫu':'Kiểm tra 练习 '+(tab+1))+'</button><div class="ins" style="margin:6px 0 0">Xem đáp án rồi thì không sửa phần này được nữa.</div>';
+  if(el.innerHTML!==h)el.innerHTML=h;if($('#kt'))$('#kt').onclick=check;
+}
+function check(){
+  const n=EX[tab].d.length,left=n-cnt(tab);if(locked(tab)||tab===0&&left)return;
+  const go=()=>{S.w.chk[tab]=true;save();draw(true)};
+  if(left)ask('Phần này còn <b>'+left+'</b> câu chưa làm xong. Xem đáp án thì các câu đó tính là sai và không làm tiếp được.','Xem đáp án',go,'#kt');else go();
+}
+function ask(t,yes,go,back){
+  const m=document.createElement('div');m.className='modal';m.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="mt"><p id="mt">'+t+'</p><div class="nav" style="margin:0"><button class="btn sec" id="no">Làm tiếp</button><button class="btn sub-b" id="yes">'+yes+'</button></div></div>';
+  document.body.append(m);$('#no').focus();const x=()=>{m.remove();if($(back))$(back).focus()};$('#no').onclick=x;m.onkeydown=e=>{if(e.key==='Escape')x()};$('#yes').onclick=()=>{m.remove();go()};
+}
+function redrawQ(i,sel){const el=$('#q'+i);el.outerHTML=qHtml(tab,i,S.w.o[tab].indexOf(i)+1);save();bar();const f=sel&&$('#q'+i+' '+sel);if(f&&!f.disabled)f.focus({preventScroll:true})}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b||locked(tab))return;
+  const i=+b.dataset.i,v=b.dataset.v,A=S.w.a[tab],d=EX[tab].d[i],k=b.dataset.act;let f='[data-act="'+k+'"][data-v="'+v+'"]';
+  if(k==='slot'||k==='put'){const a=A[i]=A[i]||Array(5).fill(null);
+    if(k==='slot'){a[+v]=null;cur[i]=+v}else{const p=a[cur[i]]===null?cur[i]:a.indexOf(null);if(p<0)return;a[p]=+v;cur[i]=undefined;f='.chip:not(:disabled)'}
+    if(a.every(x=>x===null))A[i]=null}
+  else if(k==='de'){const a=A[i]=A[i]||gaps(d).map(()=>'');a[+v]={'':'的','的':'×','×':''}[a[+v]]}
+  else if(k==='pos')A[i]=v;
+  else if(k==='add'){A[i]=(A[i]||[]).concat(+v);f='.chips .chip:not(:disabled)'}
+  else if(k==='back'){A[i].splice(+v,1);if(!A[i].length)A[i]=null;f='.chips .chip:not(:disabled)'}
+  else if(k==='ins'){const a=A[i]||[-1];a.splice(+v,0,a.length-1);A[i]=a;f='.ins-b'}
+  else if(k==='undo'){const a=A[i];a.splice(a.indexOf(a.length-2),1);if(a.length<2)A[i]=null;f='.ins-b'}
+  else if(k==='orig'){A[i]=null;f='textarea'}
+  redrawQ(i,f);
+});
+document.addEventListener('change',e=>{const s=e.target.dataset.sel;if(s!==undefined&&!locked(tab)){S.w.a[tab][+s]=e.target.value||null;redrawQ(+s,'select')}});
+document.addEventListener('input',e=>{const s=e.target.dataset.txt;if(s!==undefined&&!locked(tab)){S.w.a[tab][+s]=e.target.value;save();bar()}});
+function submit(){
+  if(!S.name.trim()){$('#ne').textContent='Em nhập họ tên trước khi nộp bài nhé.';$('#nm').focus();return}
+  const left=range(9).reduce((n,e)=>n+EX[e].d.length-cnt(e),0);
+  if(!left)return finish();
+  ask('Em còn <b>'+left+'</b> câu chưa làm xong. Nộp bài luôn chứ?','Nộp bài',finish,'#sb');
+}
+function finish(){
+  if(S.w.done)return;S.w.done=true;S.tries++;const s=sum(0,7);S.best=Math.max(S.best,s);
+  if(ENDPOINT){
+    // cột cuối: các câu cô cần đọc (câu dịch khác mẫu + câu tự viết)
+    const see=[];EX[7].d.forEach((d,i)=>{if(filled(7,i)&&!right(7,i))see.push('翻译 '+(i+1)+': '+S.w.a[7][i].trim())});
+    EX[8].d.forEach((d,i)=>{if(filled(8,i))see.push('造句 '+d[0]+': '+S.w.a[8][i].trim())});
+    const day=new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+    S.q.push({name:S.name.trim(),bai:'Khác · Định ngữ HSK1 · lần '+S.tries,s:s,t:TOTAL,N:'练习 1–4: '+sum(0,3)+'/23',T:'练习 5–8: '+sum(4,7)+'/23',V:see.join('\n')||'—',streak:0,d7:0,done:S.tries,at:new Date().toISOString(),day:day});
+  }
+  save();tab=0;cur={};sst='';draw();scrollTo(0,0);sync();
+}
+async function sync(){
+  if(!ENDPOINT||sending||!S.q.length)return;sending=true;sst='';
+  try{while(S.q.length){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(S.q[0])});const a=(await r.text()).trim();if(a!=='ok')throw new Error(a);S.q.shift();save()}}catch(e){sst='err'}
+  sending=false;const el=$('#sst');if(el)el.innerHTML=sstHtml();
+}
+addEventListener('online',sync);
+load();draw();sync();
+</script>
+</body>
+</html>
