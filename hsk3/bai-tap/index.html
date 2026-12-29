@@ -97,7 +97,7 @@ const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.
 const norm=s=>String(s||'').normalize('NFKC').replace(/[\s。.,，、!！?？:：;；“”"'‘’]/g,'');
 const TABS=[['阅读 一','Đọc 1','1–10'],['阅读 二','Đọc 2','11–20'],['阅读 三','Đọc 3','21–30'],['书写','Viết','31–40'],['翻译','Dịch','8 câu'],['改错','Sửa lỗi','8 câu'],['连词成句','Sắp xếp','8 câu']];
 // #N: bản đầy đủ. #Nv: bản kèm phiếu viết tay (có QR), online chỉ có phần máy chấm (阅读 + 连词成句). GIAY = các bài đã có phiếu
-const GIAY=[1,2,3,4,5,6,7],vis=()=>P?[0,1,2,6]:[0,1,2,3,4,5,6];
+const GIAY=[1,2,3,4,5,6,7,8,9,10],vis=()=>P?[0,1,2,6]:[0,1,2,3,4,5,6];
 let D=[],S={name:'',q:[],b:{}},L=0,P=false,K='',tab=0,Q=[],sst='',sending=false;
 // mỗi câu: k loại, t phần, no số câu, g nhóm; free = câu tự viết, không tính điểm
 function build(d){
