@@ -151,7 +151,7 @@ let sst='',stm=0;
 function payload(){return {name:ST.name||'',days:ST.days||{},rec:ST.rec||{},att:(ST.att||[]).slice(-60),t:Date.now()}}
 let sending=false;
 async function sync(){
-  if(!ENDPOINT||sending)return;ST.q=(ST.q||[]).filter(x=>x.bai.includes('Quiz'));const q=ST.q;if(!q.length)return;
+  if(!ENDPOINT||sending)return;ST.q=(ST.q||[]).filter(x=>x.bai.includes('Quiz')||x.bai.includes('Bài về nhà'));const q=ST.q;if(!q.length)return;
   sending=true;
   try{
     while(q.length){
@@ -163,7 +163,7 @@ async function sync(){
   sending=false;
   const el=document.getElementById('sst');if(el)el.innerHTML=sstHtml(!!el.dataset.nha);
 }
-function sstHtml(nha){if(nha&&DB)return 'Bài về nhà để em tự luyện, điểm không gửi cho cô.';if(ENDPOINT&&sst!=='err'&&(ST.q||[]).length)return 'Đang gửi kết quả cho cô, em chờ một chút rồi hãy đóng trang…';if(ENDPOINT&&sst==='err')return '<span style="color:var(--bad)">Chưa gửi được kết quả cho cô (mất mạng?). Em mở lại trang khi có mạng, kết quả sẽ tự gửi.</span>';return sst==='ok'?'<span style="color:var(--ok)">✓ Điểm quiz của em đã được gửi cho cô.</span>':(DB?(ST.name.trim()?'Điểm quiz đầu giờ tự gửi cho cô khi em nộp. Bài về nhà không gửi.':'Em nhập họ tên trước khi làm bài nhé.'):'Sau mỗi bài, em bấm “Sao chép mã kết quả” rồi gửi mã cho cô qua Zalo để cô theo dõi.')}
+function sstHtml(nha){if(nha&&DB)return 'Phần ôn này để em tự luyện, điểm không gửi cho cô.';if(ENDPOINT&&sst!=='err'&&(ST.q||[]).length)return 'Đang gửi kết quả cho cô, em chờ một chút rồi hãy đóng trang…';if(ENDPOINT&&sst==='err')return '<span style="color:var(--bad)">Chưa gửi được kết quả cho cô (mất mạng?). Em mở lại trang khi có mạng, kết quả sẽ tự gửi.</span>';return sst==='ok'?'<span style="color:var(--ok)">✓ Kết quả của em đã được gửi cho cô.</span>':(DB?(ST.name.trim()?'Bài về nhà và quiz tự gửi cho cô khi em nộp.':'Em nhập họ tên trước khi làm bài nhé.'):'Sau mỗi bài, em bấm “Sao chép mã kết quả” rồi gửi mã cho cô qua Zalo để cô theo dõi.')}
 function code(){return 'HSK3:'+btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign(payload(),{att:(ST.att||[]).slice(-20)})))))}
 function summ(p){
   const D=p.days||{};const si=streakInfo(D);let dd=0;
@@ -198,7 +198,7 @@ async function teacher(){
   const ok=await Promise.race([READY,new Promise(r=>setTimeout(()=>r(false),10000))]);
   if(location.hash.slice(1)!=='giaovien')return;
   if(ok){try{const sn=await DB.collection('results').get();sn.docs.forEach(d=>{rows['db:'+d.id]=d.data()});msg='Đã tải '+sn.docs.length+' học sinh từ hệ thống.'}catch(e){msg='Chưa đọc được dữ liệu hệ thống: chỉ tài khoản chủ trang mới xem được.'}}
-  else msg=ENDPOINT?'Điểm quiz đầu giờ tự gửi về Google Sheet của cô. Bảng dưới chỉ có các mã kết quả cô dán tay.':'Hiện các học sinh từ mã đã dán.';
+  else msg=ENDPOINT?'Bài về nhà và quiz tự gửi về Google Sheet của cô. Bảng dưới chỉ có các mã kết quả cô dán tay.':'Hiện các học sinh từ mã đã dán.';
   draw();
 }
 function veil(on,ms){clearTimeout(vt);document.body.classList.toggle('veil',on&&!!cur);if(on&&ms)vt=setTimeout(()=>veil(false),ms)}
@@ -218,12 +218,13 @@ const key=b=>'m'+b.e+'-b'+String(b.n).padStart(2,'0');
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)ST=Object.assign(ST,s)}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}try{window.claude?.hot?.snapshot(()=>({ST}))}catch(e){}}
 const EN=b=>'HSK3 (3.0)';
-const BN=b=>'Bài '+b.n;
+const BN=b=>b.loi?'Ôn lỗi của em':'Bài '+b.n;
 const total=b=>b.items.length+b.p.ans.length;
 function route(){
   veil(false);
   document.querySelectorAll('.modal').forEach(m=>m.remove());
-  const h=location.hash.slice(1);if(h==='giaovien')return teacher();const qz=h.endsWith('-quiz'),b=DATA.find(x=>key(x)===h.replace(/-quiz$/,''));
+  const h=location.hash.slice(1);if(h==='giaovien')return teacher();
+  if(h==='onloi'){if(ST.name.trim()&&ST.loi&&ST.draft[LOI_K])openQuiz(loiUnit());else home();return}const qz=h.endsWith('-quiz'),b=DATA.find(x=>key(x)===h.replace(/-quiz$/,''));
   if(!b)return home();
   MODE=qz?'quiz':'nha';
   if(!ST.name.trim()||(qz&&!ST.draft[key(b)+'-quiz:'+vnDay()])){home();if(ST.name.trim())gate(b);else needName();return}
@@ -252,23 +253,65 @@ function home(){
   for(let i=27;i>=0;i--){const x=ST.days?.[dayAgo(i)];cal+='<i class="'+(x?(x.n>1?'d2':'d1'):'')+(i===0?' t':'')+'" title="'+dayAgo(i)+'"></i>'}
   h+='<div class="sk"><div class="top"><div style="text-align:center"><div class="fire">'+si.cur+' ngày</div><div class="lb">chuỗi học liên tiếp</div></div><div style="text-align:center"><div class="fire" style="color:var(--teal-d)">'+si.best+'</div><div class="lb">kỷ lục</div></div><div style="flex:1;min-width:200px;font-size:15px">'+(si.today?'Hôm nay em đã học rồi. Giữ vững nhé!':(si.cur?'Hôm nay chưa học, nộp một bài để giữ chuỗi '+si.cur+' ngày.':'Nộp một bài tập để bắt đầu chuỗi học mới.'))+'</div></div><div class="cal">'+cal+'</div><div class="lb" style="text-align:center">28 ngày gần nhất (ô có viền đậm là hôm nay; mỗi ngày nộp ít nhất một bài là tính một ngày học)</div><div class="lb" id="sst" style="text-align:center;margin-top:8px">'+sstHtml()+'</div></div>';
   const Z=MODE==='quiz';
-  h+='<div class="modes"><button class="mode" id="mn" aria-pressed="'+!Z+'"><b>Bài về nhà</b><small>Làm cả bài, làm lại bao nhiêu lần cũng được.</small></button><button class="mode qz" id="mq" aria-pressed="'+Z+'"><b>Quiz đầu giờ</b><small>'+QN+' câu, cần mã 6 số của cô, mỗi bài một lần trong ngày.</small></button></div>';
+  h+=loiHtml();h+='<div class="modes"><button class="mode" id="mn" aria-pressed="'+!Z+'"><b>Bài về nhà</b><small>Bắt buộc: làm hết câu rồi nộp cho cô. Được làm lại.</small></button><button class="mode qz" id="mq" aria-pressed="'+Z+'"><b>Quiz đầu giờ</b><small>'+QN+' câu, cần mã 6 số của cô, mỗi bài một lần trong ngày.</small></button></div>';
   for(const e of [1]){
     const bs=DATA.filter(x=>x.e===e);
     h+='<h2 class="ex">'+'Giáo trình New HSK 3 · '+bs.length+' bài · '+bs.reduce((s,b)=>s+b.nA+b.nB,0)+' từ</h2><div class="grid">';
     for(const b of bs){
       const k=key(b)+(Z?'-quiz':''),r=Z?null:ST.rec[k],d=ST.draft[Z?k+':'+vnDay():k];
-      let st=Z?'Nhập mã để làm':'Chưa làm',cl=Z?' quiz':'';
-      if(Z&&d&&d.done){const s=score(view(b,d.o,vnDay()),d).s;st='✓ Hôm nay '+s+'/'+d.o.i.length;cl=' quiz done'}else if(Z&&d){st='Đang làm dở';cl=' quiz draft'}else if(r){st='✓ Tốt nhất '+r.best+'/'+r.total;cl=' done'}else if(d&&!d.done&&(Object.keys(d.a||{}).length||(d.b||[]).some(x=>x))){st='Đang làm dở';cl=' draft'}
+      let st=Z?'Nhập mã để làm':'Chưa nộp',cl=Z?' quiz':'';
+      if(Z&&d&&d.done){const s=score(view(b,d.o,vnDay()),d).s;st='✓ Hôm nay '+s+'/'+d.o.i.length;cl=' quiz done'}else if(Z&&d){st='Đang làm dở';cl=' quiz draft'}else if(r&&r.nop){st='✓ Đã nộp · tốt nhất '+r.best+'/'+r.total;cl=' done'}else if(r){st='Chưa nộp cho cô';cl=' draft'}else if(d&&!d.done&&(Object.keys(d.a||{}).length||(d.b||[]).some(x=>x))){st='Đang làm dở';cl=' draft'}
       h+='<button class="card'+cl+'" data-k="'+k+'"><b>'+BN(b)+'</b>'+(b.title?'<small>'+esc(b.title)+'</small>':'')+'<small>'+(Z?QN+' câu':(b.nA+b.nB)+' từ · '+NC(b)+' câu')+'</small><div class="st">'+st+'</div></button>';
     }
     h+='</div>';
   }
-  $('#app').innerHTML=h;window.scrollTo(0,0);
+  $('#app').innerHTML=h;window.scrollTo(0,0);loiBind();
   $('#nm').oninput=ev=>{ST.name=ev.target.value;save();sync();const el=$('#sst');if(el)el.innerHTML=sstHtml()};
   document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{if(!ST.name.trim())return needName();const k=c.dataset.k;if(Z&&!ST.draft[k+':'+vnDay()])return gate(DATA.find(x=>key(x)+'-quiz'===k));location.hash=k});
   $('#mn').onclick=()=>{MODE='nha';redraw()};$('#mq').onclick=()=>{MODE='quiz';redraw()};
   function redraw(){const y=scrollY;home();window.scrollTo(0,y);$(MODE==='quiz'?'#mq':'#mn').focus({preventScroll:true})}
+}
+// Ôn lỗi của em: gom từ làm sai trong 3 lần luyện gần nhất (lưu trên máy học sinh)
+const LOI_LAN=3,LOI_TU=20,LOI_MIN=10,LOI_K='m9-b00';
+const tron=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
+function loiWords(){const c={},m={};(ST.log||[]).forEach((x,n)=>x.w.forEach(w=>{c[w]=(c[w]||0)+1;m[w]=n}));return Object.keys(c).sort((a,b)=>c[b]-c[a]||m[b]-m[a])}
+function ghiLoi(sc){ST.log=(ST.log||[]).concat({w:[...new Set(sc.wrong.map(g=>g[0]))],at:Date.now()}).slice(-LOI_LAN)}
+function loiItems(){
+  const words=loiWords().slice(0,LOI_TU);if(!words.length)return [];
+  const us=DATA.filter(x=>!x.on),src=us.flatMap(x=>x.items),G={};
+  src.map(i=>i.g).concat(us.flatMap(x=>x.p.gl||[])).forEach(g=>{G[g[0]]=G[g[0]]||g});
+  const per=Math.ceil(LOI_MIN/words.length),out=[];
+  words.forEach(w=>{
+    const g=G[w];if(!g)return;
+    const q=tron(src.filter(i=>i.g[0]===w)).slice(0,per).map(i=>{const p=tron([0,1,2,3]);return Object.assign({},i,{o:p.map(j=>i.o[j]),a:p.indexOf(i.a)})});
+    if(q.length<per){// thiếu câu trong ngân hàng: thêm câu nhớ nghĩa
+      const o=tron([w,...tron(Object.keys(G).filter(k=>k!==w&&G[k][3]!==g[3])).slice(0,3)]);
+      q.push({t:3,l:'N',q:'Từ nào có nghĩa là “'+g[3]+'”? ____',o:o,a:o.indexOf(w),x:w+' ('+g[1]+'): '+g[3],g:g});
+    }
+    out.push(...q);
+  });
+  return out;
+}
+const loiUnit=()=>({e:9,n:0,loi:true,day:'',title:'',nA:(ST.loi||[]).length,nB:0,items:ST.loi||[],p:{text:'',bank:[],ans:[],exp:[],lv:[],gl:[]}});
+function startLoi(){
+  if(!ST.name.trim()){location.hash='home';return}
+  const d=ST.draft[LOI_K];
+  if(!ST.loi||!d||d.done){const it=loiItems();if(!it.length){location.hash='home';return}ST.loi=it;ST.draft[LOI_K]={a:{},b:[],done:false};save()}
+  if(location.hash==='#onloi')route();else location.hash='onloi';
+}
+function loiXong(b,d){// từ nào trả lời đúng hết thì bỏ khỏi danh sách lỗi
+  const sai=new Set(b.items.filter((it,i)=>d.a[i]!==it.a).map(it=>it.g[0])),dung=new Set(b.items.map(it=>it.g[0]).filter(w=>!sai.has(w)));
+  (ST.log||[]).forEach(x=>x.w=x.w.filter(w=>!dung.has(w)));
+}
+function loiHtml(){
+  const n=loiWords().length;
+  return '<div class="sk" style="text-align:center"><b style="font-size:19px">Ôn lỗi của em</b><div class="lb" style="margin:4px 0 10px">'+(n?'Em có '+n+' từ làm sai trong '+LOI_LAN+' lần luyện gần nhất.':'Chưa có từ sai nào. Làm bài xong, các từ sai sẽ hiện ở đây để em ôn lại.')+'</div>'+(n?'<button class="btn" id="loi">Làm đề ôn của riêng em</button>':'')+'</div>';
+}
+function loiBind(){const x=document.getElementById('loi');if(x)x.onclick=()=>{if(!ST.name.trim()){const n=document.getElementById('nm');n.style.borderColor='var(--bad)';n.focus();return}startLoi()}}
+function batBuoc(left){
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="m"><p>Bài về nhà phải làm hết rồi mới nộp được. Em còn <b>'+left+'</b> câu chưa làm.</p><div class="sticky-sub" style="margin:0"><button class="btn" id="no">Làm tiếp</button></div></div>';
+  document.body.appendChild(m);m.querySelector('#no').onclick=()=>m.remove();
 }
 function fresh(b,day,old){const d={a:{},b:day?[]:b.p.ans.map(()=>''),done:false};if(day||SHUF.has(b.n))d.o=order(b,day,old);return d}
 let SRC=null,DK='';
@@ -295,7 +338,7 @@ function drawQuiz(){
       ['N','T','V'].map(l=>'<div>'+LVN[l]+': <b>'+sc.lv[l][0]+'/'+sc.lv[l][1]+'</b></div>').join('')+'</div>';
     if(sc.wrong.length){const seen=new Set();h+='<div class="rev"><h3>Từ cần ôn lại ('+sc.wrong.filter(g=>!seen.has(g[0])&&seen.add(g[0])).length+')</h3>'+[...new Set(sc.wrong.map(g=>g[0]))].map(w=>{const g=sc.wrong.find(x=>x[0]===w);return '<span><b>'+esc(g[0])+'</b> <span class="py">'+esc(g[1])+'</span> '+esc(g[3])+'</span>'}).join('')+'</div>'}
     else h+='<div class="rev" style="background:var(--okl)"><h3 style="color:var(--ok)">Chúc mừng, em làm đúng hết!</h3></div>';
-    h+='<div class="lb" style="margin-top:10px" id="sst"'+(qz?'':' data-nha="1"')+'>'+sstHtml(!qz)+'</div><div class="sticky-sub">'+(DB?'':'<button class="btn sec" id="cp">Sao chép mã kết quả</button>')+''+(qz?'':'<button class="btn" id="redo">Làm lại bài này</button>')+'<button class="btn sec" id="bk2">Về danh sách</button></div></div>';
+    h+='<div class="lb" style="margin-top:10px" id="sst"'+(!qz&&(b.w||b.loi)?' data-nha="1"':'')+'>'+sstHtml(!qz&&!!(b.w||b.loi))+'</div><div class="sticky-sub">'+(DB?'':'<button class="btn sec" id="cp">Sao chép mã kết quả</button>')+''+(qz?'':'<button class="btn" id="redo">Làm lại bài này</button>')+'<button class="btn sec" id="bk2">Về danh sách</button></div></div>';
   }else{
     h+='<h1>'+TT+'</h1><div class="sub">'+(qz?'Ngày '+vnShow(b.day):(b.nA+b.nB)+' từ')+' · '+T+' câu · làm hết rồi bấm “Nộp bài” ở cuối trang</div>';
   }
@@ -316,8 +359,8 @@ function drawQuiz(){
     }
     return '<div class="q'+(done?(sel===it.a?' ok':' no'):'')+'"><div class="qs"><span class="qn">'+n+'.</span>'+esc(it.q)+(done?'<span class="lv">'+LVN[it.l]+'</span>':'')+'</div><div class="opts">'+o+'</div>'+fb+'</div>';
   };
-  h+='<h2 class="ex">Dạng 1 · Phân biệt từ dễ nhầm</h2><div class="ins">Chọn từ thích hợp nhất để hoàn thành câu.</div>'+s2.map(qhtml).join('');
-  h+='<h2 class="ex">Dạng 2 · Điền từ vào câu</h2><div class="ins">Mỗi câu có một chỗ trống. Chọn A, B, C hoặc D.</div>'+s3.map(qhtml).join('');
+  if(s2.length)h+='<h2 class="ex">Dạng 1 · Phân biệt từ dễ nhầm</h2><div class="ins">Chọn từ thích hợp nhất để hoàn thành câu.</div>'+s2.map(qhtml).join('');
+  if(s3.length)h+='<h2 class="ex">Dạng 2 · Điền từ vào câu</h2><div class="ins">Mỗi câu có một chỗ trống. Chọn A, B, C hoặc D.</div>'+s3.map(qhtml).join('');
   // dạng 3
   const P=b.p,nb=P.ans.length,CIR='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
   if(nb){h+='<h2 class="ex">Dạng 3 · Điền từ vào đoạn văn</h2><div class="ins">Chọn từ trong ngân hàng từ cho chỗ trống ①–'+CIR[nb-1]+'. Mỗi từ dùng một lần; có '+(P.bank.length-nb)+' từ thừa.</div>';
@@ -344,10 +387,11 @@ function drawQuiz(){
   }
   $('#app').innerHTML=h;
   // events
+  if(b.loi){const r=$('#redo');if(r){if(loiWords().length)r.textContent='Làm đề ôn mới';else r.remove()}}
   $('#bk').onclick=()=>{location.hash='home'};
   const bk2=$('#bk2');if(bk2)bk2.onclick=()=>{location.hash='home'};
   const cp=$('#cp');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(code());cp.textContent='Đã sao chép'}catch(e){const t=document.createElement('textarea');t.className='cdt';t.readOnly=true;t.value=code();cp.after(t);t.select()}};
-  const rd=$('#redo');if(rd)rd.onclick=()=>{ST.draft[DK]=fresh(SRC,'',(d.o?d.o.i:[]).map(x=>x[0]));cur=view(SRC,ST.draft[DK].o);save();drawQuiz();window.scrollTo(0,0)};
+  const rd=$('#redo');if(rd)rd.onclick=()=>{if(b.loi){startLoi();window.scrollTo(0,0);return}ST.draft[DK]=fresh(SRC,'',(d.o?d.o.i:[]).map(x=>x[0]));cur=view(SRC,ST.draft[DK].o);save();drawQuiz();window.scrollTo(0,0)};
   if(!done){
     document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
       const i=+o.dataset.i,j=+o.dataset.j;d.a[i]=j;
@@ -359,7 +403,7 @@ function drawQuiz(){
     });
     $('#sub').onclick=()=>{
       const left=T-answered(b,d);
-      if(left>0)ask(left);else finish();
+      if(left>0){if(!b.day&&!b.w&&!b.loi)batBuoc(left);else ask(left)}else finish();
     };
     upd();
     const tm=$('#tm');
@@ -385,8 +429,10 @@ function drawQuiz(){
     document.querySelectorAll('#bank span').forEach(s=>s.classList.toggle('u',used.has(s.dataset.w)));
   }
   function finish(){d.done=true;d.at=Date.now();const sc=score(b,d);
-    const dd=(ST.days=ST.days||{});const x=dd[dk(new Date())]||(dd[dk(new Date())]={n:0,s:0,t:0});x.n++;x.s+=sc.s;x.t+=T;(ST.att=ST.att||[]).push({k:k,s:sc.s,t:T,at:Date.now()});if(ENDPOINT&&qz){const si=streakInfo();let d7=0;for(let i=0;i<7;i++)if(ST.days[dayAgo(i)])d7++;(ST.q=ST.q||[]).push({name:ST.name.trim(),bai:'HSK3 · '+klabel(k),s:sc.s,t:T,N:sc.lv.N.join('/'),T:sc.lv.T.join('/'),V:sc.lv.V.join('/'),streak:si.cur,d7:d7,done:Object.keys(ST.rec).length+(qz||ST.rec[k]?0:1),at:new Date().toISOString(),day:dk(new Date())})}if(ST.att.length>60)ST.att=ST.att.slice(-60);
-    const r=ST.rec[k];if(!qz&&(!r||sc.s>r.best))ST.rec[k]={best:sc.s,total:T};save();sync();drawQuiz();}
+    if(b.loi){loiXong(b,d);const D=(ST.days=ST.days||{}),y=D[dk(new Date())]||(D[dk(new Date())]={n:0,s:0,t:0});y.n++;y.s+=sc.s;y.t+=T;save();drawQuiz();return}
+    ghiLoi(sc);
+    const dd=(ST.days=ST.days||{});const x=dd[dk(new Date())]||(dd[dk(new Date())]={n:0,s:0,t:0});x.n++;x.s+=sc.s;x.t+=T;(ST.att=ST.att||[]).push({k:k,s:sc.s,t:T,at:Date.now()});if(ENDPOINT&&(qz||!b.w)){const si=streakInfo();let d7=0;for(let i=0;i<7;i++)if(ST.days[dayAgo(i)])d7++;(ST.q=ST.q||[]).push({name:ST.name.trim(),bai:'HSK3 · '+klabel(k),s:sc.s,t:T,N:sc.lv.N.join('/'),T:sc.lv.T.join('/'),V:sc.lv.V.join('/'),streak:si.cur,d7:d7,done:Object.keys(ST.rec).length+(qz||ST.rec[k]?0:1),at:new Date().toISOString(),day:dk(new Date())})}if(ST.att.length>60)ST.att=ST.att.slice(-60);
+    const r=ST.rec[k];if(!qz&&(!r||sc.s>r.best))ST.rec[k]={best:sc.s,total:T};if(!qz&&!b.w&&ST.rec[k])ST.rec[k].nop=1;save();sync();drawQuiz();}
   function ask(left){
     const m=document.createElement('div');m.className='modal';
     m.innerHTML='<div class="m"><p>Em còn <b>'+left+'</b> câu chưa làm. Nộp bài luôn chứ?</p><div class="sticky-sub" style="margin:0"><button class="btn sec" id="no">Làm tiếp</button><button class="btn" id="yes">Nộp bài</button></div></div>';
