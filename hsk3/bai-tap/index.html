@@ -95,10 +95,12 @@ const range=n=>[...Array(n).keys()],br=s=>esc(s).replace(/\n/g,'<br>');
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>String(s||'').normalize('NFKC').replace(/[\s。.,，、!！?？:：;；“”"'‘’]/g,'');
 const TABS=[['阅读 一','Đọc 1','1–10'],['阅读 二','Đọc 2','11–20'],['阅读 三','Đọc 3','21–30'],['书写','Viết','31–40'],['翻译','Dịch','8 câu'],['改错','Sửa lỗi','8 câu'],['连词成句','Sắp xếp','8 câu']];
+// các bài có phiếu viết tay: online chỉ còn phần máy chấm (阅读 + 连词成句)
+const GIAY=[1],vis=n=>GIAY.includes(n)?[0,1,2,6]:[0,1,2,3,4,5,6],tong=n=>GIAY.includes(n)?38:51;
 let D=[],S={name:'',q:[],b:{}},L=0,tab=0,Q=[],sst='',sending=false;
 // mỗi câu: k loại, t phần, no số câu, g nhóm; free = câu tự viết, không tính điểm
 function build(d){
-  const q=[],add=(t,o)=>q.push(Object.assign({t:t},o));let n=0;
+  const q=[],V=vis(d.n),add=(t,o)=>V.includes(t)&&q.push(Object.assign({t:t},o));let n=0;
   for(const g of['r1a','r1b','r2a','r2b'])d[g].q.forEach(x=>add(g[1]==='1'?0:1,{k:'m',g:g,no:++n,q:x[0],a:x[1],o:d[g].o}));
   d.r3.forEach((p,i)=>p.q.forEach((x,j)=>add(2,{k:'c',no:++n,p:j?'':p.p,m:p.q.length>1?n+'–'+(n+p.q.length-1):'',q:x[0],o:x[1],a:x[2]})));
   d.w1.forEach(x=>add(3,{k:'h',g:'w1',no:++n,q:x,a:x[2]}));d.w2.forEach(x=>add(3,{k:'w',g:'w2',no:++n,q:x[0],s:[x[1]],free:1}));
@@ -161,24 +163,24 @@ function sstHtml(){if(!ENDPOINT)return 'Bản này mở ngoài trang của lớp
   return S.q.length?'Đang nộp bài, em chờ một chút rồi hãy đóng trang…':'<span class="st-ok">✓ Đã nộp bài.</span>'}
 function home(){
   $('#bk').textContent='← HSK (3.0) - từ mới · HSK3';$('#bk').href='../../#hsk3';document.title='HSK3 (3.0) · Bài tập theo bài';
-  $('#app').innerHTML='<h1>HSK3 (3.0) · Bài tập theo bài</h1><div class="sub">18 bài · form đề HSK3 (3.0): <span lang="zh">阅读, 书写, 翻译, 改错, 连词成句</span></div>'+(S.q.length?'<div class="ins" id="sst" style="text-align:center">'+sstHtml()+'</div>':'')+'<div class="ls">'+D.map(d=>{const b=S.b[d.n];return '<a href="#'+d.n+'"><b>Bài '+d.n+'</b><span lang="zh">'+esc(d.zh)+'</span><small>'+esc(d.vi)+'</small><em>'+(!b?'Chưa làm':b.t?'Đã nộp '+b.t+' lần · cao nhất '+b.best+'/51':'Đang làm')+'</em></a>'}).join('')+'</div>'}
+  $('#app').innerHTML='<h1>HSK3 (3.0) · Bài tập theo bài</h1><div class="sub">18 bài · form đề HSK3 (3.0): <span lang="zh">阅读, 书写, 翻译, 改错, 连词成句</span></div>'+(S.q.length?'<div class="ins" id="sst" style="text-align:center">'+sstHtml()+'</div>':'')+'<div class="ls">'+D.map(d=>{const b=S.b[d.n];return '<a href="#'+d.n+'"><b>Bài '+d.n+'</b><span lang="zh">'+esc(d.zh)+'</span><small>'+esc(d.vi)+'</small><em>'+(!b?'Chưa làm':b.t?'Đã nộp '+b.t+' lần · cao nhất '+b.best+'/'+tong(d.n):'Đang làm')+'</em></a>'}).join('')+'</div>'}
 function draw(top){
-  const w=W(),d=D[L-1],Dn=w.done,sc=scored();
-  let h='<h1>Bài '+L+'</h1><div class="sub"><span lang="zh" class="tt">'+esc(d.zh)+'</span><br>'+esc(d.vi)+'</div>';
+  const w=W(),d=D[L-1],Dn=w.done,sc=scored(),V=vis(L),vi=V.indexOf(tab),pv=V[vi-1],nx=V[vi+1];
+  let h='<h1>Bài '+L+'</h1><div class="sub"><span lang="zh" class="tt">'+esc(d.zh)+'</span><br>'+esc(d.vi)+(GIAY.includes(L)?'<br>38 câu làm ở đây · phần viết làm trên phiếu giấy':'')+'</div>';
   if(Dn)h+='<div class="res"><div>'+esc(S.name)+' · lần '+S.b[L].t+'</div><div class="big">'+pts(sc)+' / '+sc.length+'</div><div id="sst" role="status">'+sstHtml()+'</div><div class="nav" style="margin-top:12px"><button class="btn sec" id="redo">Làm lại từ đầu</button></div></div>';
   else h+='<div class="who"><label for="nm">Họ tên:</label><input id="nm" autocomplete="name" maxlength="60" placeholder="Nhập họ tên của em" value="'+esc(S.name)+'"></div><div class="err" id="ne" role="alert"></div>';
-  h+='<nav class="tabs" aria-label="Các phần">'+TABS.map((t,i)=>'<button data-tab="'+i+'" aria-current="'+(i===tab)+'"></button>').join('')+'</nav><h2 id="hd" tabindex="-1">'+TABS[tab][0]+' · '+TABS[tab][1]+'</h2>'+secHtml(tab);
+  h+='<nav class="tabs" style="grid-template-columns:repeat('+V.length+',1fr)" aria-label="Các phần">'+V.map(i=>'<button data-tab="'+i+'" aria-current="'+(i===tab)+'"></button>').join('')+'</nav><h2 id="hd" tabindex="-1">'+TABS[tab][0]+' · '+TABS[tab][1]+'</h2>'+secHtml(tab);
   if(!Dn)h+='<div class="ck" id="ck" role="status"></div>';
-  h+='<div class="nav">'+(tab?'<button class="btn sec" id="pv">← '+TABS[tab-1][1]+'</button>':'')+(tab<6?'<button class="btn" id="nx">'+TABS[tab+1][1]+' →</button>':'')+(!Dn&&tab===6?'<button class="btn sub-b" id="sb">Nộp bài</button>':'')+'</div>';
+  h+='<div class="nav">'+(vi?'<button class="btn sec" id="pv">← '+TABS[pv][1]+'</button>':'')+(nx?'<button class="btn" id="nx">'+TABS[nx][1]+' →</button>':'')+(!Dn&&tab===6?'<button class="btn sub-b" id="sb">Nộp bài</button>':'')+'</div>';
   $('#app').innerHTML=h;bar();
   if(top){scrollTo(0,$('#hd').getBoundingClientRect().top+scrollY-$('.tabs').offsetHeight-14);$('#hd').focus({preventScroll:true})}
   const go=n=>{tab=n;draw(true)};
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(+b.dataset.tab));
-  if($('#pv'))$('#pv').onclick=()=>go(tab-1);if($('#nx'))$('#nx').onclick=()=>go(tab+1);if($('#sb'))$('#sb').onclick=submit;
+  if($('#pv'))$('#pv').onclick=()=>go(pv);if($('#nx'))$('#nx').onclick=()=>go(nx);if($('#sb'))$('#sb').onclick=submit;
   if($('#nm'))$('#nm').oninput=e=>{S.name=e.target.value;$('#ne').textContent='';save()};
   if($('#redo'))$('#redo').onclick=()=>{S.b[L].w=fresh(Q);save();go(0)}}
 function bar(){
-  document.querySelectorAll('[data-tab]').forEach((b,t)=>{const l=of(t),c=l.filter(filled).length;b.innerHTML='<span lang="zh">'+TABS[t][0]+'</span><small>'+(locked(t)&&t!==4?'✓ '+pts(l)+'/'+l.filter(i=>!Q[i].free).length:c+'/'+l.length)+'</small>';b.classList.toggle('full',c===l.length)});
+  document.querySelectorAll('[data-tab]').forEach(b=>{const t=+b.dataset.tab,l=of(t),c=l.filter(filled).length;b.innerHTML='<span lang="zh">'+TABS[t][0]+'</span><small>'+(locked(t)&&t!==4?'✓ '+pts(l)+'/'+l.filter(i=>!Q[i].free).length:c+'/'+l.length)+'</small>';b.classList.toggle('full',c===l.length)});
   const el=$('#ck');if(!el)return;const l=of(tab),s=l.filter(i=>!Q[i].free);
   el.innerHTML=locked(tab)?(s.length?'Đúng <b>'+pts(l)+'/'+s.length+'</b> câu. ':'')+'Phần này đã khóa.':'<button class="btn" id="kt">Kiểm tra phần này</button><div class="ins" style="margin:6px 0 0">Xem đáp án rồi thì không sửa phần này được nữa.</div>';
   if($('#kt'))$('#kt').onclick=check}
@@ -197,13 +199,13 @@ function submit(){if(!S.name.trim()){$('#ne').textContent='Em nhập họ tên t
 function finish(){const b=S.b[L];if(b.w.done)return;b.w.done=true;b.t++;const sc=scored(),s=pts(sc),rd=sc.filter(i=>Q[i].t<3),wr=sc.filter(i=>Q[i].t>2);b.best=Math.max(b.best,s);
   if(ENDPOINT){// cột cuối: các câu tự viết cần đọc
     const nm={w:'造句',t:'翻译',f:'改错'},see=range(Q.length).filter(i=>nm[Q[i].k]&&filled(i)&&!right(i)).map(i=>nm[Q[i].k]+' '+Q[i].no+(Q[i].k==='w'?' ('+Q[i].q+')':'')+': '+W().a[i].trim());
-    S.q.push({name:S.name.trim(),bai:'HSK3 · Bài '+L+' · Bài tập · lần '+b.t,s:s,t:sc.length,N:'阅读: '+pts(rd)+'/'+rd.length,T:'书写, 改错, 连词成句: '+pts(wr)+'/'+wr.length,V:see.join('\n')||'—',streak:0,d7:0,done:b.t,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)})}
+    S.q.push({name:S.name.trim(),bai:'HSK3 · Bài '+L+' · Bài tập · lần '+b.t,s:s,t:sc.length,N:'阅读: '+pts(rd)+'/'+rd.length,T:(GIAY.includes(L)?'连词成句: ':'书写, 改错, 连词成句: ')+pts(wr)+'/'+wr.length,V:see.join('\n')||'—',streak:0,d7:0,done:b.t,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)})}
   save();tab=0;sst='';draw();scrollTo(0,0);sync()}
 async function sync(){if(!ENDPOINT||sending||!S.q.length)return;sending=true;sst='';
   try{while(S.q.length){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(S.q[0])});const a=(await r.text()).trim();if(a!=='ok')throw new Error(a);S.q.shift();save()}}catch(e){sst='err'}
   sending=false;const el=$('#sst');if(el)el.innerHTML=sstHtml()}
 function route(){const n=+location.hash.slice(1);const m=$('.modal');if(m)m.remove();if(!(n>=1&&n<=D.length)){L=0;home();scrollTo(0,0);return}
-  L=n;tab=0;Q=build(D[n-1]);if(!S.b[n])S.b[n]={t:0,best:0,w:fresh(Q)};$('#bk').textContent='← Chọn bài khác';$('#bk').href='#';document.title='HSK3 (3.0) · Bài '+n+' · Bài tập';draw();scrollTo(0,0)}
+  L=n;tab=0;Q=build(D[n-1]);if(!S.b[n])S.b[n]={t:0,best:0,w:fresh(Q)};else if(S.b[n].w.a.length!==Q.length){S.b[n].best=0;S.b[n].w=fresh(Q)}$('#bk').textContent='← Chọn bài khác';$('#bk').href='#';document.title='HSK3 (3.0) · Bài '+n+' · Bài tập';draw();scrollTo(0,0)}
 addEventListener('hashchange',route);addEventListener('online',sync);
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;load();route();sync()}).catch(()=>{$('#app').innerHTML='<p style="text-align:center">Chưa tải được bài. Em kiểm tra mạng rồi mở lại trang nhé.</p>'});
 </script>
