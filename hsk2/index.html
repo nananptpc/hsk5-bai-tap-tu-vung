@@ -103,7 +103,7 @@ const QUIZ={"it":200000,"start":"2026-12-27","h":["iL/TRPAjWA86","Ql00CRezTPr0",
 const VER='10cau';// đổi khi sửa ngân hàng đề
 const QN=10,QN_ON=20;const qn=b=>b.on?QN_ON:QN;// quiz từng bài 10 câu, quiz ôn tập 20 câu
 const SHUF=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]);// các bài được tráo câu và phương án mỗi lần làm ở chế độ bài về nhà
-const QUIZ_PHUT=8;// thời gian làm quiz 10 câu
+const QUIZ_PHUT=8,QUIZ_PHUT_ON=16;// phút: quiz 10 câu và quiz ôn tập 20 câu
 const vnDay=(n=0)=>new Date(Date.now()+7*36e5+n*864e5).toISOString().slice(0,10);
 const vnShow=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
 const enc=s=>new TextEncoder().encode(s);
@@ -238,7 +238,7 @@ function route(){
 function needName(){const n=$('#nm');n.style.borderColor='var(--bad)';n.placeholder='Em nhập họ tên trước nhé';n.focus()}
 function gate(b){
   const m=document.createElement('div');m.className='modal';
-  m.innerHTML='<div class="m" role="dialog" aria-modal="true" aria-labelledby="gt"><b id="gt" style="font-size:20px">Quiz đầu giờ · '+BN(b)+'</b><p style="margin:6px 0 12px">Nhập mã 6 số cô đọc hôm nay. Quiz có '+qn(b)+' câu'+(b.on?'':', làm trong '+QUIZ_PHUT+' phút, tính từ lúc đề hiện ra')+', mỗi bài làm một lần trong ngày.</p><input class="code" id="gc" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Mã 6 số" placeholder="······"><div class="err" id="ge" role="alert"></div><div class="sticky-sub" style="margin:0"><button class="btn sec" id="gx">Hủy</button><button class="btn" id="go">Bắt đầu</button></div></div>';
+  m.innerHTML='<div class="m" role="dialog" aria-modal="true" aria-labelledby="gt"><b id="gt" style="font-size:20px">Quiz đầu giờ · '+BN(b)+'</b><p style="margin:6px 0 12px">Nhập mã 6 số cô đọc hôm nay. Quiz có '+qn(b)+' câu, làm trong '+(b.on?QUIZ_PHUT_ON:QUIZ_PHUT)+' phút, tính từ lúc đề hiện ra, mỗi bài làm một lần trong ngày.</p><input class="code" id="gc" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Mã 6 số" placeholder="······"><div class="err" id="ge" role="alert"></div><div class="sticky-sub" style="margin:0"><button class="btn sec" id="gx">Hủy</button><button class="btn" id="go">Bắt đầu</button></div></div>';
   document.body.appendChild(m);const inp=m.querySelector('#gc'),er=m.querySelector('#ge'),go=m.querySelector('#go');inp.focus();
   const close=()=>{m.remove();if(location.hash!=='#home')location.hash='home'};
   const run=async()=>{
@@ -294,7 +294,7 @@ function score(b,d){
 }
 function drawQuiz(){
   const b=cur,qz=!!b.day,k=key(b)+(qz?'-quiz':''),d=ST.draft[DK],done=d.done,T=total(b),TT=(qz?'Quiz đầu giờ · ':'')+BN(b)+' · '+EN(b);
-  let h='<div class="bar"><div class="row"><button class="back" id="bk">← Các bài</button><div class="t">'+TT+'</div>'+(qz&&!b.on&&!done?'<div class="c" id="tm" role="timer" aria-label="Thời gian còn lại"></div>':'')+'<div class="c" id="cnt"></div></div><div class="prog"><i id="pg"></i></div></div>';
+  let h='<div class="bar"><div class="row"><button class="back" id="bk">← Các bài</button><div class="t">'+TT+'</div>'+(qz&&!done?'<div class="c" id="tm" role="timer" aria-label="Thời gian còn lại"></div>':'')+'<div class="c" id="cnt"></div></div><div class="prog"><i id="pg"></i></div></div>';
   if(done){
     const sc=score(b,d);
     h+='<div class="res-box"><div class="nm">'+(ST.name?esc(ST.name)+' · ':'')+TT+' · '+new Date(d.at||Date.now()).toLocaleDateString('vi-VN')+'</div>'+(d.het?'<div><b>Hết giờ, bài đã được nộp tự động.</b></div>':'')+'<div class="big">'+sc.s+' / '+T+'</div><div>'+Math.round(sc.s*100/T)+'% câu đúng</div><div class="lvs">'+
@@ -370,7 +370,7 @@ function drawQuiz(){
     upd();
     const tm=$('#tm');
     if(tm){
-      if(!d.end){d.end=Date.now()+QUIZ_PHUT*6e4;save()}
+      if(!d.end){d.end=Date.now()+(b.on?QUIZ_PHUT_ON:QUIZ_PHUT)*6e4;save()}
       let iv=0;
       const tick=()=>{
         if(!tm.isConnected||d.done){clearInterval(iv);return}
