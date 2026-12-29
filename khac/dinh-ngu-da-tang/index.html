@@ -65,6 +65,7 @@ textarea{width:100%;margin-top:8px;border:1.5px solid var(--line);border-radius:
 .btn.sub-b{background:var(--pink);border-color:var(--pink)}.btn.sub-b:hover{background:#962654}
 .res{background:#fff;border:2px solid var(--teal);border-radius:16px;padding:14px 18px;text-align:center;margin-bottom:12px}
 .res .big{font-size:44px;font-weight:bold;color:var(--teal-d);line-height:1.2}
+.ck{background:#fff;border:2px solid var(--teal);border-radius:14px;padding:10px 16px;margin:16px 0 0;text-align:center}.ck b{font-size:22px;color:var(--teal-d)}.btn:disabled{background:#e4ecec;border-color:#e4ecec;color:var(--mut);cursor:not-allowed}
 .st-ok{color:var(--ok)}.st-bad{color:var(--bad)}
 .err{color:var(--bad);text-align:center;margin:-8px 0 10px}
 .modal{position:fixed;inset:0;background:rgba(20,40,40,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
@@ -112,11 +113,12 @@ const range=n=>[...Array(n).keys()];
 const norm=s=>String(s||'').normalize('NFKC').replace(/[\s。.,，、!！?？:：;；“”"'‘’]/g,'');
 const chipMix=n=>{let a;do a=mix(range(n));while(a.every((x,i)=>x===i));return a};
 let S={name:'',tries:0,best:0,q:[],w:null},tab=0,cur={},sst='',sending=false;
-function fresh(){return{o:EX.map(e=>mix(range(e.d.length))),c:EX.map(e=>e.k==='slot'||e.k==='ord'?e.d.map(x=>chipMix(x.length)):0),a:EX.map(e=>e.d.map(()=>null)),done:false}}
+function fresh(){return{o:EX.map(e=>mix(range(e.d.length))),c:EX.map(e=>e.k==='slot'||e.k==='ord'?e.d.map(x=>chipMix(x.length)):0),a:EX.map(e=>e.d.map(()=>null)),chk:[],done:false}}
 function load(){try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
   if(!S.name)for(const k of['hsk3vocab:v1','hsk4vocab:v1'])try{S.name=S.name||(JSON.parse(localStorage.getItem(k))||{}).name||''}catch(e){}
-  if(!S.w)S.w=fresh()}
+  if(!S.w)S.w=fresh();if(!S.w.chk)S.w.chk=[]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const locked=e=>S.w.done||!!S.w.chk[e];// đã kiểm tra hoặc đã nộp thì khóa phần đó
 const gaps=s=>s.split('_').filter((_,i)=>i%2);
 // trạng thái một câu: đã làm xong chưa, đúng chưa
 function filled(e,i){const x=EX[e],a=S.w.a[e][i],d=x.d[i];if(a===null||a===undefined)return false;
@@ -131,7 +133,7 @@ const cnt=e=>EX[e].d.filter((_,i)=>filled(e,i)).length,pts=e=>EX[e].d.filter((_,
 const sum=(a,b)=>range(b-a+1).reduce((n,j)=>n+pts(a+j),0);
 
 function qHtml(e,i,no){
-  const x=EX[e],d=x.d[i],a=S.w.a[e][i],D=S.w.done,dis=D?' disabled':'',at=(k,v)=>' data-act="'+k+'" data-i="'+i+'" data-v="'+v+'"';
+  const x=EX[e],d=x.d[i],a=S.w.a[e][i],D=locked(e),dis=D?' disabled':'',at=(k,v)=>' data-act="'+k+'" data-i="'+i+'" data-v="'+v+'"';
   let h='',ans='',why='',n='<span class="qn">'+no+'.</span>';
   if(x.k==='slot'){
     const A=a||Array(6).fill(null),C=A[cur[i]]===null?cur[i]:A.indexOf(null);
@@ -168,11 +170,11 @@ function qHtml(e,i,no){
   let cl='';
   if(D){
     const ok=right(e,i),f=filled(e,i);let v;
-    if(x.k==='free'){cl=' see';v=f?'Đã gửi câu này cho cô xem.':'Chưa viết.'}
+    if(x.k==='free'){cl=' see';v=!f?'Chưa viết.':S.w.done?'Đã gửi câu này cho cô xem.':'Câu này sẽ được gửi cho cô khi em nộp bài.'}
     else if(ok){cl=' ok';v='✓ Đúng'}
     else if(x.k==='tr'&&f){cl=' see';v='Khác câu mẫu: chưa tính điểm, cô sẽ xem lại.'}
     else{cl=' no';v=f?'✗ Sai':'✗ Chưa làm xong'}
-    h+='<div class="fb"><span class="v">'+v+'</span>'+(why?' · '+esc(why):'')+'<br>'+(x.k==='free'||x.k==='tr'?'Câu mẫu: ':'Đáp án: ')+'<span class="a" lang="zh">'+esc(ans)+'</span></div>';
+    h+='<div class="fb"><span class="v">'+v+'</span>'+(why?' · '+esc(why):'')+(e===0&&!f?'<br>Em làm lại và xếp đủ các ô để xem đáp án.</div>':'<br>'+(x.k==='free'||x.k==='tr'?'Câu mẫu: ':'Đáp án: ')+'<span class="a" lang="zh">'+esc(ans)+'</span></div>');
   }
   return '<div class="q'+cl+'" id="q'+i+'">'+h+'</div>';
 }
@@ -188,8 +190,9 @@ function draw(top){
   h+='<details class="box"'+(S.hide?'':' open')+' id="th"><summary>Ghi nhớ công thức</summary><div class="fm">'+['我的','那','两本','我爸爸昨天买的','20块的','中文书'].map((w,i)=>'<div><small>'+COLS[i]+'</small><b lang="zh">'+w+'</b></div>').join('')+'</div>Hai quyển sách tiếng Trung giá 20 tệ mà bố tôi mua hôm qua kia của tôi<ul><li>Danh từ chính luôn đứng cuối cùng.</li><li>Có 的 sau sở hữu, cụm chủ vị, đặc điểm. Không có 的 sau 这/那 và số + lượng từ.</li><li>Số lượng là một thì thường bỏ 一: 这本书, 那件衣服.</li><li>Thiếu phần nào thì bỏ phần đó, thứ tự giữ nguyên.</li></ul></details>';
   h+='<nav class="tabs" aria-label="Các bài tập">'+EX.map((e,i)=>'<button data-tab="'+i+'" aria-current="'+(i===tab)+'" aria-label="练习 '+(i+1)+'"></button>').join('')+'</nav>';
   h+='<h2 id="hd" tabindex="-1">练习 '+(tab+1)+'. '+x.t+'</h2><div class="ins">'+x.v+'</div>';
-  if(x.bank&&!D)h+='<div class="bank" id="bank"></div>';
+  if(x.bank&&!locked(tab))h+='<div class="bank" id="bank"></div>';
   h+=W.o[tab].map((i,n)=>qHtml(tab,i,n+1)).join('');
+  if(!D)h+='<div class="ck" id="ck" role="status"></div>';
   h+='<div class="nav">'+(tab?'<button class="btn sec" id="pv">← 练习 '+tab+'</button>':'')+(last?'':'<button class="btn" id="nx">练习 '+(tab+2)+' →</button>')+(!D&&last?'<button class="btn sub-b" id="sb">Nộp bài</button>':'')+'</div>';
   $('#app').innerHTML=h;bar();
   if(top){const y=$('.tabs').getBoundingClientRect().top+scrollY;scrollTo(0,y);$('#hd').focus({preventScroll:true})}
@@ -202,12 +205,28 @@ function draw(top){
   if($('#redo'))$('#redo').onclick=()=>{S.w=fresh();save();go(0)};
 }
 function bar(){
-  document.querySelectorAll('[data-tab]').forEach((b,i)=>{const n=EX[i].d.length,D=S.w.done,c=D&&EX[i].k!=='free'?pts(i):cnt(i);b.innerHTML=(i+1)+'<small>'+c+'/'+n+'</small>';b.classList.toggle('full',c===n)});
-  const bk=$('#bank');if(bk){const u=S.w.a[tab];bk.innerHTML=EX[tab].bank.map(w=>'<span'+(u.includes(w)?' class="u"':'')+'>'+w+'</span>').join('')}
+  document.querySelectorAll('[data-tab]').forEach((b,i)=>{const n=EX[i].d.length,c=locked(i)&&EX[i].k!=='free'?pts(i):cnt(i);b.innerHTML=(i+1)+'<small>'+c+'/'+n+'</small>';b.classList.toggle('full',c===n)});
+  ckBox();const bk=$('#bank');if(bk){const u=S.w.a[tab];bk.innerHTML=EX[tab].bank.map(w=>'<span'+(u.includes(w)?' class="u"':'')+'>'+w+'</span>').join('')}
+}
+function ckBox(){
+  const el=$('#ck');if(!el)return;const n=EX[tab].d.length,c=cnt(tab),fr=EX[tab].k==='free';let h;
+  if(locked(tab))h=fr?'Em so câu của mình với câu mẫu ở trên nhé.':'Đúng <b>'+pts(tab)+'/'+n+'</b> câu. Phần này đã khóa, điểm được tính khi em nộp bài.';
+  else if(tab===0&&c<n)h='<button class="btn" id="kt" disabled>Kiểm tra 练习 1</button><div class="ins" style="margin:6px 0 0">Làm xong cả '+n+' câu mới xem được đáp án (đã xong '+c+'/'+n+').</div>';
+  else h='<button class="btn" id="kt">'+(fr?'Xem câu mẫu':'Kiểm tra 练习 '+(tab+1))+'</button><div class="ins" style="margin:6px 0 0">Xem đáp án rồi thì không sửa phần này được nữa.</div>';
+  if(el.innerHTML!==h)el.innerHTML=h;if($('#kt'))$('#kt').onclick=check;
+}
+function check(){
+  const n=EX[tab].d.length,left=n-cnt(tab);if(locked(tab)||tab===0&&left)return;
+  const go=()=>{S.w.chk[tab]=true;save();draw(true)};
+  if(left)ask('Phần này còn <b>'+left+'</b> câu chưa làm xong. Xem đáp án thì các câu đó tính là sai và không làm tiếp được.','Xem đáp án',go,'#kt');else go();
+}
+function ask(t,yes,go,back){
+  const m=document.createElement('div');m.className='modal';m.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="mt"><p id="mt">'+t+'</p><div class="nav" style="margin:0"><button class="btn sec" id="no">Làm tiếp</button><button class="btn sub-b" id="yes">'+yes+'</button></div></div>';
+  document.body.append(m);$('#no').focus();const x=()=>{m.remove();if($(back))$(back).focus()};$('#no').onclick=x;m.onkeydown=e=>{if(e.key==='Escape')x()};$('#yes').onclick=()=>{m.remove();go()};
 }
 function redrawQ(i,sel){const el=$('#q'+i);el.outerHTML=qHtml(tab,i,S.w.o[tab].indexOf(i)+1);save();bar();const f=sel&&$('#q'+i+' '+sel);if(f&&!f.disabled)f.focus({preventScroll:true})}
 document.addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-act]');if(!b||S.w.done)return;
+  const b=ev.target.closest('[data-act]');if(!b||locked(tab))return;
   const i=+b.dataset.i,v=b.dataset.v,A=S.w.a[tab],d=EX[tab].d[i],k=b.dataset.act;let f='[data-act="'+k+'"][data-v="'+v+'"]';
   if(k==='slot'||k==='put'){const a=A[i]=A[i]||Array(6).fill(null);
     if(k==='slot'){a[+v]=null;cur[i]=+v}else{const p=a[cur[i]]===null?cur[i]:a.indexOf(null);if(p<0)return;a[p]=+v;cur[i]=undefined;f='.chip:not(:disabled)'}
@@ -221,14 +240,13 @@ document.addEventListener('click',ev=>{
   else if(k==='orig'){A[i]=null;f='textarea'}
   redrawQ(i,f);
 });
-document.addEventListener('change',e=>{const s=e.target.dataset.sel;if(s!==undefined&&!S.w.done){S.w.a[tab][+s]=e.target.value||null;redrawQ(+s,'select')}});
-document.addEventListener('input',e=>{const s=e.target.dataset.txt;if(s!==undefined&&!S.w.done){S.w.a[tab][+s]=e.target.value;save();bar()}});
+document.addEventListener('change',e=>{const s=e.target.dataset.sel;if(s!==undefined&&!locked(tab)){S.w.a[tab][+s]=e.target.value||null;redrawQ(+s,'select')}});
+document.addEventListener('input',e=>{const s=e.target.dataset.txt;if(s!==undefined&&!locked(tab)){S.w.a[tab][+s]=e.target.value;save();bar()}});
 function submit(){
   if(!S.name.trim()){$('#ne').textContent='Em nhập họ tên trước khi nộp bài nhé.';$('#nm').focus();return}
   const left=range(9).reduce((n,e)=>n+EX[e].d.length-cnt(e),0);
   if(!left)return finish();
-  const m=document.createElement('div');m.className='modal';m.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="mt"><p id="mt">Em còn <b>'+left+'</b> câu chưa làm xong. Nộp bài luôn chứ?</p><div class="nav" style="margin:0"><button class="btn sec" id="no">Làm tiếp</button><button class="btn sub-b" id="yes">Nộp bài</button></div></div>';
-  document.body.append(m);$('#no').focus();const x=()=>{m.remove();$('#sb').focus()};$('#no').onclick=x;m.onkeydown=e=>{if(e.key==='Escape')x()};$('#yes').onclick=()=>{m.remove();finish()};
+  ask('Em còn <b>'+left+'</b> câu chưa làm xong. Nộp bài luôn chứ?','Nộp bài',finish,'#sb');
 }
 function finish(){
   if(S.w.done)return;S.w.done=true;S.tries++;const s=sum(0,7);S.best=Math.max(S.best,s);
