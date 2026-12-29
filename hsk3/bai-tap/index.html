@@ -84,6 +84,7 @@ select.gap{max-width:100%}.qs select.gap{width:122px}
 .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.ls a{display:block;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;color:inherit;text-decoration:none}
 .ls a:hover,.ls a:focus-visible{border-color:var(--teal);background:var(--teal-l)}.ls b{display:block;color:var(--pink);font-size:21px}.ls span{display:block;font-size:18px;line-height:1.4}.ls small{display:block;color:var(--mut);font-size:14px;line-height:1.45}.ls em{display:block;font-style:normal;font-size:14px;color:var(--teal-d);margin-top:4px}
 @media(max-width:620px){.ops{grid-template-columns:1fr}.tabs button{font-size:13px}.q.tight{margin-left:0}}
+.gt{margin-top:8px;padding-top:8px;border-top:1px dashed #9cc;line-height:1.65}
 </style>
 <script src="../../theme.js"></script></head>
 <body>
@@ -100,7 +101,7 @@ const GIAY=[1],vis=n=>GIAY.includes(n)?[0,1,2,6]:[0,1,2,3,4,5,6],tong=n=>GIAY.in
 let D=[],S={name:'',q:[],b:{}},L=0,tab=0,Q=[],sst='',sending=false;
 // mỗi câu: k loại, t phần, no số câu, g nhóm; free = câu tự viết, không tính điểm
 function build(d){
-  const q=[],V=vis(d.n),add=(t,o)=>V.includes(t)&&q.push(Object.assign({t:t},o));let n=0;
+  const q=[],V=vis(d.n),X=d.ex||[],add=(t,o)=>V.includes(t)&&q.push(Object.assign({t:t,x:t===6?X[34+o.no]:t<4&&o.no<36?X[o.no-1]:''},o));let n=0;
   for(const g of['r1a','r1b','r2a','r2b'])d[g].q.forEach(x=>add(g[1]==='1'?0:1,{k:'m',g:g,no:++n,q:x[0],a:x[1],o:d[g].o}));
   d.r3.forEach((p,i)=>p.q.forEach((x,j)=>add(2,{k:'c',no:++n,p:j?'':p.p,m:p.q.length>1?n+'–'+(n+p.q.length-1):'',q:x[0],o:x[1],a:x[2]})));
   d.w1.forEach(x=>add(3,{k:'h',g:'w1',no:++n,q:x,a:x[2]}));d.w2.forEach(x=>add(3,{k:'w',g:'w2',no:++n,q:x[0],s:[x[1]],free:1}));
@@ -147,7 +148,7 @@ function qHtml(i){
   if(Dd){const ok=right(i),f=filled(i);let v;
     if(x.free){cl=' see';v=!f?'Chưa viết':x.k==='t'&&ok?'✓ Giống câu mẫu':'Em so câu của mình với câu mẫu nhé'}
     else if(ok){cl=' ok';v='✓ Đúng'}else{cl=' no';v=!f?'✗ Chưa làm xong':x.k==='f'?'✗ Khác đáp án':'✗ Sai'}
-    h+='<div class="fb"><span class="v">'+v+'</span>'+(x.why?' · '+esc(x.why):'')+(ok&&x.k!=='f'&&x.k!=='o'&&x.k!=='t'?'':'<br>'+(x.free?'Câu mẫu: ':'Đáp án: ')+'<span class="a">'+esc(ans)+'</span>')+'</div>'}
+    h+='<div class="fb"><span class="v">'+v+'</span>'+(x.why?' · '+esc(x.why):'')+(ok&&x.k!=='f'&&x.k!=='o'&&x.k!=='t'?'':'<br>'+(x.free?'Câu mẫu: ':'Đáp án: ')+'<span class="a">'+esc(ans)+'</span>')+(W().done&&x.x?'<div class="gt"><b>Giải thích:</b> '+esc(x.x)+'</div>':'')+'</div>'}
   return '<div class="q'+cl+(x.k==='c'&&!x.p?' tight':'')+'" id="q'+i+'">'+h+'</div>'}
 const bank=(o,eg,row)=>'<div class="bank'+(row?'':' col')+'">'+o.map((w,j)=>'<span'+('ABCDEF'[j]===eg?' class="u"':'')+'><b>'+'ABCDEF'[j]+'</b> '+esc(w)+'</span>').join('')+'</div>';
 const ins=t=>'<div class="ins">'+t+'</div>',egH=t=>'<div class="eg"><b>例如:</b> '+t+'</div>';
@@ -167,7 +168,7 @@ function home(){
 function draw(top){
   const w=W(),d=D[L-1],Dn=w.done,sc=scored(),V=vis(L),vi=V.indexOf(tab),pv=V[vi-1],nx=V[vi+1];
   let h='<h1>Bài '+L+'</h1><div class="sub"><span lang="zh" class="tt">'+esc(d.zh)+'</span><br>'+esc(d.vi)+(GIAY.includes(L)?'<br>38 câu làm ở đây · phần viết làm trên phiếu giấy':'')+'</div>';
-  if(Dn)h+='<div class="res"><div>'+esc(S.name)+' · lần '+S.b[L].t+'</div><div class="big">'+pts(sc)+' / '+sc.length+'</div><div id="sst" role="status">'+sstHtml()+'</div><div class="nav" style="margin-top:12px"><button class="btn sec" id="redo">Làm lại từ đầu</button></div></div>';
+  if(Dn)h+='<div class="res"><div>'+esc(S.name)+' · lần '+S.b[L].t+'</div><div class="big">'+pts(sc)+' / '+sc.length+'</div><div id="sst" role="status">'+sstHtml()+'</div><div>Giải thích nằm ngay dưới từng câu, em xem lần lượt từng phần nhé.</div><div class="nav" style="margin-top:12px"><button class="btn sec" id="redo">Làm lại từ đầu</button></div></div>';
   else h+='<div class="who"><label for="nm">Họ tên:</label><input id="nm" autocomplete="name" maxlength="60" placeholder="Nhập họ tên của em" value="'+esc(S.name)+'"></div><div class="err" id="ne" role="alert"></div>';
   h+='<nav class="tabs" style="grid-template-columns:repeat('+V.length+',1fr)" aria-label="Các phần">'+V.map(i=>'<button data-tab="'+i+'" aria-current="'+(i===tab)+'"></button>').join('')+'</nav><h2 id="hd" tabindex="-1">'+TABS[tab][0]+' · '+TABS[tab][1]+'</h2>'+secHtml(tab);
   if(!Dn)h+='<div class="ck" id="ck" role="status"></div>';
@@ -182,7 +183,7 @@ function draw(top){
 function bar(){
   document.querySelectorAll('[data-tab]').forEach(b=>{const t=+b.dataset.tab,l=of(t),c=l.filter(filled).length;b.innerHTML='<span lang="zh">'+TABS[t][0]+'</span><small>'+(locked(t)&&t!==4?'✓ '+pts(l)+'/'+l.filter(i=>!Q[i].free).length:c+'/'+l.length)+'</small>';b.classList.toggle('full',c===l.length)});
   const el=$('#ck');if(!el)return;const l=of(tab),s=l.filter(i=>!Q[i].free);
-  el.innerHTML=locked(tab)?(s.length?'Đúng <b>'+pts(l)+'/'+s.length+'</b> câu. ':'')+'Phần này đã khóa.':'<button class="btn" id="kt">Kiểm tra phần này</button><div class="ins" style="margin:6px 0 0">Xem đáp án rồi thì không sửa phần này được nữa.</div>';
+  el.innerHTML=locked(tab)?(s.length?'Đúng <b>'+pts(l)+'/'+s.length+'</b> câu. ':'')+'Phần này đã khóa. Nộp bài xong em sẽ xem được giải thích từng câu.':'<button class="btn" id="kt">Kiểm tra phần này</button><div class="ins" style="margin:6px 0 0">Xem đáp án rồi thì không sửa phần này được nữa.</div>';
   if($('#kt'))$('#kt').onclick=check}
 function check(){const left=of(tab).filter(i=>!filled(i)).length,go=()=>{W().chk[tab]=true;save();draw(true)};
   if(left)ask('Phần này còn <b>'+left+'</b> câu chưa làm xong. Xem đáp án thì các câu đó tính là sai và không làm tiếp được.','Xem đáp án',go,'#kt');else go()}
