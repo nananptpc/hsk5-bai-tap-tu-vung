@@ -3,9 +3,9 @@
 <title>Đề thi thử HSK5 · làm ở nhà</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'American Typewriter','Yuanti SC','PingFang SC',serif;background:#fffafc;color:#2b1a22;font-size:17px;line-height:1.65}
+body{font-family:'American Typewriter','Yuanti SC','PingFang SC',serif;background:#fffafc;color:#2b1a22;font-size:20px;line-height:1.65}
 header{position:sticky;top:0;z-index:2;background:#fbe3ec;color:#b8326a;padding:10px 16px;display:flex;gap:10px;align-items:center;font-weight:bold}
-header span{flex:1}main{max-width:720px;margin:0 auto;padding:16px 14px 90px}
+header span{flex:1}main{max-width:820px;margin:0 auto;padding:16px 14px 90px}
 h1{color:#b8326a;font-size:26px;margin:8px 0 14px}h2{color:#b8326a;font-size:19px;margin:28px 0 10px;border-bottom:2px solid #efc3d5}
 input,select,textarea,button{font:inherit;color:inherit}
 input,select,textarea{width:100%;border:2px solid #efc3d5;border-radius:12px;padding:10px 14px;background:#fff;margin-bottom:12px}
@@ -17,7 +17,7 @@ button.sel{background:#b8326a;border-color:#b8326a;color:#fff}
 button.ok{background:#1d7a46;border-color:#1d7a46;color:#fff;opacity:1}button.no{background:#c0262d;border-color:#c0262d;color:#fff;opacity:1}
 .q{margin:0 0 20px}.q p{margin-bottom:8px;white-space:pre-line}
 .box{background:#fbe3ec;border-radius:12px;padding:12px 14px;margin-bottom:14px;white-space:pre-line}
-.note{border-left:5px solid #b8326a;background:#fff;padding:8px 12px;margin-top:8px;font-size:15px;white-space:pre-line}
+.note{border-left:5px solid #b8326a;background:#fff;padding:8px 12px;margin-top:8px;font-size:.9em;white-space:pre-line}
 img{max-width:100%;display:block;margin:0 auto 10px;border-radius:8px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid #efc3d5;display:flex;gap:8px;padding:10px;justify-content:center}
 nav:empty{display:none}nav button{flex:1;max-width:220px}
@@ -33,9 +33,17 @@ button.ok rt,button.no rt,button.sel rt{color:#fff}
 .letters .opt{flex:1;text-align:center;margin:0;padding:8px 0}.passage{background:#fbe3ec;border-radius:12px;padding:12px 14px;margin-bottom:14px}.passage p{margin:.3em 0}.blank{display:inline-block;min-width:3em;border-bottom:2px solid #b8326a;text-align:center;font-weight:bold;color:#b8326a}
 .wd,.wrong{margin-top:8px;padding:7px 9px;border-radius:8px;border:1px solid #efc3d5;background:#fff}.wd .hw{font-weight:bold;color:#b8326a}.wd .col{color:#7a5564}details{margin:6px 0}summary{cursor:pointer;color:#b8326a}.scr{white-space:pre-wrap}u{text-decoration-thickness:2px}
 .zw{cursor:pointer}.zw rt{color:#b8326a}.zw.on{background:#fbe3ec}.marked{line-height:2.3}.nopy .marked{line-height:1.7}#pop{position:fixed;z-index:50;max-width:min(320px,92vw);background:#fffafc;border:2px solid #b8326a;border-radius:12px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:16px;line-height:1.4}#pop .pw{font-size:22px;color:#b8326a}
+#grid{position:fixed;left:0;top:var(--top,56px);bottom:0;width:250px;overflow:auto;background:#fff;border-right:2px solid #efc3d5;padding:10px 10px 90px;z-index:4;display:none}
+#grid h3{font-size:16px;color:#b8326a;margin:10px 0 6px}#grid div{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#grid button{padding:0;height:38px;font-size:15px;border-radius:8px}
+#grid button.done{background:#b8326a;border-color:#b8326a;color:#fff}#grid button.ok{background:#1d7a46;border-color:#1d7a46;color:#fff}#grid button.no{background:#c0262d;border-color:#c0262d;color:#fff}
+#grid button.cur{box-shadow:0 0 0 3px #e58bb0}#grid button.off{opacity:.35;cursor:default}
+.tool{padding:2px 10px;font-weight:normal}#gbtn{display:none}[data-q]{scroll-margin-top:90px}
+@media(min-width:900px){body.has-grid #grid{display:block}body.has-grid main,body.has-grid nav{margin-left:250px}body.has-grid nav{left:0}}
+@media(max-width:899px){body.has-grid #gbtn{display:block}body.has-grid.gopen #grid{display:block;box-shadow:6px 0 24px rgba(0,0,0,.2)}header{flex-wrap:wrap;font-size:16px}}
 </style><script src="../theme.js"></script></head><body>
-<header><span id="head">Đề thi thử HSK5</span><button id="pybtn" hidden>拼音 bật</button><b id="clock"></b></header>
-<main id="main"></main><nav id="nav"></nav><audio id="au" preload="auto"></audio>
+<header><button id="gbtn" class="tool">☰ Câu</button><span id="head">Đề thi thử HSK5</span><button id="zout" class="tool" aria-label="Chữ nhỏ hơn">A−</button><button id="zin" class="tool" aria-label="Chữ to hơn">A+</button><button id="pybtn" hidden>拼音 bật</button><b id="clock"></b></header>
+<aside id="grid"></aside><main id="main"></main><nav id="nav"></nav><audio id="au" preload="auto"></audio>
 <script>
 // chuông đồng hồ: còn 1 phút báo 2 tiếng, 10 giây cuối tích tắc, hết giờ reo + hiện thông báo
 const Alarm=(()=>{ let ac=null, last='', done='';
@@ -200,7 +208,7 @@ function choice(no,opts,show,letters){
     return `<div class="opt ${c}" ${show?'':`data-no="${no}" data-v="${k}" role="button" tabindex="0"`}>${letters?k:`<b>${k}</b>.　${fmt(opts[i])}`}</div>`}).join('')+'</div>';
 }
 const verdict=(n,x)=>`<div class="note"><b>${A[n]===D.key[n]?'✔ Đúng':'✘ Sai'}</b> · Em chọn: ${A[n]||'(bỏ trống)'} · Đáp án: <b>${D.key[n]}</b><br>${x?explHTML(x):''}</div>`;
-const qbox=(n,q,opts,show,expl,letters)=>`<div class="q"><p><b>${n}.</b> ${q?fmt(q):''}</p>${choice(n,opts,show,letters)}${show?verdict(n,expl):''}</div>`;
+const qbox=(n,q,opts,show,expl,letters)=>`<div class="q" data-q="${n}"><p><b>${n}.</b> ${q?fmt(q):''}</p>${choice(n,opts,show,letters)}${show?verdict(n,expl):''}</div>`;
 const blanks=t=>`<div class="passage">${paras(t).replace(/_{2,}(\d+)_{2,}/g,'<span class="blank">$1</span>')}</div>`;
 const det=(t,body,open)=>`<details ${open?'open':''}><summary>${t}</summary><div class="scr">${body}</div></details>`;
 function block(u,show){
@@ -213,7 +221,7 @@ function block(u,show){
       +(show?`<div class="note">Thứ tự đúng: <b>${[...x.ans].join(' ')}</b><br>${esc(x.expl)}<br><br>${[...x.ans].map((k,i)=>`<b>${k}</b> ${fmt(x.sents[k])}<br>${esc(x.tr[i])}`).join('<br>')}</div>`:'') }
   if(u.type==='R3') return `<div class="passage">${paras(x.text)}</div>`+x.qs.map(q=>qbox(q.n,q.q,q.opts,show,q.expl)).join('')+(show?det('Bản dịch',esc(x.tr)):'');
   const head=u.type==='W71'?`<p><b>71.</b> Nhìn 4 hình/ý, viết ≥100 chữ</p><div class="passage">${D.W71.map((t,i)=>`<p><b>${i+1}.</b> ${fmt(t)}</p>`).join('')}</div>`:`<p><b>72.</b> ${fmt(D.W72)}</p>`;
-  return `<div class="q">${head}<textarea data-t="${n}" rows="8" ${show?'disabled':''} placeholder="写在这里…">${esc(A[n]||'')}</textarea>${show?`<div class="note">Bài của em: ${(A[n]||'').replace(/\s/g,'').length} chữ<br><b>Bài mẫu</b><br>${esc(n===71?D.S71:D.S72)}</div>`:''}</div>`;
+  return `<div class="q" data-q="${n}">${head}<textarea data-t="${n}" rows="8" ${show?'disabled':''} placeholder="写在这里…">${esc(A[n]||'')}</textarea>${show?`<div class="note">Bài của em: ${(A[n]||'').replace(/\s/g,'').length} chữ<br><b>Bài mẫu</b><br>${esc(n===71?D.S71:D.S72)}</div>`:''}</div>`;
 }
 const numbers=u=>u.type==='L1'||u.type[0]==='W'?[u.n]:u.type==='R2'?[0,1,2,3,4].map(i=>u.x.start+i):u.x.qs.map(q=>q.n);
 // đoạn âm thanh [đầu, cuối] của từng cụm nghe
@@ -305,5 +313,31 @@ main.addEventListener('input',e=>{ if(e.target.dataset.t){A[e.target.dataset.t]=
 const setPy=on=>{document.body.classList.toggle('nopy',!on);$('#pybtn').textContent=on?'拼音 bật':'拼音 tắt';store.set('thi_py',on)};
 $('#pybtn').onclick=()=>setPy(document.body.classList.contains('nopy'));
 setPy(store.get('thi_py')!==false);
+// bảng ô số câu
+const grid=$('#grid');
+const unitOf=n=>slides().findIndex(u=>numbers(u).includes(n));
+function drawGrid(){
+  const on=!!D&&!!main.querySelector('[data-q]'); document.body.classList.toggle('has-grid',on);
+  if(!on){document.body.classList.remove('gopen');return}
+  document.documentElement.style.setProperty('--top',$('header').offsetHeight+'px');
+  const cell=n=>{ const here=!!main.querySelector(`[data-q="${n}"]`), shown=mode==='practice'?!!seen[unitOf(n)]:stage==='done';
+    let c=A[n]?'done':''; if(shown&&n<=70)c=A[n]===D.key[n]?'ok':(A[n]?'no':'');
+    if(mode==='practice'&&here)c+=' cur'; if(mode==='test'&&stage!=='done'&&!here)c+=' off';
+    return `<button class="${c}" data-go="${n}">${n}</button>` };
+  const part=(t,a,b)=>`<h3>${t}</h3><div>${Array.from({length:b-a+1},(_,i)=>cell(a+i)).join('')}</div>`;
+  const y=grid.scrollTop; grid.innerHTML=part('听力 · Nghe',1,35)+part('阅读 · Đọc',36,70)+part('书写 · Viết',71,72); grid.scrollTop=y;
+}
+grid.onclick=e=>{ const b=e.target.closest('[data-go]'); if(!b)return; const n=+b.dataset.go;
+  if(mode==='practice'){ const p=unitOf(n); if(p!==page){page=p;drawP()} }
+  const q=main.querySelector(`[data-q="${n}"]`); if(!q)return; document.body.classList.remove('gopen'); q.scrollIntoView({block:'start'}) };
+new MutationObserver(drawGrid).observe(main,{childList:true});
+main.addEventListener('click',e=>{ if(e.target.closest('[data-v]'))drawGrid() });
+main.addEventListener('input',drawGrid);
+$('#gbtn').onclick=()=>document.body.classList.toggle('gopen');
+// cỡ chữ
+const ZOOMS=[.85,1,1.15,1.3,1.5,1.7];
+let zi=store.get('h5_zoom'); if(ZOOMS[zi]===undefined)zi=1;
+const zoom=d=>{ zi=Math.max(0,Math.min(ZOOMS.length-1,zi+d)); main.style.zoom=ZOOMS[zi]; $('#zout').disabled=zi===0; $('#zin').disabled=zi===ZOOMS.length-1; store.set('h5_zoom',zi) };
+$('#zout').onclick=()=>zoom(-1); $('#zin').onclick=()=>zoom(1); zoom(0);
 home();
 </script></body></html>
