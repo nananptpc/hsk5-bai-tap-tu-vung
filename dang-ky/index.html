@@ -14,7 +14,7 @@ h1{margin:0;font-size:24px;color:#b8326a;text-align:center}
 .sub{margin:4px 0 0;text-align:center;color:#8b6477;font-size:14px}
 .lb{display:block;font-weight:bold;color:#b8326a;margin:14px 0 6px}
 .lb:first-child{margin-top:0}
-input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;color:#4a2636;background:#fff;border:2px solid #f2b5cb;border-radius:12px;padding:10px 12px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:#4a2636;background:#fff;border:2px solid #f2b5cb;border-radius:12px;padding:10px 12px}
 .row{display:flex;gap:8px}
 button{font:inherit;cursor:pointer;color:#4a2636;background:#fdeef4;border:2px solid #f2b5cb;border-radius:12px}
 .row button{flex:1;padding:10px 4px;font-size:15px}
@@ -39,16 +39,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <div class="card">
 <label class="lb" for="ten">Họ và tên</label>
 <input id="ten" type="text" maxlength="60" autocomplete="name">
-<label class="lb" for="tuoi">Tuổi</label>
-<input id="tuoi" type="number" inputmode="numeric" min="4" max="90">
-<span class="lb">Em đang học lớp</span>
-<div class="row" data-k="lop"><button type="button" aria-pressed="false">HSK1</button><button type="button" aria-pressed="false">HSK2</button></div>
-<span class="lb">Em có học tiếp lên HSK3 không?</span>
+<label class="lb" for="lop">Lớp</label>
+<input id="lop" type="text" maxlength="30">
+<span class="lb">Bạn có học tiếp lên HSK3 không?</span>
 <div class="row" data-k="len"><button type="button" aria-pressed="false">Có</button><button type="button" aria-pressed="false">Chưa chắc</button><button type="button" aria-pressed="false">Không</button></div>
 </div>
 <div class="card" id="lich" hidden>
-<span class="lb">Em học được hôm nào, khung giờ nào?</span>
-<p class="hint">Bấm vào tất cả các ô em học được. Bấm lại để bỏ chọn.</p>
+<span class="lb">Bạn học được hôm nào, khung giờ nào?</span>
+<p class="hint">Bấm vào tất cả các ô bạn học được. Bấm lại để bỏ chọn.</p>
 <div class="grid" id="g"></div>
 <p class="hint" id="dem" style="margin:8px 0 0"></p>
 </div>
@@ -56,7 +54,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 <p id="err" role="alert"></p>
 <button class="go" id="go">Gửi đăng ký</button>
 </form>
-<div class="card" id="xong" hidden><h1>Đã gửi thành công</h1><p class="sub" id="tom"></p><p class="sub">Cảm ơn em! Muốn sửa thì điền lại, cô sẽ lấy bản gửi sau cùng.</p><button type="button" class="go" id="lai" style="margin-top:12px">Điền lại</button></div>
+<div class="card" id="xong" hidden><h1>Đã gửi thành công</h1><p class="sub" id="tom"></p><p class="sub">Cảm ơn bạn! Muốn sửa thì điền lại, chị sẽ lấy bản gửi sau cùng.</p><button type="button" class="go" id="lai" style="margin-top:12px">Điền lại</button></div>
 </main>
 <script>
 const ENDPOINT='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec';
@@ -71,17 +69,17 @@ document.addEventListener('click',e=>{
 const sach=s=>s.trim().replace(/^[=+\-@]+/,'');
 $('#f').addEventListener('submit',async e=>{
   e.preventDefault();
-  const ten=sach($('#ten').value),tuoi=Number($('#tuoi').value),ghi=sach($('#ghi').value);
-  const loi=!ten?'Em chưa nhập họ tên.':!(tuoi>=4&&tuoi<=90)?'Em nhập tuổi (bằng số) nhé.':!chon.lop?'Em chọn lớp đang học.':!chon.len?'Em chọn có lên HSK3 không.':chon.len!=='Không'&&!o.size?'Em chọn ít nhất một ô giờ học.':'';
+  const ten=sach($('#ten').value),lop=sach($('#lop').value),ghi=sach($('#ghi').value);
+  const loi=!ten?'Bạn chưa nhập họ tên.':!lop?'Bạn chưa nhập lớp.':!chon.len?'Bạn chọn có lên HSK3 không.':chon.len!=='Không'&&!o.size?'Bạn chọn ít nhất một ô giờ học.':'';
   $('#err').textContent=loi;if(loi)return;
   const lich=chon.len==='Không'?'':NGAY.flatMap(d=>GIO.map(g=>d+' '+g[0]).filter(k=>o.has(k))).join(', ');
   const go=$('#go');go.disabled=true;go.textContent='Đang gửi…';
   try{
-    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:ten,bai:'Đăng ký · '+chon.lop,s:tuoi,t:0,N:chon.len,T:ghi,V:lich,at:new Date().toISOString()})});
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:ten,bai:'Đăng ký · '+lop,s:0,t:0,N:chon.len,T:ghi,V:lich,at:new Date().toISOString()})});
     if((await r.text()).trim()!=='ok')throw 0;
-    $('#tom').textContent=ten+' · '+tuoi+' tuổi · '+chon.lop+' · Lên HSK3: '+chon.len+(lich?' · '+lich:'');
+    $('#tom').textContent=ten+' · Lớp '+lop+' · Lên HSK3: '+chon.len+(lich?' · '+lich:'');
     $('#f').hidden=true;$('#xong').hidden=false;scrollTo(0,0);
-  }catch(x){$('#err').textContent='Chưa gửi được. Em kiểm tra mạng rồi bấm gửi lại nhé.'}
+  }catch(x){$('#err').textContent='Chưa gửi được. Bạn kiểm tra mạng rồi bấm gửi lại nhé.'}
   go.disabled=false;go.textContent='Gửi đăng ký';
 });
 $('#lai').onclick=()=>{$('#xong').hidden=true;$('#f').hidden=false};
