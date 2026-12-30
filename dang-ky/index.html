@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Đăng ký thông tin học viên</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbe3ec;color:#4a2636;font-family:'American Typewriter','Courier Prime',Georgia,serif;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:16px 12px 32px}
+.card{background:#fffafc;border:2px solid #f2b5cb;border-radius:18px;padding:16px;margin-bottom:12px}
+h1{margin:0;font-size:24px;color:#b8326a;text-align:center}
+.sub{margin:4px 0 0;text-align:center;color:#8b6477;font-size:14px}
+.lb{display:block;font-weight:bold;color:#b8326a;margin:14px 0 6px}
+.lb:first-child{margin-top:0}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:16px;color:#4a2636;background:#fff;border:2px solid #f2b5cb;border-radius:12px;padding:10px 12px}
+.row{display:flex;gap:8px}
+button{font:inherit;cursor:pointer;color:#4a2636;background:#fdeef4;border:2px solid #f2b5cb;border-radius:12px}
+.row button{flex:1;padding:10px 4px;font-size:15px}
+button[aria-pressed=true]{background:#b8326a;border-color:#b8326a;color:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e57ca3;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(78px,1.6fr) repeat(6,1fr);gap:4px;align-items:stretch}
+.grid .h{text-align:center;font-size:13px;font-weight:bold;color:#fff;background:#e86c9a;border-radius:8px;padding:4px 0}
+.grid .t{font-size:12px;display:flex;align-items:center;color:#8b6477;white-space:nowrap}
+.grid button{min-height:40px;padding:0;border-radius:8px;font-size:12px}
+.hint{font-size:13px;color:#8b6477;margin:0 0 8px}
+.go{width:100%;padding:14px;font-size:17px;font-weight:bold;background:#c23f72;border-color:#c23f72;color:#fff}
+.go:disabled{opacity:.6}
+#err{color:#b00020;font-weight:bold;text-align:center;margin:0 0 8px;min-height:1.5em}
+[hidden]{display:none!important}
+</style>
+<script src="../theme.js"></script>
+</head>
+<body>
+<main>
+<div class="card"><h1>Đăng ký thông tin học viên</h1><p class="sub">Lớp tiếng Trung HSK1 – HSK2 · @nananp.tpc</p></div>
+<form id="f" novalidate>
+<div class="card">
+<label class="lb" for="ten">Họ và tên</label>
+<input id="ten" type="text" maxlength="60" autocomplete="name">
+<label class="lb" for="tuoi">Tuổi</label>
+<input id="tuoi" type="number" inputmode="numeric" min="4" max="90">
+<span class="lb">Em đang học lớp</span>
+<div class="row" data-k="lop"><button type="button" aria-pressed="false">HSK1</button><button type="button" aria-pressed="false">HSK2</button></div>
+<span class="lb">Em có học tiếp lên HSK3 không?</span>
+<div class="row" data-k="len"><button type="button" aria-pressed="false">Có</button><button type="button" aria-pressed="false">Chưa chắc</button><button type="button" aria-pressed="false">Không</button></div>
+</div>
+<div class="card" id="lich" hidden>
+<span class="lb">Em học được hôm nào, khung giờ nào?</span>
+<p class="hint">Bấm vào tất cả các ô em học được. Bấm lại để bỏ chọn.</p>
+<div class="grid" id="g"></div>
+<p class="hint" id="dem" style="margin:8px 0 0"></p>
+</div>
+<div class="card"><label class="lb" for="ghi">Ghi chú (không bắt buộc)</label><textarea id="ghi" rows="2" maxlength="300"></textarea></div>
+<p id="err" role="alert"></p>
+<button class="go" id="go">Gửi đăng ký</button>
+</form>
+<div class="card" id="xong" hidden><h1>Đã gửi thành công</h1><p class="sub" id="tom"></p><p class="sub">Cảm ơn em! Muốn sửa thì điền lại, cô sẽ lấy bản gửi sau cùng.</p><button type="button" class="go" id="lai" style="margin-top:12px">Điền lại</button></div>
+</main>
+<script>
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec';
+const NGAY=['T2','T3','T4','T5','T6','T7'],GIO=[['9h00','10h30'],['14h30','16h00'],['16h10','17h40'],['18h30','20h00'],['20h10','21h40']];
+const $=s=>document.querySelector(s),chon={},o=new Set();
+$('#g').innerHTML='<span></span>'+NGAY.map(d=>'<span class="h">'+d+'</span>').join('')+GIO.map(g=>'<span class="t">'+g[0]+'–'+g[1]+'</span>'+NGAY.map(d=>'<button type="button" data-o="'+d+' '+g[0]+'" aria-pressed="false" aria-label="'+d+', '+g[0]+' đến '+g[1]+'"></button>').join('')).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.o){const k=b.dataset.o;o.has(k)?o.delete(k):o.add(k);b.setAttribute('aria-pressed',o.has(k));b.textContent=o.has(k)?'chọn':'';$('#dem').textContent=o.size?'Đã chọn '+o.size+' ô.':''}
+  else if(b.parentNode.dataset.k){const k=b.parentNode.dataset.k;chon[k]=b.textContent;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(k==='len')$('#lich').hidden=chon.len==='Không'}
+});
+const sach=s=>s.trim().replace(/^[=+\-@]+/,'');
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const ten=sach($('#ten').value),tuoi=Number($('#tuoi').value),ghi=sach($('#ghi').value);
+  const loi=!ten?'Em chưa nhập họ tên.':!(tuoi>=4&&tuoi<=90)?'Em nhập tuổi (bằng số) nhé.':!chon.lop?'Em chọn lớp đang học.':!chon.len?'Em chọn có lên HSK3 không.':chon.len!=='Không'&&!o.size?'Em chọn ít nhất một ô giờ học.':'';
+  $('#err').textContent=loi;if(loi)return;
+  const lich=chon.len==='Không'?'':NGAY.flatMap(d=>GIO.map(g=>d+' '+g[0]).filter(k=>o.has(k))).join(', ');
+  const go=$('#go');go.disabled=true;go.textContent='Đang gửi…';
+  try{
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:ten,bai:'Đăng ký · '+chon.lop,s:tuoi,t:0,N:chon.len,T:ghi,V:lich,at:new Date().toISOString()})});
+    if((await r.text()).trim()!=='ok')throw 0;
+    $('#tom').textContent=ten+' · '+tuoi+' tuổi · '+chon.lop+' · Lên HSK3: '+chon.len+(lich?' · '+lich:'');
+    $('#f').hidden=true;$('#xong').hidden=false;scrollTo(0,0);
+  }catch(x){$('#err').textContent='Chưa gửi được. Em kiểm tra mạng rồi bấm gửi lại nhé.'}
+  go.disabled=false;go.textContent='Gửi đăng ký';
+});
+$('#lai').onclick=()=>{$('#xong').hidden=true;$('#f').hidden=false};
+</script>
+</body>
+</html>
