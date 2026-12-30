@@ -76,7 +76,7 @@ const may=()=>{let m=doc('solo:may','');if(!m){m=Math.random().toString(36).slic
 const vaoHoc=(code,name)=>{HS={code:code,name:name};ghiMay('solo:hs',HS);ST.name=name;save();home();tai()};
 function veLop(){
   const box=document.getElementById('dk'),sel=document.getElementById('lop');if(!box||!LOP||!LOP.length)return;
-  const cap=CAP.slice(3),ds=LOP.slice().sort((a,b)=>(b.cap===cap)-(a.cap===cap)||a.id.localeCompare(b.id));
+  const cap=CAP.slice(3),ds=LOP.slice().sort((a,b)=>b.cap.includes(cap)-a.cap.includes(cap)||a.id.localeCompare(b.id));
   sel.innerHTML='<option value="">Chọn lớp của em</option>'+ds.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.ten)+'</option>').join('');
   box.style.display='';
 }
