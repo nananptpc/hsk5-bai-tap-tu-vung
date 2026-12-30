@@ -32,6 +32,20 @@ button.pri{width:100%}.box{background:#fbe3ec;border-radius:12px;padding:10px 14
 </style><script src="../../theme.js"></script></head><body>
 <header><span id="head">Lớp học HSK1</span><button id="py">Pinyin: bật</button></header><main id="main"></main><div id="msg" role="status"></div>
 <script>
+// chuông đồng hồ: còn 1 phút báo 2 tiếng, 10 giây cuối tích tắc, hết giờ reo + hiện thông báo
+const Alarm=(()=>{ let ac=null, last='', done='';
+  const wake=()=>{ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended')ac.resume() }catch(e){} };
+  ['click','touchend','keydown'].forEach(ev=>addEventListener(ev,wake,true));
+  const beep=(f,at,len)=>{ if(!ac)return; const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+at; o.frequency.value=f;
+    g.gain.setValueAtTime(.35,t); g.gain.exponentialRampToValueAtTime(.001,t+len); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+len) };
+  const pop=(msg,ms)=>{ document.getElementById('alarmbox')?.remove(); const d=document.createElement('div'); d.id='alarmbox'; d.setAttribute('role','alert');
+    d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99;width:min(90%,520px);background:#fff;color:#b8326a;border:4px solid #b8326a;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:28px 22px;text-align:center;font-size:30px;font-weight:bold;line-height:1.5;cursor:pointer';
+    d.textContent=msg; d.onclick=()=>d.remove(); document.body.append(d); setTimeout(()=>d.remove(),ms) };
+  return {
+    tick(id,left){ const s=Math.ceil(left), k=id+':'+s; if(k===last)return; last=k;
+      if(s===60){ beep(880,0,.18); beep(880,.28,.18); pop('⏰ Còn 1 phút!',3000) } else if(s<=10&&s>0)beep(s<=3?1320:880,0,.12) },
+    end(id,msg){ if(done===String(id))return; done=String(id); [0,.35,.7,1.15,1.5,1.85].forEach(t=>beep(1046,t,.3)); pop('⏰ '+msg,8000) } };
+})();
 const L="ABCDEF", $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // chuỗi "từ|pinyin" -> chữ có pinyin
@@ -83,7 +97,8 @@ async function poll(){ try{await tick()}catch(e){say('Mất kết nối, đang t
 let over=false, timer=null;
 function clock(){ const e=$('#cd'); if(!e)return;
   const left=s&&s.end&&!s.ans?Math.ceil((s.end-Date.now())/1000):null;
-  if(left!==null&&left>0){ e.textContent=`⏱ ${mmss(left)}`; return }
+  if(left!==null&&left>0){ Alarm.tick(s.end,left); e.textContent=`⏱ ${mmss(left)}`; return }
+  if(left!==null)Alarm.end(s.end,'Hết giờ! Cô đã thu bài.');
   e.textContent=(left!==null||(s&&s.over))?'⏱ Hết giờ':'';
   if(e.textContent&&!over){ over=true; main.querySelectorAll('[data-v]').forEach(x=>x.disabled=true); say('Hết giờ, cô đã thu bài') } }
 const verdict=no=>mine[no]===s.ans[no]?'<p class="mark y">✓ Đúng</p>':`<p class="mark n">✗ ${mine[no]?'Sai':'Chưa trả lời'} · đáp án ${esc(s.ans[no])}</p>`;

@@ -34,6 +34,20 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px soli
 <header><span id="head"></span><b id="clock"></b><button id="py">Pinyin: bật</button></header>
 <main id="main"></main><nav id="nav"></nav><audio id="au" preload="auto"></audio>
 <script>
+// chuông đồng hồ: còn 1 phút báo 2 tiếng, 10 giây cuối tích tắc, hết giờ reo + hiện thông báo
+const Alarm=(()=>{ let ac=null, last='', done='';
+  const wake=()=>{ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended')ac.resume() }catch(e){} };
+  ['click','touchend','keydown'].forEach(ev=>addEventListener(ev,wake,true));
+  const beep=(f,at,len)=>{ if(!ac)return; const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+at; o.frequency.value=f;
+    g.gain.setValueAtTime(.35,t); g.gain.exponentialRampToValueAtTime(.001,t+len); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+len) };
+  const pop=(msg,ms)=>{ document.getElementById('alarmbox')?.remove(); const d=document.createElement('div'); d.id='alarmbox'; d.setAttribute('role','alert');
+    d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99;width:min(90%,520px);background:#fff;color:#b8326a;border:4px solid #b8326a;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:28px 22px;text-align:center;font-size:30px;font-weight:bold;line-height:1.5;cursor:pointer';
+    d.textContent=msg; d.onclick=()=>d.remove(); document.body.append(d); setTimeout(()=>d.remove(),ms) };
+  return {
+    tick(id,left){ const s=Math.ceil(left), k=id+':'+s; if(k===last)return; last=k;
+      if(s===60){ beep(880,0,.18); beep(880,.28,.18); pop('⏰ Còn 1 phút!',3000) } else if(s<=10&&s>0)beep(s<=3?1320:880,0,.12) },
+    end(id,msg){ if(done===String(id))return; done=String(id); [0,.35,.7,1.15,1.5,1.85].forEach(t=>beep(1046,t,.3)); pop('⏰ '+msg,8000) } };
+})();
 const L="ABCDEF", $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // chuỗi "từ|pinyin" -> chữ có pinyin
@@ -167,7 +181,7 @@ function read(){
   main.innerHTML=D.slides.filter(s=>!isListen(s)).map((s,i,a)=>{const p=s.title.split(' · ')[0]; const first=!i||a[i-1].title.split(' · ')[0]!==p; return (first?`<h2>${esc(p)}</h2>`:'')+block(s,{nohint:!first})}).join('');
   nav.innerHTML=`<button class="pri" id="end">Nộp bài</button>`;
   $('#end').onclick=()=>{ const left=40-Object.keys(A).length; if(confirm((left>0?`Em còn ${left} câu chưa chọn. `:'')+'Em chắc chắn muốn nộp bài?'))finish() };
-  clearInterval(timer); const tick=()=>{const left=(deadline-Date.now())/1000; if(left<=0)return finish(); $('#clock').textContent='⏱ '+mmss(left)}; timer=setInterval(tick,1000); tick();
+  clearInterval(timer); const tick=()=>{const left=(deadline-Date.now())/1000; if(left<=0){ finish(); Alarm.end(deadline,'Hết giờ! Bài của em đã được nộp.'); return } Alarm.tick(deadline,left); $('#clock').textContent='⏱ '+mmss(left)}; timer=setInterval(tick,500); tick();
 }
 function score(){ let l=0,r=0; for(let i=1;i<=40;i++)if(A[i]===D.key[i])i<=20?l++:r++; return{l,r} }
 function finish(){ clearInterval(timer); au.pause(); stage='done'; save(); result(); scrollTo(0,0); send() }
