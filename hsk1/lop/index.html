@@ -26,6 +26,9 @@ header{background:#fbe3ec;color:#b8326a;padding:10px 14px;font-weight:bold;posit
 main{max-width:640px;margin:0 auto;padding:16px 14px 70px}input{width:100%;border:2px solid #efc3d5;border-radius:12px;padding:10px 14px;background:#fff;margin:8px 0}
 button.pri{width:100%}.box{background:#fbe3ec;border-radius:12px;padding:10px 14px;margin-bottom:16px}
 #msg{position:fixed;left:0;right:0;bottom:0;text-align:center;background:#2b1a22;color:#fff;padding:8px;font-size:14px}#msg:empty{display:none}
+.ch.ok,.ch.no{opacity:1}
+.mark{font-weight:bold}.mark.y{color:#1d7a46}.mark.n{color:#c0262d}
+#cd{float:right}
 </style><script src="../../theme.js"></script></head><body>
 <header><span id="head">Lớp học HSK1</span><button id="py">Pinyin: bật</button></header><main id="main"></main><div id="msg" role="status"></div>
 <script>
@@ -73,15 +76,24 @@ async function tick(){
   const r=await call('get',{ver:tag}); st=r.state;
   if(mineExam()&&joined!==st.session){ await call('join',{id:uid,name}); joined=st.session; mine={}; try{mine=JSON.parse(store.get('hsk_a_'+st.session)||'{}')}catch(e){} }
   if('content' in r)s=r.content; tag=r.tag;
-  const sig=JSON.stringify([st.session,st.exam,st.slide,st.qs,st.qs.map(n=>!!st.locked[n]),!!s]);
+  const sig=JSON.stringify([st.session,st.exam,st.slide,st.qs,st.qs.map(n=>!!st.locked[n]),s]);
   if(sig!==drawn){drawn=sig;draw()}
 }
 async function poll(){ try{await tick()}catch(e){say('Mất kết nối, đang thử lại…')} setTimeout(poll,3000+Math.random()*1000) }
+let over=false, timer=null;
+function clock(){ const e=$('#cd'); if(!e)return;
+  const left=s&&s.end&&!s.ans?Math.ceil((s.end-Date.now())/1000):null;
+  if(left!==null&&left>0){ e.textContent=`⏱ ${mmss(left)}`; return }
+  e.textContent=(left!==null||(s&&s.over))?'⏱ Hết giờ':'';
+  if(e.textContent&&!over){ over=true; main.querySelectorAll('[data-v]').forEach(x=>x.disabled=true); say('Hết giờ, cô đã thu bài') } }
+const verdict=no=>mine[no]===s.ans[no]?'<p class="mark y">✓ Đúng</p>':`<p class="mark n">✗ ${mine[no]?'Sai':'Chưa trả lời'} · đáp án ${esc(s.ans[no])}</p>`;
 function draw(){
   const on=mineExam()&&s&&Array.isArray(s.qs)&&st.qs.length;
-  $('#head').textContent=name+(on?' · '+s.title:' · Lớp học HSK1');
+  over=!!(on&&(s.over||(s.end&&Date.now()>=s.end)));
+  $('#head').innerHTML=esc(name+(on?' · '+s.title:' · Lớp học HSK1'))+'<span id="cd"></span>';
+  clearInterval(timer); if(on){ timer=setInterval(clock,500); setTimeout(clock) }
   if(!on){main.innerHTML='<p>Đã vào lớp. Chờ cô bắt đầu nhé.</p>';return}
-  main.innerHTML=(s.listen?'<p class="box">🎧 Nghe cô phát rồi chọn đáp án.</p>':'')+(st.qs.some(n=>st.locked[n])?'<p class="box">🔒 Câu này đã khóa.</p>':'')+headHtml(s)+s.qs.map(q=>qHtml(q,{A:mine,used:s.used,dis:n=>st.locked[n]})).join('');
+  main.innerHTML=(s.listen?'<p class="box">🎧 Nghe cô phát rồi chọn đáp án.</p>':'')+(st.qs.some(n=>st.locked[n])?'<p class="box">🔒 Câu này đã khóa.</p>':'')+headHtml(s)+s.qs.map(q=>qHtml(s.ans?{...q,a:s.ans[q.no]}:q,{A:mine,used:s.used,show:!!s.ans,dis:n=>st.locked[n]||over})+(s.ans?verdict(q.no):'')).join('');
 }
 async function send(no,v){
   const before=mine[no], session=st.session; mine[no]=v;

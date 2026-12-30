@@ -23,6 +23,11 @@ ruby{margin:0 1px}rt{font-size:.55em;color:#7a5564;font-weight:normal;user-selec
 .row3{grid-template-columns:repeat(3,1fr)}.row3 button{text-align:center;padding:10px 4px;line-height:1.9}
 #msg{position:fixed;left:0;right:0;bottom:0;text-align:center;background:#2b1a22;color:#fff;padding:8px;font-size:14px}
 #msg:empty{display:none}
+button.ok,button.ok:disabled{background:#1d7a46;border-color:#1d7a46;color:#fff;opacity:1}
+button.no,button.no:disabled{background:#c0262d;border-color:#c0262d;color:#fff;opacity:1}
+button.ok rt,button.no rt,button.sel rt{color:#fff}
+.mark{font-weight:bold}.mark.y{color:#1d7a46}.mark.n{color:#c0262d}
+#cd{float:right}
 </style><script src="../../theme.js"></script></head><body>
 <header id="head">Lớp học HSK2</header>
 <main id="main"></main>
@@ -39,7 +44,19 @@ let name=store.get('hsk_name')||'', st=null, s=null, tag='', mine={}, joined='';
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // đề HSK2: chữ Hán kèm pinyin dạng "汉字|pinyin" cách nhau bằng dấu cách
 const rb=x=>String(x==null?'':x).split(' ').filter(Boolean).map(t=>{const i=t.indexOf('|'); return i<0?esc(t):`<ruby>${esc(t.slice(0,i))}<rt>${esc(t.slice(i+1).replace(/_/g,' '))}</rt></ruby>`}).join('');
-let E=esc;
+let E=esc, over=false, timer=null;
+const key=no=>s&&s.ans?s.ans[no]:null;
+const cls=(no,k)=>{const a=key(no); return a?(k===a?'ok':mine[no]===k?'no':''):(mine[no]===k?'sel':'')};
+const mark=no=>{const a=key(no); if(!a)return st.locked[no]?' 🔒':''; return mine[no]===a?' <span class="mark y">✓ Đúng</span>':` <span class="mark n">✗ ${mine[no]?'Sai':'Chưa trả lời'} · đáp án ${esc(a)}</span>`};
+function clock(){ const e=document.getElementById('cd'); if(!e)return;
+  const left=s&&s.end&&!s.ans?Math.ceil((s.end-Date.now())/1000):null;
+  if(left!==null&&left>0){ e.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; return }
+  e.textContent=(left!==null||(s&&s.over))?'⏱ Hết giờ':'';
+  if(e.textContent&&!over)collect() }
+// hết giờ: gửi nốt chữ đang gõ rồi khóa
+function collect(){ over=true;
+  main.querySelectorAll('textarea').forEach(a=>{const no=+a.id.slice(1), v=a.value.trim(); if(v&&v!==mine[no]&&!st.locked[no])send(no,v)});
+  main.querySelectorAll('textarea,button').forEach(x=>x.disabled=true); say('Hết giờ, cô đã thu bài') }
 let t; function say(m){const e=document.getElementById('msg');e.textContent=m;clearTimeout(t);t=setTimeout(()=>e.textContent='',2500)}
 async function call(a,extra){ const r=await fetch(api,{method:'POST',body:JSON.stringify({a,...extra}),signal:AbortSignal.timeout(20000)}); const j=await r.json(); if(j.error)throw j.error; return j }
 
@@ -61,15 +78,17 @@ async function tick(){
 }
 async function poll(){ try{await tick()}catch(e){say('Mất kết nối, đang thử lại…')} setTimeout(poll,3000+Math.random()*1000) }
 
-const dis=no=>st.locked[no]?'disabled':'';
-const opts=(no,o)=>'<div class="opts'+(E===rb?' row3':'')+'">'+o.map((x,i)=>`<button ${dis(no)} class="${mine[no]===L[i]?'sel':''}" data-no="${no}" data-v="${L[i]}">${L[i]}.　${E(x)}</button>`).join('')+'</div>';
-const letters=(no,n)=>'<div class="letters">'+[...L.slice(0,n)].map(k=>`<button ${dis(no)} class="${mine[no]===k?'sel':''}" data-no="${no}" data-v="${k}">${k}</button>`).join('')+'</div>';
+const dis=no=>st.locked[no]||over||key(no)?'disabled':'';
+const opts=(no,o)=>'<div class="opts'+(E===rb?' row3':'')+'">'+o.map((x,i)=>`<button ${dis(no)} class="${cls(no,L[i])}" data-no="${no}" data-v="${L[i]}">${L[i]}.　${E(x)}</button>`).join('')+'</div>';
+const letters=(no,n)=>'<div class="letters">'+[...L.slice(0,n)].map(k=>`<button ${dis(no)} class="${cls(no,k)}" data-no="${no}" data-v="${k}">${k}</button>`).join('')+'</div>';
 const text=(no,rows,ph)=>`<textarea id="t${no}" rows="${rows}" ${dis(no)} placeholder="${esc(ph)}">${esc(mine[no]||'')}</textarea><button class="pri" ${dis(no)} data-send="${no}">Gửi bài</button>`;
-const q=(no,title,body)=>`<div class="q"><p><b>${+no}.</b> ${E(title)}${st.locked[no]?' 🔒':''}</p>${body}</div>`;
+const q=(no,title,body)=>`<div class="q"><p><b>${+no}.</b> ${E(title)}${mark(no)}</p>${body}</div>`;
 
 function draw(){
   const on=mineExam()&&s&&st.qs.length;
-  document.getElementById('head').textContent=name+(on?' · '+s.title:' · Lớp học HSK2');
+  over=!!(on&&(s.over||(s.end&&Date.now()>=s.end)));
+  document.getElementById('head').innerHTML=esc(name+(on?' · '+s.title:' · Lớp học HSK2'))+'<span id="cd"></span>';
+  clearInterval(timer); if(on){ timer=setInterval(clock,500); setTimeout(clock) }
   if(!on){main.innerHTML='<p>Đã vào lớp. Chờ cô bắt đầu nhé.</p>';return}
   const no0=+s.no; let h=''; E=s.rb?rb:esc;
   if(s.type==='one') h='<p class="box">🎧 Nghe cô phát rồi chọn đáp án.</p>'+q(no0,'',opts(no0,s.q.o));
@@ -78,7 +97,7 @@ function draw(){
   if(s.type==='short') h=`<p class="box">${E(s.p)}</p>`+q(no0,'★ '+s.q,opts(no0,s.o));
   if(s.type==='read') h=`<p class="box">${esc(s.p)}</p>`+s.qs.map((x,i)=>q(no0+i,x.q,opts(no0+i,x.o))).join('');
   if(s.type==='cloze') h=`<p class="box">${esc(s.p)}</p><p class="box">${s.o.map((x,i)=>L[i]+'　'+esc(x)).join('\n')}</p>`+Array.from({length:s.count},(_,i)=>q(no0+i,'',letters(no0+i,s.o.length))).join('');
-  if(s.type==='trio') h='<p class="box">🎧 Nghe cô phát rồi chọn tranh đúng.</p><div class="trio">'+s.imgs.map((n,i)=>`<button ${dis(no0)} class="${mine[no0]===L[i]?'sel':''}" data-no="${no0}" data-v="${L[i]}"><b>${L[i]}</b><img src="${esc(s.base+n)}" alt=""></button>`).join('')+'</div>';
+  if(s.type==='trio') h='<p class="box">🎧 Nghe cô phát rồi chọn tranh đúng.</p><div class="trio">'+s.imgs.map((n,i)=>`<button ${dis(no0)} class="${cls(no0,L[i])}" data-no="${no0}" data-v="${L[i]}"><b>${L[i]}</b><img src="${esc(s.base+n)}" alt=""></button>`).join('')+'</div>';
   if(s.type==='match'){
     const left=s.imgs?'<div class="igrid">'+s.imgs.map((n,i)=>`<figure><img src="${esc(s.base+n)}" alt=""><figcaption>${L[i]}</figcaption></figure>`).join('')+'</div>'
       :'<p class="box">'+s.words.map((w,i)=>L[i]+'　'+E(w)).join('\n')+'</p>';

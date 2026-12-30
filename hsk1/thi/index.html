@@ -29,6 +29,7 @@ input,select{width:100%;border:2px solid #efc3d5;border-radius:12px;padding:10px
 button.wide{width:100%;margin-top:10px}.box{background:#fbe3ec;border-radius:12px;padding:12px 14px;margin-bottom:14px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid #efc3d5;display:flex;gap:8px;padding:10px;justify-content:center}nav:empty{display:none}nav button{flex:1;max-width:220px}nav button:disabled{opacity:.4}
 .err{color:#c0262d}a{color:#b8326a}
+.hist{width:100%;text-align:left;margin-bottom:8px}
 </style><script src="../../theme.js"></script></head><body>
 <header><span id="head"></span><b id="clock"></b><button id="py">Pinyin: bật</button></header>
 <main id="main"></main><nav id="nav"></nav><audio id="au" preload="auto"></audio>
@@ -58,7 +59,31 @@ function headHtml(s){
    +(s.words?`<div class="bank">${s.words.map((w,i)=>`<span><b>${L[i]}</b> ${rb(w)}</span>`).join('')}</div>`:'')
    +(s.sents?`<div class="bank col">${s.sents.map((w,i)=>`<span><b>${L[i]}</b> ${rb(w)}</span>`).join('')}</div>`:'') }
 
-const ENDPOINT='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec', EXAMS=["01", "02"], READ_MIN=20;
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec', EXAMS=["01", "02"];
+// cô đặt giờ bằng link: …/thi/?phut=45 (không có thì 20 phút)
+const q_=Number(new URLSearchParams(location.search).get('phut')), READ_MIN=q_>=1&&q_<=180?q_:20;
+let cur_={id:0,n:1,min:READ_MIN};
+const histKey=()=>`thi1_${num}_hist_${name}`, hist=()=>store.get(histKey())||[];
+const when=t=>new Date(t).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function newAttempt(m){ const k=`thi1_${num}_count_${m}_${name}`; cur_={id:Date.now(),n:(store.get(k)||0)+1,min:READ_MIN} }
+// giữ 3 lượt gần nhất của mỗi đề trên máy này
+function remember(){ if(!Object.keys(A).length&&!(mode==='test'&&stage==='done'))return;
+  const k=`thi1_${num}_count_${mode}_${name}`; if(cur_.n>(store.get(k)||0))store.set(k,cur_.n);
+  const rec={...cur_,mode,A,seen,page,stage,sent,at:Date.now()};
+  store.set(histKey(),[rec,...hist().filter(x=>x.id!==cur_.id)].sort((a,b)=>b.id-a.id).slice(0,3)) }
+function summary(x){
+  if(x.mode==='practice')return `Đã làm ${Object.keys(x.A).length} câu · bấm để làm tiếp`;
+  if(x.stage!=='done')return 'Đang làm dở · bấm để làm tiếp';
+  const keep=A; A=x.A; const n=Object.values(score()).reduce((a,b)=>a+b,0); A=keep; return `${n}/40 câu đúng · bấm để xem lại`;
+}
+function openAttempt(x){
+  if(x.mode==='practice'){ store.set(K('practice'),{A:x.A,seen:x.seen,page:x.page,id:x.id,n:x.n}); practice(); return }
+  const now=store.get(K('test'));
+  if(now&&now.id===x.id){ test(); return }
+  if(x.stage!=='done'){ alert('Lượt này đã bỏ dở, không làm tiếp được.'); return }
+  mode='review'; A={...x.A}; stage='done'; result(x); scrollTo(0,0);
+}
+
 const main=$('#main'), nav=$('#nav'), au=$('#au');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let D=null,num='',name='',A={},seen={},mode='',page=0,stage='',deadline=0,heard=0,stopAt=null,timer=null,access='',sent=false,sending=false;
@@ -87,11 +112,18 @@ function home(){
 }
 const K=m=>`thi1_${num}_${m}_${name}`;
 function choose(){
-  const t=store.get(K('test')); $('#head').textContent='Đề '+num;
+  clearInterval(timer); au.pause(); $('#clock').textContent=''; $('#head').textContent='Đề '+num; nav.innerHTML=''; mode='';
+  const t=store.get(K('test')), list=hist().filter(x=>access==='luyen'||x.mode==='test');
   main.innerHTML=`<h1>Đề ${num}</h1>${access==='luyen'?`<button class="pri wide" id="m1">📖 Tự luyện</button><p>Nghe lại thoải mái, làm câu nào xem đáp án và giải thích câu đó.</p>`:''}
-  <button class="pri wide" id="m2">📝 Thi thật</button><p>Nghe 20 câu, file phát một lần, không tua. Đọc 20 câu trong ${READ_MIN} phút. Nộp xong mới xem đáp án, điểm gửi về cho cô.${t&&t.stage==='done'?'<br><b>Em đã nộp đề này rồi, bấm để xem lại bài.</b>':''}</p>
+  <button class="pri wide" id="m2">📝 Thi thật</button><p>Nghe 20 câu, file phát một lần, không tua. Đọc 20 câu trong ${t&&t.stage!=='done'&&t.min?t.min:READ_MIN} phút, hết giờ tự nộp. Nộp xong mới xem đáp án, điểm gửi về cho cô.${t&&t.stage==='done'?'<br><b>Em đã nộp đề này rồi, bấm để xem lại bài.</b>':''}</p>
+  ${t&&t.stage==='done'?'<button class="wide" id="again2">📝 Thi lượt mới</button>':''}
+  ${store.get(K('practice'))&&access==='luyen'?'<button class="wide" id="again1">📖 Tự luyện lượt mới</button>':''}
+  ${list.length?'<h2>3 lượt gần nhất</h2>'+list.map((x,i)=>`<button class="hist" data-h="${i}">${x.mode==='test'?'📝 Thi thật':'📖 Tự luyện'} · lần ${x.n} · ${when(x.at)}<br>${summary(x)}</button>`).join(''):''}
   <button class="wide" id="back">← Chọn đề khác</button>`;
   if($('#m1'))$('#m1').onclick=practice; $('#m2').onclick=test; $('#back').onclick=home;
+  if($('#again2'))$('#again2').onclick=()=>{ if(!confirm('Bắt đầu một lượt thi mới?'))return; store.set(K('test'),null); test() };
+  if($('#again1'))$('#again1').onclick=()=>{ store.set(K('practice'),null); practice() };
+  main.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>openAttempt(list[+b.dataset.h]));
 }
 const isListen=s=>!!s.qs[0].t;
 const block=(s,o)=>(o.nohint?'':`<p class="hint">${esc(s.hint)}</p>`)+(o.noex?'':exHtml(s.ex))+headHtml(s)+s.qs.map(q=>qHtml(q,{A,used:s.used,...o})).join('');
@@ -100,7 +132,8 @@ au.ontimeupdate=()=>{
   if(stage==='listen'){heard=Math.max(heard,au.currentTime); const s=$('#pos'); if(s)s.textContent=mmss(heard)+' / '+mmss(au.duration||0); save()}
 };
 // ---- tự luyện ----
-function practice(){ mode='practice'; stage=''; const st=store.get(K('practice'))||{}; A=st.A||{}; seen=st.seen||{}; page=st.page||0; drawP() }
+function practice(){ mode='practice'; stage=''; const st=store.get(K('practice'))||{}; A=st.A||{}; seen=st.seen||{}; page=st.page||0;
+  if(st.id)cur_={id:st.id,n:st.n,min:READ_MIN}; else newAttempt('practice'); drawP() }
 function drawP(){
   const all=D.slides; page=Math.max(0,Math.min(all.length-1,page)); const s=all[page]; au.pause(); stopAt=null;
   $('#head').textContent=`Đề ${num} · Tự luyện · ${page+1}/${all.length}`;
@@ -112,11 +145,12 @@ function drawP(){
 }
 // ---- thi thật ----
 function save(){
-  if(mode==='practice')store.set(K('practice'),{A,seen,page});
-  if(mode==='test')store.set(K('test'),{A,stage,deadline,heard,sent});
+  if(mode==='practice'){store.set(K('practice'),{A,seen,page,id:cur_.id,n:cur_.n}); remember()}
+  if(mode==='test'){store.set(K('test'),{A,stage,deadline,heard,sent,id:cur_.id,n:cur_.n,min:cur_.min}); remember()}
 }
 function test(){
-  mode='test'; const st=store.get(K('test'))||{}; A=st.A||{}; stage=st.stage||'ready'; deadline=st.deadline||0; heard=st.heard||0; sent=!!st.sent;
+  mode='test'; const st=store.get(K('test'))||{}; A=st.A||{}; stage=st.stage||'ready'; deadline=st.deadline||0; heard=st.heard||0; sent=!!st.sent; seen={}; page=0;
+  if(st.id)cur_={id:st.id,n:st.n,min:st.min||20}; else { newAttempt('test'); if(st.stage)save() }
   if(stage==='done')return result(); if(stage==='read')return read(); listen();
 }
 function listen(){
@@ -126,7 +160,7 @@ function listen(){
   nav.innerHTML=`<button class="pri" id="toR">Sang phần đọc →</button>`;
   $('#start').onclick=()=>{ stopAt=null; au.currentTime=heard; au.play().then(()=>{stage='listen';save();$('#start').disabled=true;$('#start').textContent='Đang phát…'},()=>alert('Không phát được âm thanh, em bấm lại nhé.'))};
   au.onended=()=>{ const b=$('#start'); if(b&&mode==='test')b.textContent='Đã nghe xong' };
-  $('#toR').onclick=()=>{ if(!confirm('Sang phần đọc? Em sẽ không quay lại phần nghe được.'))return; au.pause(); stage='read'; deadline=Date.now()+READ_MIN*60000; save(); read(); scrollTo(0,0) };
+  $('#toR').onclick=()=>{ if(!confirm('Sang phần đọc? Em sẽ không quay lại phần nghe được.'))return; au.pause(); stage='read'; deadline=Date.now()+cur_.min*60000; save(); read(); scrollTo(0,0) };
 }
 function read(){
   $('#head').textContent=`Đề ${num} · Thi thật · Đọc`;
@@ -139,18 +173,18 @@ function score(){ let l=0,r=0; for(let i=1;i<=40;i++)if(A[i]===D.key[i])i<=20?l+
 function finish(){ clearInterval(timer); au.pause(); stage='done'; save(); result(); scrollTo(0,0); send() }
 async function send(){
   if(sent||sending)return; sending=true; const {l,r}=score(), now=new Date();
-  const body={name,bai:`HSK1 · Đề ${num} · Thi thật`,s:l+r,t:40,N:`Nghe ${l}/20`,T:`Đọc ${r}/20`,V:'',streak:0,d7:0,done:0,at:now.toISOString(),day:now.toLocaleDateString('sv')};
+  const body={name,bai:`HSK1 · Đề ${num} · Thi thật · lần ${cur_.n} · ${cur_.min} phút`,s:l+r,t:40,N:`Nghe ${l}/20`,T:`Đọc ${r}/20`,V:'',streak:0,d7:0,done:0,at:now.toISOString(),day:now.toLocaleDateString('sv')};
   const set=m=>{const e=$('#sst'); if(e)e.textContent=m};
   set('Đang gửi điểm cho cô, em chờ một chút…');
   try{ const x=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); if((await x.text()).trim()!=='ok')throw 0; sent=true; save(); set('✓ Cô đã nhận được bài của em.'); $('#again')?.remove() }
   catch(e){ set('Chưa gửi được. Em kiểm tra mạng rồi bấm "Gửi lại".') }
   sending=false;
 }
-function result(){
-  const {l,r}=score(); $('#head').textContent=`Đề ${num} · Kết quả`; $('#clock').textContent='';
-  main.innerHTML=`<h1>${l+r} / 40 câu đúng</h1><p>Nghe ${l}/20 · Đọc ${r}/20</p><p id="sst">${sent?'✓ Cô đã nhận được bài của em.':''}</p>${sent?'':'<button class="wide" id="again">Gửi lại</button>'}<h2>Xem lại bài</h2>`
+function result(old){
+  const {l,r}=score(); $('#head').textContent=`Đề ${num} · Kết quả`+(old?` · lần ${old.n}`:''); $('#clock').textContent='';
+  main.innerHTML=`<h1>${l+r} / 40 câu đúng</h1><p>Nghe ${l}/20 · Đọc ${r}/20</p><p id="sst">${!old&&sent?'✓ Cô đã nhận được bài của em.':''}</p>${old||sent?'':'<button class="wide" id="again">Gửi lại</button>'}<h2>Xem lại bài</h2>`
     +D.slides.map(s=>block(s,{show:true,play:true,nohint:true,noex:true})).join('');
-  nav.innerHTML=`<button id="quit">← Chọn đề khác</button>`; $('#quit').onclick=home;
+  nav.innerHTML=`<button id="quit">← Về đề ${num}</button>`; $('#quit').onclick=choose;
   if($('#again'))$('#again').onclick=send;
 }
 main.addEventListener('click',e=>{
