@@ -83,10 +83,10 @@ home=function(){
     who.insertAdjacentHTML('beforeend','<button class="btn sec" id="doima">Đổi mã</button>');
     document.getElementById('doima').onclick=()=>{HS=null;SO={code:'',words:[]};ghiMay('solo:hs',null);ST.name='';ST.draft={};ST.rec={};ST.days={};ST.log=[];ST.loi=null;save();home()};
   }else{
-    who.innerHTML='<label for="ma">Mã học sinh:</label><input id="ma" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="6 ký tự cô phát" style="text-transform:uppercase"><button class="btn" id="vao">Vào học</button><input id="nm" type="hidden"><div class="err" id="me" role="alert" style="width:100%;text-align:center"></div>';
+    who.innerHTML='<label for="ma">Mã học sinh:</label><input id="ma" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="VD: HSK1_1501_01" style="text-transform:uppercase"><button class="btn" id="vao">Vào học</button><input id="nm" type="hidden"><div class="err" id="me" role="alert" style="width:100%;text-align:center"></div>';
     const vao=async()=>{
       const code=document.getElementById('ma').value.toUpperCase().trim(),er=document.getElementById('me');
-      if(code.length!==6){er.textContent='Mã gồm 6 ký tự.';return}
+      if(!/^[A-Z0-9_]{6,20}$/.test(code)){er.textContent='Em nhập đúng mã cô phát, ví dụ HSK1_1501_01.';return}
       er.textContent='Đang kiểm tra…';
       try{const r=await goi({action:'ma',code:code});
         if(!r.ok){er.textContent=r.err==='ma'?'Mã chưa đúng. Em hỏi lại cô nhé.':'Máy chủ đang bận, em thử lại sau.';return}
