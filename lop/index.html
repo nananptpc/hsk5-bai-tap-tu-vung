@@ -18,6 +18,10 @@ button:disabled{cursor:default;opacity:.65}
 img{max-width:100%;border-radius:8px;display:block;margin:0 auto 10px}
 #msg{position:fixed;left:0;right:0;bottom:0;text-align:center;background:#2b1a22;color:#fff;padding:8px;font-size:14px}
 #msg:empty{display:none}
+button.ok,button.ok:disabled{background:#1d7a46;border-color:#1d7a46;color:#fff;opacity:1}
+button.no,button.no:disabled{background:#c0262d;border-color:#c0262d;color:#fff;opacity:1}
+.mark{font-weight:bold}.mark.y{color:#1d7a46}.mark.n{color:#c0262d}
+#cd{float:right}
 </style><script src="../theme.js"></script></head><body>
 <header id="head">Lớp học HSK4</header>
 <main id="main"></main>
@@ -32,6 +36,7 @@ if(!okUrl(api))api='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbr
 let uid=store.get('hsk_uid')||Math.random().toString(36).slice(2,12); store.set('hsk_uid',uid);
 let name=store.get('hsk_name')||'', st=null, s=null, tag='', mine={}, joined='';
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let over=false, timer=null;
 let t; function say(m){const e=document.getElementById('msg');e.textContent=m;clearTimeout(t);t=setTimeout(()=>e.textContent='',2500)}
 async function call(a,extra){ const r=await fetch(api,{method:'POST',body:JSON.stringify({a,...extra}),signal:AbortSignal.timeout(20000)}); const j=await r.json(); if(j.error)throw j.error; return j }
 
@@ -52,14 +57,29 @@ async function tick(){
 }
 async function poll(){ try{await tick()}catch(e){say('Mất kết nối, đang thử lại…')} setTimeout(poll,3000+Math.random()*1000) }
 
-const dis=no=>st.locked[no]?'disabled':'';
-const opts=(no,o)=>'<div class="opts">'+o.map((x,i)=>`<button ${dis(no)} class="${mine[no]===L[i]?'sel':''}" data-no="${no}" data-v="${L[i]}">${L[i]}.　${esc(x)}</button>`).join('')+'</div>';
-const letters=(no,n)=>'<div class="letters">'+[...L.slice(0,n)].map(k=>`<button ${dis(no)} class="${mine[no]===k?'sel':''}" data-no="${no}" data-v="${k}">${k}</button>`).join('')+'</div>';
+const dis=no=>st.locked[no]||over||key(no)?'disabled':'';
+const key=no=>s&&s.ans?s.ans[no]:null;
+// màu của một lựa chọn: khi cô hiện đáp án thì xanh = đúng, đỏ = em chọn sai
+const cls=(no,k)=>{const a=key(no); return a?(k===a?'ok':mine[no]===k?'no':''):(mine[no]===k?'sel':'')};
+const mark=no=>{const a=key(no); if(!a)return st.locked[no]?' 🔒':''; return mine[no]===a?' <span class="mark y">✓ Đúng</span>':` <span class="mark n">✗ ${mine[no]?'Sai':'Chưa trả lời'} · đáp án ${a}</span>`};
+function clock(){ const e=document.getElementById('cd'); if(!e)return;
+  const left=s&&s.end&&!s.ans?Math.ceil((s.end-Date.now())/1000):null;
+  if(left!==null&&left>0){ e.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`; return }
+  e.textContent=(left!==null||(s&&s.over))?'⏱ Hết giờ':'';
+  if(e.textContent&&!over)collect() }
+// hết giờ: gửi nốt bài đang gõ dở rồi khóa
+function collect(){ over=true;
+  main.querySelectorAll('textarea').forEach(a=>{const no=+a.id.slice(1), v=a.value.trim(); if(v&&v!==mine[no]&&!st.locked[no])send(no,v)});
+  main.querySelectorAll('textarea,button').forEach(x=>x.disabled=true); say('Hết giờ, cô đã thu bài') }
+const opts=(no,o)=>'<div class="opts">'+o.map((x,i)=>`<button ${dis(no)} class="${cls(no,L[i])}" data-no="${no}" data-v="${L[i]}">${L[i]}.　${esc(x)}</button>`).join('')+'</div>';
+const letters=(no,n)=>'<div class="letters">'+[...L.slice(0,n)].map(k=>`<button ${dis(no)} class="${cls(no,k)}" data-no="${no}" data-v="${k}">${k}</button>`).join('')+'</div>';
 const text=(no,rows,ph)=>`<textarea id="t${no}" rows="${rows}" ${dis(no)} placeholder="${esc(ph)}">${esc(mine[no]||'')}</textarea><button class="pri" ${dis(no)} data-send="${no}">Gửi bài</button>`;
-const q=(no,title,body)=>`<div class="q"><p><b>${+no}.</b> ${esc(title)}${st.locked[no]?' 🔒':''}</p>${body}</div>`;
+const q=(no,title,body)=>`<div class="q"><p><b>${+no}.</b> ${esc(title)}${mark(no)}</p>${body}</div>`;
 
 function draw(){
-  document.getElementById('head').textContent=name+(s&&st.qs.length?' · '+s.title:' · Lớp học HSK4');
+  over=!!(s&&(s.over||(s.end&&Date.now()>=s.end)));
+  document.getElementById('head').innerHTML=esc(name+(s&&st.qs.length?' · '+s.title:' · Lớp học HSK4'))+'<span id="cd"></span>';
+  clearInterval(timer); timer=setInterval(clock,500); setTimeout(clock);
   if(!s||!st.qs.length){main.innerHTML='<p>Đã vào lớp. Chờ cô bắt đầu nhé.</p>';return}
   const no0=+s.no; let h='';
   if(s.type==='one') h='<p class="box">🎧 Nghe cô phát rồi chọn đáp án.</p>'+q(no0,'',opts(no0,s.q.o));
@@ -71,6 +91,7 @@ function draw(){
   if(s.type==='pic') h=(String(s.img).startsWith('data:image/')?`<img src="${esc(s.img)}" alt="">`:'')+q(no0,'用“'+s.w+'”造句',text(no0,2,'Gõ câu của em'));
   if(s.type==='essay') h=q(70,s.p,text(70,8,'Viết ít nhất 80 chữ'));
   const typing={}; main.querySelectorAll('textarea').forEach(e=>typing[e.id]=e.value); // giữ chữ đang gõ dở
+  if(s.ans&&s.sample)h+=`<p class="box">参考：${esc(s.sample)}</p>`;
   main.innerHTML=h; main.querySelectorAll('textarea').forEach(e=>{if(typing[e.id])e.value=typing[e.id]});
 }
 async function send(no,v){
