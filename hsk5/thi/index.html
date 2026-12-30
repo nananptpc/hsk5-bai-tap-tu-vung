@@ -41,6 +41,8 @@ button.ok rt,button.no rt,button.sel rt{color:#fff}
 .tool{padding:2px 10px;font-weight:normal}#gbtn{display:none}[data-q]{scroll-margin-top:90px}
 @media(min-width:900px){body.has-grid #grid{display:block}body.has-grid main,body.has-grid nav{margin-left:250px}body.has-grid nav{left:0}}
 @media(max-width:899px){body.has-grid #gbtn{display:block}body.has-grid.gopen #grid{display:block;box-shadow:6px 0 24px rgba(0,0,0,.2)}header{flex-wrap:wrap;font-size:16px}}
+.unit>.passage{position:sticky;top:calc(var(--top,56px)/var(--z,1));z-index:1;max-height:calc(45vh/var(--z,1));overflow:auto;border:2px solid #efc3d5;box-shadow:0 6px 12px rgba(0,0,0,.08);overscroll-behavior:contain}
+@media(max-width:899px){.unit>.passage{max-height:calc(36vh/var(--z,1));font-size:.9em}}
 </style><script src="../theme.js"></script></head><body>
 <header><button id="gbtn" class="tool">☰ Câu</button><span id="head">Đề thi thử HSK5</span><button id="zout" class="tool" aria-label="Chữ nhỏ hơn">A−</button><button id="zin" class="tool" aria-label="Chữ to hơn">A+</button><button id="pybtn" hidden>拼音 bật</button><b id="clock"></b></header>
 <aside id="grid"></aside><main id="main"></main><nav id="nav"></nav><audio id="au" preload="auto"></audio>
@@ -215,11 +217,11 @@ function block(u,show){
   const n=u.n, x=u.x;
   if(u.type==='L1') return qbox(n,'',x.opts,show,x.expl)+(show?det('Script + bản dịch',x.lines.map(z=>(z[0]=='M'?'男：':'女：')+esc(z[1])).join('\n')+'\n问：'+esc(x.q)+'\n\n'+esc(x.tr),1):'');
   if(u.type==='L2') return x.qs.map(q=>qbox(q.n,q.q,q.opts,show,q.expl)).join('')+(show?det('Script đoạn văn + bản dịch',esc(x.text)+'\n\n'+esc(x.tr),1):'');
-  if(u.type==='R1') return blanks(x.text)+x.qs.map(q=>qbox(q.n,'',q.opts,show,q.expl)).join('')+(show?det('Bản dịch',esc(x.tr)):'');
+  if(u.type==='R1') return '<div class="unit">'+blanks(x.text)+x.qs.map(q=>qbox(q.n,'',q.opts,show,q.expl)).join('')+(show?det('Bản dịch',esc(x.tr)):'')+'</div>';
   if(u.type==='R2'){ const ks=Object.keys(x.sents).sort();
-    return `<p>Chọn câu đứng ở từng vị trí ${x.start}–${x.start+4}.</p><div class="passage">${ks.map(k=>`<p><b>${k}</b>　${fmt(x.sents[k])}</p>`).join('')}</div>`+[0,1,2,3,4].map(i=>qbox(x.start+i,'',null,show,'',5)).join('')
-      +(show?`<div class="note">Thứ tự đúng: <b>${[...x.ans].join(' ')}</b><br>${esc(x.expl)}<br><br>${[...x.ans].map((k,i)=>`<b>${k}</b> ${fmt(x.sents[k])}<br>${esc(x.tr[i])}`).join('<br>')}</div>`:'') }
-  if(u.type==='R3') return `<div class="passage">${paras(x.text)}</div>`+x.qs.map(q=>qbox(q.n,q.q,q.opts,show,q.expl)).join('')+(show?det('Bản dịch',esc(x.tr)):'');
+    return `<div class="unit"><p>Chọn câu đứng ở từng vị trí ${x.start}–${x.start+4}.</p><div class="passage">${ks.map(k=>`<p><b>${k}</b>　${fmt(x.sents[k])}</p>`).join('')}</div>`+[0,1,2,3,4].map(i=>qbox(x.start+i,'',null,show,'',5)).join('')
+      +(show?`<div class="note">Thứ tự đúng: <b>${[...x.ans].join(' ')}</b><br>${esc(x.expl)}<br><br>${[...x.ans].map((k,i)=>`<b>${k}</b> ${fmt(x.sents[k])}<br>${esc(x.tr[i])}`).join('<br>')}</div>`:'')+'</div>' }
+  if(u.type==='R3') return `<div class="unit"><div class="passage">${paras(x.text)}</div>`+x.qs.map(q=>qbox(q.n,q.q,q.opts,show,q.expl)).join('')+(show?det('Bản dịch',esc(x.tr)):'')+'</div>';
   const head=u.type==='W71'?`<p><b>71.</b> Nhìn 4 hình/ý, viết ≥100 chữ</p><div class="passage">${D.W71.map((t,i)=>`<p><b>${i+1}.</b> ${fmt(t)}</p>`).join('')}</div>`:`<p><b>72.</b> ${fmt(D.W72)}</p>`;
   return `<div class="q" data-q="${n}">${head}<textarea data-t="${n}" rows="8" ${show?'disabled':''} placeholder="写在这里…">${esc(A[n]||'')}</textarea>${show?`<div class="note">Bài của em: ${(A[n]||'').replace(/\s/g,'').length} chữ<br><b>Bài mẫu</b><br>${esc(n===71?D.S71:D.S72)}</div>`:''}</div>`;
 }
@@ -329,7 +331,7 @@ function drawGrid(){
 }
 grid.onclick=e=>{ const b=e.target.closest('[data-go]'); if(!b)return; const n=+b.dataset.go;
   if(mode==='practice'){ const p=unitOf(n); if(p!==page){page=p;drawP()} }
-  const q=main.querySelector(`[data-q="${n}"]`); if(!q)return; document.body.classList.remove('gopen'); q.scrollIntoView({block:'start'}) };
+  const q=main.querySelector(`[data-q="${n}"]`); if(!q)return; document.body.classList.remove('gopen'); const p=q.closest('.unit')?.querySelector('.passage'); scrollBy(0,q.getBoundingClientRect().top-$('header').offsetHeight-(p?p.getBoundingClientRect().height:0)-10) };
 new MutationObserver(drawGrid).observe(main,{childList:true});
 main.addEventListener('click',e=>{ if(e.target.closest('[data-v]'))drawGrid() });
 main.addEventListener('input',drawGrid);
@@ -337,7 +339,7 @@ $('#gbtn').onclick=()=>document.body.classList.toggle('gopen');
 // cỡ chữ
 const ZOOMS=[.85,1,1.15,1.3,1.5,1.7];
 let zi=store.get('h5_zoom'); if(ZOOMS[zi]===undefined)zi=1;
-const zoom=d=>{ zi=Math.max(0,Math.min(ZOOMS.length-1,zi+d)); main.style.zoom=ZOOMS[zi]; $('#zout').disabled=zi===0; $('#zin').disabled=zi===ZOOMS.length-1; store.set('h5_zoom',zi) };
+const zoom=d=>{ zi=Math.max(0,Math.min(ZOOMS.length-1,zi+d)); main.style.zoom=ZOOMS[zi]; document.documentElement.style.setProperty('--z',ZOOMS[zi]); $('#zout').disabled=zi===0; $('#zin').disabled=zi===ZOOMS.length-1; store.set('h5_zoom',zi) };
 $('#zout').onclick=()=>zoom(-1); $('#zin').onclick=()=>zoom(1); zoom(0);
 home();
 </script></body></html>
