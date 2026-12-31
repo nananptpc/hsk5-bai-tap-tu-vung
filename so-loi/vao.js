@@ -9,7 +9,7 @@ const ve=/^hsk[1-5]\/(#[\w-]*)?$/.test(qs.get('ve')||'')?qs.get('ve'):'';   // b
 const caps=h=>{const m=h&&/^HSK([1-5]{1,2})_/.exec(h.code);return m?m[1].split(''):[]};
 const muc=[...document.querySelectorAll('details.cap')],wrap=document.querySelector('main');
 const css=document.createElement('style');
-css.textContent='#vao{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px;max-width:420px;margin:0 auto;display:grid;gap:12px}#vao label{font-weight:bold;display:grid;gap:4px}#vao label[hidden]{display:none}#vao input,#vao select,#vao button{font:inherit;font-size:18px;min-height:52px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:#fff;color:var(--ink);width:100%}#vao button{background:var(--teal-d);border-color:var(--teal-d);color:#fff;cursor:pointer}#vao button:disabled{opacity:.6}#ve_loi{color:#b3261e;text-align:center;min-height:1.5em}#chao{text-align:center;margin:0 0 18px}#chao button{font:inherit;font-size:15px;border:0;background:none;text-decoration:underline;color:var(--mut);cursor:pointer;min-height:44px}';
+css.textContent='#vao{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px;max-width:420px;margin:0 auto;display:grid;gap:12px}#vao label{font-weight:bold;display:grid;gap:4px}#vao input,#vao select,#vao button{font:inherit;font-size:18px;min-height:52px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:#fff;color:var(--ink);width:100%}#vao button{background:var(--teal-d);border-color:var(--teal-d);color:#fff;cursor:pointer}#vao button:disabled{opacity:.6}#ve_loi{color:#b3261e;text-align:center;min-height:1.5em}#chao{text-align:center;margin:0 0 18px}#chao button{font:inherit;font-size:15px;border:0;background:none;text-decoration:underline;color:var(--mut);cursor:pointer;min-height:44px}';
 document.head.appendChild(css);
 const goi=async o=>(await fetch(SOLOI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})).json();
 
@@ -33,7 +33,7 @@ if(caps(cu).length){if(ve)location.replace(ve);else mucCuaEm(cu);return}
 
 muc.forEach(d=>d.hidden=true);
 const f=document.createElement('form');f.id='vao';f.noValidate=true;
-f.innerHTML='<label>Tên của em<input id="ten" maxlength="40" autocomplete="off" placeholder="Ví dụ: Nam Phương"></label><label>Lớp<select id="lop"><option value="">Đang tải danh sách lớp…</option></select></label><label id="oma" hidden>Mã học sinh<input id="ma" maxlength="20" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"></label><button id="vb">Vào học</button><div id="ve_loi" role="alert"></div>';
+f.innerHTML='<label>Tên của em<input id="ten" maxlength="40" autocomplete="off" placeholder="Ví dụ: Nam Phương"></label><label>Lớp<select id="lop"><option value="">Đang tải danh sách lớp…</option></select></label><button id="vb">Vào học</button><div id="ve_loi" role="alert"></div>';
 wrap.insertBefore(f,muc[0]);
 const loi=t=>$('ve_loi').textContent=t;
 
@@ -45,15 +45,14 @@ if(doc('solo:lop',[]).length)veLop(doc('solo:lop',[]));
 
 f.onsubmit=async e=>{
   e.preventDefault();
-  const name=$('ten').value.trim(),lop=$('lop').value,ma=$('ma').value.toUpperCase().trim(),nut=$('vb');
-  if(!ma){if(name.length<2){loi('Em gõ tên của em.');return}if(!lop){loi('Em chọn lớp.');return}}
+  const name=$('ten').value.trim(),lop=$('lop').value,nut=$('vb');
+  if(name.length<2){loi('Em gõ tên của em.');return}if(!lop){loi('Em chọn lớp.');return}
   loi('Đang vào…');nut.disabled=true;
   try{
     let may=doc('solo:may','');if(!may){may=Math.random().toString(36).slice(2,12);ghi('solo:may',may)}
-    const r=await goi(ma?{action:'ma',code:ma}:{action:'dk',name:name,lop:lop,may:may});
-    if(r.ok){vaoHoc(ma||r.code,r.name);return}
-    if(r.err==='trung'){$('oma').hidden=false;loi('Tên này đã có trong lớp. Em nhập mã của em (hỏi cô), hoặc thêm họ vào tên nếu trùng bạn khác.')}
-    else loi({ten:'Tên chỉ gồm chữ cái, dài 2–40 ký tự.',day:'Lớp này đã đủ chỗ, em hỏi cô nhé.',ma:'Mã chưa đúng. Em hỏi lại cô nhé.'}[r.err]||'Chưa vào được, em thử lại sau.');
+    const r=await goi({action:'dk',name:name,lop:lop,may:may});
+    if(r.ok){vaoHoc(r.code,r.name);return}
+    loi({ten:'Tên chỉ gồm chữ cái, dài 2–40 ký tự.',day:'Lớp này đã đủ chỗ, em hỏi cô nhé.',trung:'Tên này đã có trong lớp. Trùng tên bạn khác thì em thêm họ vào; nếu là em thì báo cô nhé.'}[r.err]||'Chưa vào được, em thử lại sau.');
   }catch(e){loi('Không kết nối được. Em kiểm tra mạng rồi thử lại.')}
   nut.disabled=false;
 };

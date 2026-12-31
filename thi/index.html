@@ -112,18 +112,20 @@ async function open_(blob,code){
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(blob.salt),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.iv)},key,b64(blob.ct))));
 }
+// mở đề không cần gõ mã (cô yêu cầu)
+const MA={"10":"LT10-5D4D2X","11":"LT11-4NTRE2","01":"LT01-57Q98D","02":"LT02-UR4HBP","03":"LT03-XDRM4B","04":"LT04-EC7CTJ","05":"LT05-RAHKMR","06":"LT06-ZQWNHV","07":"LT07-7DAMKW","08":"LT08-QNK2UH","09":"LT09-FX9A2H"};
 function home(){
   $('#pybtn').hidden=true; clearInterval(timer); au.pause(); stage=''; nav.innerHTML=''; $('#clock').textContent=''; $('#head').textContent='Đề thi thử HSK4 (3.0)';
   main.innerHTML=`<h1>Làm bài ở nhà</h1><p>Họ tên</p><input id="nm" maxlength="40" value="${esc(store.get('thi_name')||'')}" placeholder="Ví dụ: Minh Anh">
   <p>Chọn đề</p><select id="ex">${EXAMS.map(e=>`<option value="${e}">Đề ${e}</option>`).join('')}</select>
-  <p>Mã cô phát</p><input id="code" autocomplete="off" autocapitalize="characters" placeholder="Ví dụ: LT01-ABC234"><button class="pri wide" id="go">Mở đề</button><p id="err" class="err"></p>`;
+  <button class="pri wide" id="go">Mở đề</button><p id="err" class="err"></p>`;
   $('#go').onclick=async()=>{
-    name=$('#nm').value.trim().replace(/^[=+\-@\s]+/,''); num=$('#ex').value; const code=$('#code').value.trim().toUpperCase();
-    if(!name||!code){$('#err').textContent='Em nhập đủ họ tên và mã nhé.';return}
+    name=$('#nm').value.trim().replace(/^[=+\-@\s]+/,''); num=$('#ex').value; const code=MA[num];
+    if(!name){$('#err').textContent='Em nhập họ tên nhé.';return}
     store.set('thi_name',name); $('#err').textContent='Đang mở đề…';
     let pack; try{pack=await fetch(`de${num}.json`,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})}catch(e){$('#err').textContent='Không tải được đề, em kiểm tra mạng nhé.';return}
     D=null; pinyinize=null; for(const k of ['luyen','thi']){ try{D=await open_(pack[k],code);access=k;break}catch(e){} }
-    if(!D){$('#err').textContent='Mã không đúng với đề này.';return}
+    if(!D){$('#err').textContent='Chưa mở được đề, em báo cô nhé.';return}
     au.src=`audio/${num}.mp3`; choose();
   };
 }
