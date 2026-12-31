@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tạo phiếu tập viết chữ Hán</title>
+<meta name="claude:search" content="Tạo phiếu tập viết chữ Hán (汉字书写练习生成器) makes printable Chinese character writing sheets. Type words separated by commas, get pinyin, stroke order, tracing characters and tian zi ge grids, then export a PDF. Simple soft pink design.">
+<style>
+:root{--pink:#EFA6BD;--pink-l:#FCE8EF;--pink-bg:#FFF7FA;--pink-d:#D66B91;--ink:#55434B;
+  --vi:"American Typewriter","Courier Prime","Courier New",serif;--zh:"Yuanti SC","YouYuan","幼圆",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pink-bg);color:var(--ink);font:14px/1.5 var(--vi)}
+main{max-width:720px;margin:0 auto;padding:24px 14px 120px}
+h1{margin:0 0 4px;font-size:26px;color:var(--pink-d)}
+header{text-align:center;margin-bottom:18px}
+.sub{margin:0;font-family:var(--zh)}
+.by{margin:2px 0 0;color:var(--pink-d)}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 4px 18px rgba(214,107,145,.09)}
+h2{margin:0 0 10px;font-size:15px;color:var(--pink-d)}
+h2::before,.opt>b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--pink);margin-right:8px}
+textarea,input[type=text]{width:100%;font:inherit;color:inherit;border:1px solid var(--pink-l);border-radius:12px;padding:10px 12px;background:#fff}
+textarea{min-height:100px;resize:vertical;font-size:17px;font-family:var(--vi),var(--zh)}
+textarea:focus,input:focus{outline:2px solid var(--pink);outline-offset:0}
+.opt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.opt>b{margin-right:4px;color:var(--pink-d)}
+.opt label{display:flex;gap:5px;align-items:center;background:var(--pink-bg);border-radius:9px;padding:4px 10px;cursor:pointer}
+.opt+.opt{margin-top:12px}
+input[type=radio]{accent-color:var(--pink-d);margin:0}
+details>summary{display:inline-block;list-style:none;cursor:pointer;background:var(--pink-d);color:#fff;border-radius:99px;padding:7px 18px;margin-bottom:14px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:" +"}
+details[open]>summary::after{content:" −"}
+.field{display:block;margin-top:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 22px;background:var(--pink-l);color:var(--ink)}
+button.primary{background:var(--pink-d);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;background:#fff;border:1px solid var(--pink-l);border-radius:18px;padding:8px;box-shadow:0 6px 24px rgba(85,67,75,.16);white-space:nowrap;z-index:5}
+.msg{font-size:13px;color:#A8456B;margin-top:8px}
+.msg:empty{display:none}
+#pages canvas{display:block;width:100%;height:auto;background:#fff;box-shadow:0 4px 18px rgba(85,67,75,.14);margin-bottom:14px}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;display:none;z-index:9;width:max-content;max-width:90vw}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}body{background:#fff}#print{display:block}#print img{display:block;width:100%;break-after:page}#print img:last-child{break-after:auto}}
+</style>
+<script src="../../theme.js"></script>
+</head>
+<body>
+<main>
+  <a href="../../#khac" style="color:#A8456B;text-decoration:none">← Trang chủ</a>
+  <header>
+    <h1>Tạo phiếu tập viết chữ Hán</h1>
+    <p class="sub" lang="zh-CN">汉字书写练习生成器</p>
+    <p class="by">@nananp.tpc</p>
+  </header>
+
+  <section class="card">
+    <h2>Nhập từ tiếng Trung, cách nhau bằng dấu phẩy</h2>
+    <textarea id="words" lang="zh-CN" placeholder="你好, 学校, 老师, 学习"></textarea>
+  </section>
+
+  <section class="card" id="pyCard" hidden>
+    <h2>Kiểm tra pinyin, sửa chữ đa âm nếu cần</h2>
+    <textarea id="pinyin" spellcheck="false" aria-label="Pinyin"></textarea>
+    <div class="msg" id="pyMsg"></div>
+  </section>
+
+  <section class="card">
+    <div class="opt" data-radio="grid"><b>Kiểu ô</b></div>
+    <div class="opt" data-radio="paper"><b>Khổ in</b></div>
+    <div class="opt" data-radio="font"><b>Kiểu chữ</b></div>
+  </section>
+
+  <details>
+    <summary>Cài đặt nâng cao</summary>
+    <section class="card">
+      <div class="opt" data-radio="gridColor"><b>Màu ô</b></div>
+      <div class="opt" data-radio="traces"><b>Số chữ tô mờ</b></div>
+      <div class="opt" data-radio="faint"><b>Màu chữ mờ</b></div>
+      <div class="opt" data-radio="bishun"><b>Bút thuận</b></div>
+      <div class="opt" data-radio="fill"><b>Lấp phần trống cuối trang</b></div>
+      <label class="field">Tiêu đề trang<input type="text" data-text="title"></label>
+      <label class="field">Dòng thông tin (cách nhau bằng dấu phẩy, để trống nếu không cần)<input type="text" data-text="info"></label>
+      <label class="field">Tên file khi xuất<input type="text" data-text="fileName" id="fileNameInput"></label>
+    </section>
+  </details>
+
+  <div class="msg" id="warn" style="margin-bottom:10px"></div>
+  <div id="pages"></div>
+</main>
+<nav class="bar">
+  <button id="genPy">Tạo pinyin</button>
+  <button class="primary" id="pdf">Xuất PDF</button>
+  <button id="printBtn" hidden>In</button>
+</nav>
+<div id="toast" role="status"></div>
+<div id="print"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const STORE='chs-v2';
+const DEFAULTS={grid:'tian',paper:'A4',font:'yuan',gridColor:'pink',traces:'3',faint:'mid',bishun:'on',fill:'on',title:'Luyện viết chữ Hán',info:'Họ tên, Lớp, Ngày',fileName:''};
+let S={words:'',py:{},opt:{...DEFAULTS}};
+try{
+  const d=JSON.parse(localStorage.getItem(STORE));
+  if(d) S={words:d.words||'',py:d.py||{},opt:{...DEFAULTS,...d.opt}};
+  else{const old=JSON.parse(localStorage.getItem('chs-v1')); if(old&&old.words) S.words=old.words.map(w=>w.han).filter(Boolean).join(', ')}
+}catch(e){}
+const O=()=>S.opt, save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}};
+function toast(m,ms=3500){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',ms)}
+
+/* ---------- từ và pinyin ---------- */
+const getWords=()=>S.words.match(/\p{Script=Han}+/gu)||[];
+let pinyinFn=null, pyLoading=null;
+function loadPinyin(){
+  if(pinyinFn) return Promise.resolve();
+  return pyLoading||(pyLoading=import('https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/+esm')
+    .then(m=>{pinyinFn=m.pinyin;changed()})
+    .catch(()=>{$('pyMsg').textContent='Chưa tạo được pinyin (cần mạng). Bạn có thể tự gõ vào ô trên.'})
+    .finally(()=>{pyLoading=null}));
+}
+const autoPy=w=>pinyinFn?pinyinFn(w,{type:'array'}).join(' '):'';
+const pyOf=w=>S.py[w]??autoPy(w);
+const syllCount=p=>p.trim().split(/\s+/).length;
+function showPinyin(){
+  const w=getWords();$('pyCard').hidden=!w.length;
+  if(document.activeElement!==$('pinyin')) $('pinyin').value=w.map(pyOf).join(', ');
+  const bad=w.filter(x=>{const p=pyOf(x);return p&&syllCount(p)!==[...x].length});
+  if(pinyinFn||bad.length) $('pyMsg').textContent=bad.length?`Mỗi chữ cần một âm, cách nhau bằng dấu cách. Kiểm tra lại: ${[...new Set(bad)].join(' ')}`:'';
+}
+// Âm của từng chữ; nếu số âm không khớp số chữ thì dùng âm tự động.
+function sylls(w){const p=(pyOf(w)||'').trim().split(/\s+/),n=[...w].length;return p.length===n?p:autoPy(w).split(' ')}
+const items=()=>getWords().flatMap(w=>{const s=sylls(w);return [...w].map((ch,i)=>({ch,py:s[i]||''}))});
+
+/* ---------- bút thuận (Hanzi Writer / Make Me a Hanzi) ---------- */
+const strokes=new Map(), loading=new Map();
+const neededChars=()=>[...new Set(getWords().join(''))];
+function loadStrokes(){
+  if(O().bishun!=='on') return Promise.resolve();
+  return Promise.all(neededChars().filter(c=>!strokes.has(c)).map(c=>{
+    if(!loading.has(c)) loading.set(c,Promise.race([
+        import(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/${encodeURIComponent(c)}.json/+esm`),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),12000))
+      ]).then(m=>strokes.set(c,m.default.strokes.map(d=>new Path2D(d)))).catch(()=>strokes.set(c,null))
+      .finally(()=>{loading.delete(c);schedule()}));
+    return loading.get(c);
+  }));
+}
+
+/* ---------- vẽ phiếu (đơn vị mm) ---------- */
+const VI='"American Typewriter","Courier Prime","Courier New",serif';
+const FONTS={yuan:'"Yuanti SC","YouYuan","幼圆",sans-serif',kai:'"Kaiti SC","STKaiti","KaiTi",serif'};
+const zhF=()=>FONTS[O().font]||FONTS.yuan;
+const M=document.createElement('canvas').getContext('2d');
+function width(t,size,fam,weight=''){M.font=`${weight} 100px ${fam}`;return M.measureText(t).width*size/100}
+function text(c,t,x,y,size,fam,color,align='left',weight=''){
+  c.save();c.translate(x,y);c.scale(size/100,size/100);c.font=`${weight} 100px ${fam}`;c.fillStyle=color;c.textAlign=align;c.fillText(t,0,0);c.restore();
+}
+// Căn chữ vào tâm ô theo khung mực của chữ chuẩn "国".
+let offs={};
+function hanAt(c,ch,cx,cy,size,color){
+  const f=zhF();
+  if(!(f in offs)){M.font=`100px ${f}`;const m=M.measureText('国');offs[f]=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/200}
+  text(c,ch,cx,cy+offs[f]*size,size,f,color,'center');
+}
+const COLORS={pink:{line:'#D66B91',dash:'#EFA6BD'},gray:{line:'#444444',dash:'#B0B0B0'}};
+const FAINT={dark:'#B9B2B5',mid:'#D6D0D3',light:'#E9E5E7'};
+
+function geometry(){
+  const a4=O().paper!=='A5', [W,H]=a4?[210,297]:[148,210], mg=a4?12:9, cw=W-2*mg;
+  const cols=a4?12:10, box=cw/cols, head=box*0.52, gap=box*0.16, block=head+box+gap;
+  const fields=O().info.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  const top=mg+(O().title.trim()?11:0)+(fields.length?9:0), bottom=H-mg-6;
+  return {W,H,mg,cw,cols,box,head,gap,block,top,fields,per:Math.max(1,Math.floor((bottom-top+gap)/block))};
+}
+function paginate(){
+  const g=geometry(), all=items(), list=[];
+  for(let i=0;i<all.length;i+=g.per) list.push(all.slice(i,i+g.per));
+  return {g,list};
+}
+function drawRow(c,g,y,ch){
+  const o=O(), col=COLORS[o.gridColor], s=g.box;
+  for(let i=0;i<g.cols;i++){
+    const x=g.mg+i*s;
+    c.save();c.strokeStyle=col.dash;c.lineWidth=0.18;c.setLineDash([0.8,0.7]);c.beginPath();
+    if(o.grid!=='blank'){c.moveTo(x,y+s/2);c.lineTo(x+s,y+s/2);c.moveTo(x+s/2,y);c.lineTo(x+s/2,y+s)}
+    if(o.grid==='mi'){c.moveTo(x,y);c.lineTo(x+s,y+s);c.moveTo(x+s,y);c.lineTo(x,y+s)}
+    c.stroke();c.restore();
+    c.strokeStyle=col.line;c.lineWidth=0.22;c.strokeRect(x,y,s,s);
+    if(ch&&i<=Number(o.traces)) hanAt(c,ch,x+s/2,y+s/2,s*0.74,i?FAINT[o.faint]:'#1f1a1c');
+  }
+}
+function drawOrder(c,paths,x,y,maxW,max){
+  const s=Math.min(max,maxW/paths.length);
+  paths.forEach((_,k)=>{
+    c.save();c.translate(x+k*s,y-s/2);c.scale(s*0.94/1024,-s*0.94/1024);c.translate(0,-900);
+    for(let i=0;i<=k;i++){c.fillStyle=i===k?'#D6336C':'#2a2427';c.fill(paths[i])}
+    c.restore();
+  });
+}
+function drawPage(c,doc,p){
+  const {g,list}=doc, o=O(), col=COLORS[o.gridColor];
+  c.fillStyle='#fff';c.fillRect(0,0,g.W,g.H);
+  let y=g.mg;
+  if(o.title.trim()){
+    const t=o.title.trim(), f=VI+','+zhF();let s=5.6;while(s>3&&width(t,s,f,'bold')>g.cw)s-=0.2;
+    text(c,t,g.W/2,y+6,s,f,'#C0567D','center','bold');y+=11;
+  }
+  if(g.fields.length){
+    const w=g.cw/g.fields.length, s=Math.min(3.5,g.cw/50);
+    g.fields.forEach((f,i)=>{
+      const x=g.mg+i*w, fam=VI+','+zhF();text(c,f+':',x,y+4,s,fam,'#55434B');
+      c.strokeStyle=col.dash;c.lineWidth=0.2;c.beginPath();c.moveTo(x+width(f+':',s,fam)+1.5,y+4.6);c.lineTo(x+w-3,y+4.6);c.stroke();
+    });
+  }
+  const used=list[p], rows=o.fill==='on'?g.per:used.length;
+  for(let r=0;r<rows;r++){
+    const top=g.top+r*g.block, it=used[r];
+    if(it){
+      const s=g.head*0.66, base=top+g.head*0.76;
+      text(c,it.ch,g.mg+0.5,base,s,zhF(),'#1f1a1c');
+      const px=g.mg+0.5+s+2;text(c,it.py,px,base,s*0.85,VI,'#B04A70');
+      const paths=o.bishun==='on'&&strokes.get(it.ch);
+      if(paths){const sx=px+Math.max(g.box*0.85,width(it.py,s*0.85,VI)+3);drawOrder(c,paths,sx,top+g.head*0.5,g.mg+g.cw-sx,g.head*0.82)}
+    }
+    drawRow(c,g,top+g.head,it&&it.ch);
+  }
+  text(c,`Trang ${p+1} / ${list.length}`,g.W/2,g.H-g.mg+2,2.8,VI,'#8a727c','center');
+}
+
+/* ---------- xem trước ---------- */
+let raf=0, busy=false;
+function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
+function changed(){save();showPinyin();schedule()}
+function render(){
+  loadStrokes();
+  const box=$('pages'), doc=paginate(), n=doc.list.length;
+  $('pdf').disabled=$('printBtn').disabled=!n||busy;
+  $('genPy').disabled=!n;
+  $('fileNameInput').placeholder=(O().title.trim()||'Phiếu tập viết')+' - '+O().paper;
+  while(box.children.length>n) box.lastChild.remove();
+  while(box.children.length<n){const cv=document.createElement('canvas');cv.setAttribute('aria-label','Trang '+(box.children.length+1));box.append(cv)}
+  const scale=Math.min(2,devicePixelRatio||1)*box.clientWidth/doc.g.W;
+  [...box.children].forEach((cv,i)=>{
+    cv.width=Math.round(doc.g.W*scale);cv.height=Math.round(doc.g.H*scale);
+    const c=cv.getContext('2d');c.setTransform(cv.width/doc.g.W,0,0,cv.height/doc.g.H,0,0);drawPage(c,doc,i);
+  });
+  const miss=O().bishun==='on'?neededChars().filter(c=>strokes.get(c)===null):[];
+  $('warn').textContent=miss.length?`Chưa lấy được bút thuận cho: ${miss.join(' ')} (cần mạng, hoặc chữ không có dữ liệu).`:'';
+}
+
+/* ---------- xuất file ---------- */
+function pageCanvas(doc,p){
+  const {W,H}=doc.g, cv=document.createElement('canvas');
+  cv.width=Math.round(W/25.4*300);cv.height=Math.round(H/25.4*300);
+  const c=cv.getContext('2d');c.setTransform(cv.width/W,0,0,cv.height/H,0,0);drawPage(c,doc,p);return cv;
+}
+const toJpeg=cv=>new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('Không tạo được ảnh trang')),'image/jpeg',0.93));
+const docTitle=()=>O().fileName.trim()||O().title.trim()||'Phiếu tập viết';
+const fileName=()=>(docTitle().replace(/[\\/:*?"<>|]+/g,' ').replace(/\.pdf$/i,'').trim().slice(0,80)||'phieu-tap-viet')+(O().fileName.trim()?'':' - '+O().paper)+'.pdf';
+async function buildPDF(doc,progress){
+  const {W,H}=doc.g, n=doc.list.length, enc=new TextEncoder(), chunks=[], pos=[];let len=0;
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;chunks.push(b);len+=b.length};
+  const obj=(id,body)=>{pos[id]=len;put(`${id} 0 obj\n${body}\nendobj\n`)};
+  const pw=(W*72/25.4).toFixed(2), ph=(H*72/25.4).toFixed(2);
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  obj(1,'<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None /DisplayDocTitle true >> >>');
+  obj(2,`<< /Type /Pages /Count ${n} /Kids [${Array.from({length:n},(_,i)=>(3+i*3)+' 0 R').join(' ')}] >>`);
+  for(let i=0;i<n;i++){
+    progress(i+1,n);
+    const cv=pageCanvas(doc,i), jpg=new Uint8Array(await (await toJpeg(cv)).arrayBuffer());
+    const id=3+i*3, stream=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+    obj(id,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${id+2} 0 R >> >> /Contents ${id+1} 0 R >>`);
+    obj(id+1,`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    pos[id+2]=len;put(`${id+2} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);put(jpg);put('\nendstream\nendobj\n');
+    cv.width=cv.height=0;
+  }
+  const info=3+n*3, size=info+1, t=docTitle();
+  obj(info,`<< /Title <FEFF${Array.from({length:t.length},(_,i)=>t.charCodeAt(i).toString(16).padStart(4,'0')).join('')}> >>`);
+  const xref=len;
+  put(`xref\n0 ${size}\n0000000000 65535 f \n`);
+  for(let i=1;i<size;i++)put(String(pos[i]).padStart(10,'0')+' 00000 n \n');
+  put(`trailer\n<< /Size ${size} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(chunks,{type:'application/pdf'});
+}
+async function saveFile(name,blob){
+  if(window.claude&&window.claude.use){
+    const d=await window.claude.use('downloads');
+    if(!d) throw new Error('Khung xem này không cho tải file. Hãy mở file HTML trên máy để xuất.');
+    await d.save({filename:name,data:blob});
+  }else{
+    const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  }
+}
+async function ready(){
+  for(const [c,v] of strokes) if(v===null) strokes.delete(c);
+  await Promise.all([loadStrokes(),getWords().length?loadPinyin():0,...['Yuanti SC','Kaiti SC','American Typewriter'].map(f=>document.fonts.load(`100px "${f}"`,'国a').catch(()=>{}))]);
+  offs={};
+}
+async function exporting(btn,fn){
+  if(busy)return;busy=true;const label=btn.textContent;render();
+  try{await ready();await fn(t=>btn.textContent=t)}
+  catch(e){toast(e&&e.code==='declined'?'Đã hủy lưu file.':'Không xuất được: '+(e&&e.message||e),6000)}
+  finally{busy=false;btn.textContent=label;render()}
+}
+$('pdf').onclick=()=>exporting($('pdf'),async say=>{
+  const doc=paginate(), blob=await buildPDF(doc,(i,n)=>say(`Đang tạo ${i}/${n}…`));
+  await saveFile(fileName(),blob);toast(`Đã xuất PDF ${doc.list.length} trang. Khi in chọn tỉ lệ 100%.`,5000);
+});
+$('printBtn').onclick=()=>exporting($('printBtn'),async()=>{
+  const doc=paginate(), box=$('print');box.textContent='';
+  let st=$('pageCss');if(!st){st=document.createElement('style');st.id='pageCss';document.head.append(st)}
+  st.textContent=`@page{size:${doc.g.W}mm ${doc.g.H}mm;margin:0}`;
+  await Promise.all(doc.list.map((_,i)=>{const im=new Image();im.src=pageCanvas(doc,i).toDataURL('image/jpeg',0.93);box.append(im);return im.decode()}));
+  window.print();
+});
+$('printBtn').hidden=!!window.claude;
+
+/* ---------- điều khiển ---------- */
+const RADIOS={
+  grid:[['tian','田字格'],['mi','米字格'],['blank','Ô vuông']],
+  paper:[['A4','A4'],['A5','A5']],
+  font:[['yuan','Yuanti'],['kai','Chữ khải']],
+  gridColor:[['pink','Hồng'],['gray','Đen']],
+  traces:[['0','0'],['1','1'],['3','3'],['5','5'],['11','Cả hàng']],
+  faint:[['dark','Đậm'],['mid','Vừa'],['light','Nhạt']],
+  bishun:[['on','Có'],['off','Không']],
+  fill:[['on','Có'],['off','Không']],
+};
+document.querySelectorAll('[data-radio]').forEach(box=>{
+  const k=box.dataset.radio;
+  for(const [v,l] of RADIOS[k]){
+    const lab=document.createElement('label'),i=document.createElement('input');
+    i.type='radio';i.name=k;i.value=v;i.checked=String(O()[k])===v;i.onchange=()=>{O()[k]=v;changed()};
+    lab.append(i,l);box.append(lab);
+  }
+});
+document.querySelectorAll('[data-text]').forEach(e=>{const k=e.dataset.text;e.value=O()[k];e.oninput=()=>{O()[k]=e.value;changed()}});
+$('words').value=S.words;
+$('words').oninput=e=>{S.words=e.target.value;if(getWords().length)loadPinyin();changed()};
+$('pinyin').oninput=e=>{
+  const parts=e.target.value.split(/[,，]/);
+  getWords().forEach((w,i)=>{const v=(parts[i]||'').trim();if(v&&v!==autoPy(w))S.py[w]=v;else delete S.py[w]});
+  changed();
+};
+$('pinyin').onblur=showPinyin;
+$('genPy').onclick=async()=>{await loadPinyin();if(!pinyinFn)return;getWords().forEach(w=>delete S.py[w]);changed();toast('Đã tạo lại pinyin.')};
+let lastW=0;
+addEventListener('resize',()=>{if($('pages').clientWidth!==lastW){lastW=$('pages').clientWidth;schedule()}});
+changed();
+ready().then(schedule);
+</script>
+</body>
+</html>
