@@ -9,7 +9,7 @@ const ve=/^hsk[1-5]\/(#[\w-]*)?$/.test(qs.get('ve')||'')?qs.get('ve'):'';   // b
 const caps=h=>{const m=h&&/^HSK([1-5]{1,2})_/.exec(h.code);return m?m[1].split(''):[]};
 const muc=[...document.querySelectorAll('details.cap')],wrap=document.querySelector('main');
 const css=document.createElement('style');
-css.textContent='#vao{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px;max-width:420px;margin:0 auto;display:grid;gap:12px}#vao label{font-weight:bold;display:grid;gap:4px}#vao input,#vao select,#vao button{font:inherit;font-size:18px;min-height:52px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:#fff;color:var(--ink);width:100%}#vao button{background:var(--teal-d);border-color:var(--teal-d);color:#fff;cursor:pointer}#vao button:disabled{opacity:.6}#ve_loi{color:#b3261e;text-align:center;min-height:1.5em}#chao{text-align:center;margin:0 0 18px}#chao button{font:inherit;font-size:15px;border:0;background:none;text-decoration:underline;color:var(--mut);cursor:pointer;min-height:44px}';
+css.textContent='#vao{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px;max-width:420px;margin:0 auto;display:grid;gap:12px}#vao label{font-weight:bold;display:grid;gap:4px}#vao label[hidden]{display:none}#vao input,#vao select,#vao button{font:inherit;font-size:18px;min-height:52px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:#fff;color:var(--ink);width:100%}#vao button{background:var(--teal-d);border-color:var(--teal-d);color:#fff;cursor:pointer}#vao button:disabled{opacity:.6}#ve_loi{color:#b3261e;text-align:center;min-height:1.5em}#chao{text-align:center;margin:0 0 18px}#chao button{font:inherit;font-size:15px;border:0;background:none;text-decoration:underline;color:var(--mut);cursor:pointer;min-height:44px}';
 document.head.appendChild(css);
 const goi=async o=>(await fetch(SOLOI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})).json();
 
@@ -33,7 +33,7 @@ if(caps(cu).length){if(ve)location.replace(ve);else mucCuaEm(cu);return}
 
 muc.forEach(d=>d.hidden=true);
 const f=document.createElement('form');f.id='vao';f.noValidate=true;
-f.innerHTML='<label>Tên của em<input id="ten" maxlength="40" autocomplete="off" placeholder="Ví dụ: Nam Phương"></label><label>Lớp<select id="lop"><option value="">Đang tải danh sách lớp…</option></select></label><button id="vb">Vào học</button><div id="ve_loi" role="alert"></div>';
+f.innerHTML='<label>Lớp<select id="lop"><option value="">Đang tải danh sách lớp…</option></select></label><label id="o_chon" hidden>Tên của em<select id="chon"></select></label><label id="o_go">Tên của em<input id="ten" maxlength="40" autocomplete="off" placeholder="Ví dụ: Nam Phương"></label><button id="vb">Vào học</button><div id="ve_loi" role="alert"></div>';
 wrap.insertBefore(f,muc[0]);
 const loi=t=>$('ve_loi').textContent=t;
 
@@ -43,8 +43,22 @@ if(doc('solo:lop',[]).length)veLop(doc('solo:lop',[]));
 (async()=>{try{const r=await goi({action:'lop'});if(r.ok&&r.lop.length){ghi('solo:lop',r.lop);veLop(r.lop);return}}catch(e){}
   if(!doc('solo:lop',[]).length)loi('Chưa tải được danh sách lớp. Em kiểm tra mạng rồi tải lại trang.')})();
 
+// có danh sách lớp thì chọn tên; máy chủ cũ (chưa triển khai lại) thì vẫn gõ tên
+let chonTen=false;
+$('lop').onchange=async()=>{
+  const id=$('lop').value;loi('');chonTen=false;$('o_chon').hidden=true;$('o_go').hidden=false;
+  if(!id)return;
+  loi('Đang tải tên…');$('vb').disabled=true;
+  try{const r=await goi({action:'ds',lop:id});
+    if($('lop').value!==id)return;
+    if(r.ok&&r.ds&&r.ds.length){const s=$('chon');s.innerHTML='<option value="">Chọn tên của em</option>';r.ds.forEach(x=>s.add(new Option(x.n,x.c)));
+      chonTen=true;$('o_chon').hidden=false;$('o_go').hidden=true}
+  }catch(e){}
+  if($('lop').value===id){loi('');$('vb').disabled=false}
+};
 f.onsubmit=async e=>{
   e.preventDefault();
+  if(chonTen){const s=$('chon');if(!s.value){loi('Em chọn tên. Không thấy tên mình thì báo cô nhé.');return}vaoHoc(s.value,s.options[s.selectedIndex].text);return}
   const name=$('ten').value.trim(),lop=$('lop').value,nut=$('vb');
   if(name.length<2){loi('Em gõ tên của em.');return}if(!lop){loi('Em chọn lớp.');return}
   loi('Đang vào…');nut.disabled=true;

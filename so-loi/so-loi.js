@@ -10,7 +10,7 @@ let HS=doc('solo:hs',null);                       // {code,name}
 let SO=doc('solo:so:'+CAP,{code:'',words:[]});    // bản sao sổ lỗi của em
 const goi=async o=>(await fetch(SOLOI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})).json();
 const veLai=()=>{if(!cur&&DATA.length&&location.hash!=='#giaovien'){const y=scrollY;home();scrollTo(0,y)}};
-function nhan(r,code){if(r.ok&&HS&&HS.code===code){SO={code:code,words:r.words};ghiMay('solo:so:'+CAP,SO)}}
+function nhan(r,code){if(r.ok&&r.name&&HS&&HS.code===code&&HS.name!==r.name){HS.name=r.name;ghiMay('solo:hs',HS);ST.name=r.name;save()}if(r.ok&&HS&&HS.code===code){SO={code:code,words:r.words};ghiMay('solo:so:'+CAP,SO)}}
 
 let dangGui=false;
 async function gui(){
