@@ -1,6 +1,6 @@
 // Sổ lỗi: mã học sinh + ghi câu sai về Google Sheet riêng. Nạp sau script của trang HSK1–5.
 // Để trống SOLOI_URL thì trang chạy như cũ.
-const SOLOI_URL='https://script.google.com/macros/s/AKfycbwa37bfkfSSy8-Q0AqoOJ2aCJg8sjjbN4xGsgNPpshokZBR7QptFyv_1OlNiQiB1QUu/exec';
+const SOLOI_URL='https://script.google.com/macros/s/AKfycbyBiuD6xE6GYRegU7PoJ6f-_QJmttO9fmXz6sa2krrSoIINKxfi2r2AGIrvmtv-uTm0/exec';
 (function(){
 if(!SOLOI_URL||typeof ghiLoi!=='function')return;
 const CAP='HSK'+(location.pathname.match(/\/hsk(\d)\//)||[,''])[1];// phải có dấu / hai bên: tên kho cũng chứa “hsk5”
