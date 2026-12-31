@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HSK1 (3.0) · Bài 06 · Bài tập</title>
+<style>
+:root{--c:#1f3a5f;--cl:#eef2f7;--ink:#1d2430;--mut:#5d6877;--ok:#1d7a45;--okl:#e2f3e8;--bad:#b3362a;--badl:#fbe6e3;--line:#d5dce5}
+body{margin:0;font-family:'American Typewriter',serif;color:var(--ink);background:#fff;line-height:1.5}
+main{max-width:640px;margin:auto;padding:14px}
+h1{text-align:center;color:var(--c);font-size:23px;margin:6px 0}
+h2{font-size:19px;margin:24px 0 4px;padding:6px 12px;background:var(--cl);border-left:5px solid var(--c)}
+.z{font-family:'Yuanti SC','PingFang SC','Noto Sans SC',sans-serif;font-size:23px}.py{display:block;font-size:14px;color:var(--mut)}
+.q{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+button,select{font:inherit;cursor:pointer;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:inherit;padding:8px 12px;min-height:46px}
+select{width:100%;margin-top:6px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.on{border-color:var(--c);background:var(--cl)}
+.ok{border-color:var(--ok)!important;background:var(--okl)!important}.bad{border-color:var(--bad)!important;background:var(--badl)!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ans{min-height:50px;border-bottom:1.5px dashed var(--line)}
+input{font:inherit;width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--line);border-radius:8px}
+.ck{margin-top:8px;color:var(--c);min-height:40px}.gt{margin-top:8px;font-size:15px}
+.big{width:100%;background:var(--c);color:#fff;border:0;font-weight:bold;margin:16px 0}
+#bar{position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid var(--line);z-index:1}
+#bar progress{width:100%;height:10px;accent-color:var(--c)}#dem{font-size:14px;color:var(--mut)}
+audio{width:100%}#kq{text-align:center;font-size:19px;color:var(--c)}
+</style></head>
+<body><main><h1>HSK1 (3.0) · Bài 06 · Mua sắm, ăn uống, đi lại</h1><p><label>Họ tên<input id="nm" autocomplete="name"></label></p>
+<div id="bar"><progress id="pg" value="0" max="1"></progress><div id="dem"></div></div><div id="app"></div>
+<p id="kq" role="status"></p><button class="big" id="nop">Nộp bài</button><p id="sst" role="status"></p></main>
+<script>
+const D={"ghep": [["超市", "chāoshì", "siêu thị"], ["出租车", "chūzūchē", "taxi"], ["好吃", "hǎochī", "ngon"], ["手机", "shǒujī", "điện thoại di động"], ["米饭", "mǐfàn", "cơm"], ["那边", "nàbiān", "bên kia"]], "py": [["超市", ["chāoshì", "chāoshǐ", "cāoshì", "chāosì"], "超 chāo, 市 shì."], ["出租车", ["chūzūchē", "chūzūchè", "chūzūqiē", "cūzūchē"], "出 chū, 租 zū, 车 chē."], ["买", ["mǎi", "mài", "méi", "mǎ"], "买 mǎi (mua) thanh 3."], ["哪儿", ["nǎr", "nàr", "nár", "lǎr"], "哪儿 nǎr: đâu; 那儿 nàr: đó."], ["怎么", ["zěnme", "zěnmo", "zénme", "zhěnme"], "怎么 zěnme."]], "nghe": [["Người nói hỏi gì?", ["Muốn đi đâu", "Muốn mua gì", "Đi bằng gì", "Ăn gì"], "明天你想去哪儿？ (Míngtiān nǐ xiǎng qù nǎr?) — Ngày mai bạn muốn đi đâu?"], ["Người nói muốn mua gì?", ["Sữa", "Bánh bao", "Cơm", "Điện thoại"], "我想去超市买牛奶。 (Wǒ xiǎng qù chāoshì mǎi niúnǎi.) — Mình muốn đi siêu thị mua sữa."], ["Nên trả lời thế nào?", ["我坐出租车去。|Wǒ zuò chūzūchē qù", "我去买东西。|Wǒ qù mǎi dōngxi", "超市很大。|Chāoshì hěn dà", "我想吃包子。|Wǒ xiǎng chī bāozi"], "你怎么去超市？ (Nǐ zěnme qù chāoshì?) — Bạn đi siêu thị bằng cách nào?"], ["Cái gì ngon?", ["Bánh bao", "Sủi cảo", "Mì", "Sữa"], "那个超市的包子非常好吃。 (Nàge chāoshì de bāozi fēicháng hǎochī.) — Bánh bao siêu thị đó ngon lắm."], ["Câu này hỏi về bữa nào?", ["Bữa tối", "Bữa sáng", "Bữa trưa", "Không nói"], "晚饭你想吃什么？ (Wǎnfàn nǐ xiǎng chī shénme?) — Bữa tối bạn muốn ăn gì?"], ["Người nói nói về cái gì?", ["Điện thoại", "Máy tính", "Taxi", "Siêu thị"], "我的手机很好看。 (Wǒ de shǒujī hěn hǎokàn.) — Điện thoại của mình rất đẹp."]], "th": [["Em muốn hỏi bạn định đi đâu.", ["你想去哪儿？|Nǐ xiǎng qù nǎr?", "你想买什么？|Nǐ xiǎng mǎi shénme?", "你怎么去？|Nǐ zěnme qù?", "你是哪国人？|Nǐ shì nǎ guó rén?"], "哪儿: đâu."], ["Em muốn hỏi bạn đi bằng gì.", ["你怎么去？|Nǐ zěnme qù?", "你去哪儿？|Nǐ qù nǎr?", "你坐什么？|Nǐ zuò shénme?", "你几号去？|Nǐ jǐ hào qù?"], "怎么去: đi bằng cách nào."], ["Ở siêu thị, người bán hỏi em muốn mua gì, em đáp:", ["我想买牛奶和包子。|Wǒ xiǎng mǎi niúnǎi hé bāozi", "我想去超市。|Wǒ xiǎng qù chāoshì", "我坐出租车。|Wǒ zuò chūzūchē", "我会做饭。|Wǒ huì zuòfàn"], "想买 + đồ vật."], ["Em khen món bạn nấu.", ["非常好吃！|Fēicháng hǎochī!", "非常忙！|Fēicháng máng!", "没关系！|Méiguānxi!", "不客气！|Búkèqi!"], "好吃: ngon."], ["Em cần số điện thoại của bạn.", ["你的手机号是多少？|Nǐ de shǒujī hào shì duōshao?", "你的手机是什么？|Nǐ de shǒujī shì shénme?", "你今年多大？|Nǐ jīnnián duōdà?", "你有几个手机？|Nǐ yǒu jǐ ge shǒujī?"], "手机号: số di động."]], "xep": [[["你", "想", "去", "哪儿"], ["nǐ", "xiǎng", "qù", "nǎr"], "Bạn muốn đi đâu?"], [["我", "坐", "出租车", "去"], ["wǒ", "zuò", "chūzūchē", "qù"], "Mình đi taxi."], [["超市的", "包子", "非常", "好吃"], ["chāoshìde", "bāozi", "fēicháng", "hǎochī"], "Bánh bao siêu thị rất ngon."]], "them": [["我想看看。", "Wǒ xiǎng kànkan.", "看 (kàn) = xem", ["Mình muốn xem một chút.", "Mình muốn mua.", "Mình đang đi."]], ["你想看什么？", "Nǐ xiǎng kàn shénme?", "看 (kàn) = xem", ["Bạn muốn xem gì?", "Bạn muốn ăn gì?", "Bạn đang mua gì?"]]]},ENDPOINT=location.hostname.endsWith('.github.io')?'https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec':'';
+const $=s=>document.querySelector(s),get=(k,m)=>{try{return JSON.parse(localStorage.getItem(k))||m}catch(e){return m}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const zh=(t,p)=>'<span class="z" lang="zh">'+t+'</span>'+(p?'<span class="py">'+p+'</span>':'');
+const opt=s=>{const[t,p]=s.split('|');return /[\u4e00-\u9fff]/.test(t)?zh(t,p):t};
+const KEY='hsk1-baitap:6';let Q=[],done=false,sent=false;
+function make(){Q=[];done=false;let h='';
+ const sec=(t,hd)=>{h+='<h2>'+t+'</h2><div>'+hd+'</div>'};
+ const add=(q,body)=>{q.s=null;const i=Q.push(q)-1;h+='<div class="q" id="q'+i+'">'+body(i)+'<button class="ck" data-ck="'+i+'">Kiểm tra</button><div class="gt" role="status"></div></div>';return i};
+ const chon=(dau,opts,gt,extra,free)=>add({k:'c',o:mix(opts.map((t,j)=>({t,r:j===0}))),a:null,gt,free},i=>dau+'<div class="ops">'+Q[i].o.map((x,j)=>'<button data-i="'+i+'" data-j="'+j+'">'+opt(x.t)+'</button>').join('')+'</div>'+(extra||''));
+ sec('1. Ghép chữ Hán – pinyin – nghĩa','Chọn pinyin và nghĩa cho từng từ.');
+ const ps=mix(D.ghep.map(x=>x[1])),ns=mix(D.ghep.map(x=>x[2]));
+ const sel=(i,f,l,ds)=>'<select data-i="'+i+'" data-f="'+f+'" aria-label="'+l+'"><option value="">— '+l+' —</option>'+ds.map(v=>'<option>'+v+'</option>').join('')+'</select>';
+ mix(D.ghep).forEach(([cn,p,n])=>add({k:'g',p,n,a:['',''],gt:cn+' · '+p+' · '+n},i=>zh(cn)+sel(i,0,'pinyin',ps)+sel(i,1,'nghĩa',ns)));
+ sec('2. Chọn pinyin','Chú ý thanh điệu.');mix(D.py).forEach(([cn,o,gt])=>chon(zh(cn),o,gt));
+ sec('3. Nghe và chọn đáp án','Bấm nghe, có thể nghe lại.');
+ D.nghe.forEach(([cau,o,gt],n)=>chon('<audio controls preload="metadata" src="audio/0'+(n+1)+'.mp3" data-nghe></audio><div>'+cau+'</div>',o,gt));
+ sec('4. Chọn câu hợp tình huống','');mix(D.th).forEach(([d,o,gt])=>chon(d,o,gt));
+ sec('5. Sắp xếp câu','Bấm các từ theo đúng thứ tự.');
+ D.xep.forEach(([w,p,vi])=>{let m=mix(w.map((t,j)=>({t,p:p[j]})));if(m.map(x=>x.t).join('')===w.join(''))m.reverse();add({k:'x',w:m,r:w.join(''),a:[],gt:'Đáp án: '+zh(w.join(''),p.join(' '))},i=>vi+'<div class="chips ans"></div><div class="chips bank"></div>')});
+ sec('★ Thử thêm','Không bắt buộc, không tính điểm.');
+ D.them.forEach(([cn,p,goi,o])=>chon(zh(cn,p)+'<span class="py">Gợi ý: '+goi+'</span>',o,cn+' = '+o[0],'',true));
+ $('#app').innerHTML=h;Q.forEach((q,i)=>q.k==='x'&&xep(i));
+ document.querySelectorAll('audio[data-nghe]').forEach(a=>a.onerror=()=>{const el=a.closest('.q'),q=Q[+el.id.slice(1)];q.free=q.off=true;a.outerHTML='<div class="py">Chưa có file nghe, câu này không tính điểm.</div>';el.querySelectorAll('button').forEach(b=>b.disabled=true);dem()});
+ dem()}
+function xep(i){const q=Q[i],c=j=>'<button data-i="'+i+'" data-w="'+j+'">'+zh(q.w[j].t,q.w[j].p)+'</button>';
+ $('#q'+i+' .ans').innerHTML=q.a.map(c).join('');$('#q'+i+' .bank').innerHTML=q.w.map((_,j)=>q.a.includes(j)?'':c(j)).join('')}
+const filled=q=>q.k==='x'?q.a.length===q.w.length:q.k==='g'?!!(q.a[0]&&q.a[1]):q.a!==null;
+const right=q=>filled(q)&&(q.k==='x'?q.a.map(j=>q.w[j].t).join('')===q.r:q.k==='g'?q.a[0]===q.p&&q.a[1]===q.n:q.o[q.a].r);
+const tinh=()=>Q.filter(q=>!q.free);
+function dem(){const t=tinh(),n=t.filter(filled).length;$('#pg').max=t.length||1;$('#pg').value=n;$('#dem').textContent='Đã làm '+n+'/'+t.length+' câu'}
+function cham(i){const q=Q[i],el=$('#q'+i),ok=right(q);q.s=ok;
+ if(q.k==='x')el.querySelector('.ans').classList.add(ok?'ok':'bad');
+ else if(q.k==='g')el.querySelectorAll('select').forEach((x,f)=>x.classList.add(q.a[f]===[q.p,q.n][f]?'ok':'bad'));
+ else el.querySelectorAll('button[data-j]').forEach((x,j)=>{if(q.o[j].r)x.classList.add('ok');else if(j===q.a)x.classList.add('bad')});
+ el.querySelectorAll('select,.ck').forEach(x=>x.disabled=true);el.querySelector('.gt').innerHTML=(ok?'✓ Đúng. ':'✗ Chưa đúng. ')+q.gt}
+document.addEventListener('click',e=>{const ck=e.target.closest('[data-ck]');
+ if(ck){const i=+ck.dataset.ck;if(filled(Q[i]))cham(i);else $('#q'+i+' .gt').textContent='Em làm xong câu này đã nhé.';return}
+ const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i,q=Q[i];if(done||q.s!==null)return;
+ if(q.k==='x'){const j=+b.dataset.w,at=q.a.indexOf(j);at<0?q.a.push(j):q.a.splice(at,1);xep(i)}
+ else{q.a=+b.dataset.j;document.querySelectorAll('#q'+i+' button[data-j]').forEach((x,j)=>x.classList.toggle('on',j===q.a))}dem()});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.f===undefined)return;Q[+d.i].a[+d.f]=e.target.value;dem()});
+function nop(){
+ if(done){make();$('#kq').textContent=$('#sst').textContent='';$('#nop').textContent='Nộp bài';scrollTo(0,0);return}
+ const name=$('#nm').value.trim();if(!name){$('#kq').textContent='Em nhập họ tên trước khi nộp bài nhé.';$('#nm').focus();return}
+ const left=tinh().filter(q=>!filled(q)).length;if(left){$('#kq').textContent='Em còn '+left+' câu chưa làm xong.';return}
+ done=true;Q.forEach((q,i)=>{if(q.s===null&&!q.off&&filled(q))cham(i)});
+ const t=tinh(),s=t.filter(q=>q.s).length,lan=get(KEY,{t:0}).t+1;put(KEY,{t:lan});put('hsk1-baitap:ten',name);
+ $('#kq').textContent='Đúng '+s+' câu · Sai '+(t.length-s)+' câu';$('#nop').textContent='Làm lại';
+ if(ENDPOINT){const sai=Q.map((q,i)=>!q.free&&!q.s?i+1:0).filter(Boolean),h=get('hsk1-baitap:cho',[]);
+  h.push({name,bai:'HSK1 · Bài 6 · Bài tập (kèm phiếu) · lần '+lan,s,t:t.length,N:'—',T:'—',V:sai.length?'Sai câu '+sai.join(', '):'—',streak:0,d7:0,done:lan,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk1-baitap:cho',h);gui()}}
+let dang=false;
+async function gui(){const c=get('hsk1-baitap:cho',[]);if(!ENDPOINT||dang||!c.length)return;dang=true;
+ try{while(c.length){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(c[0])});if((await r.text()).trim()!=='ok')throw 0;c.shift();put('hsk1-baitap:cho',c)}$('#sst').textContent='Đã gửi kết quả cho cô.'}
+ catch(e){$('#sst').textContent='Chưa gửi được kết quả. Em giữ trang này và kiểm tra mạng nhé.'}dang=false}
+$('#nm').value=(get('solo:hs',null)||{}).name||get('hsk1-baitap:ten','');
+$('#nop').onclick=nop;addEventListener('online',gui);make();gui();
+</script></body></html>
