@@ -3,7 +3,7 @@
 const SOLOI_URL='https://script.google.com/macros/s/AKfycbwa37bfkfSSy8-Q0AqoOJ2aCJg8sjjbN4xGsgNPpshokZBR7QptFyv_1OlNiQiB1QUu/exec';
 (function(){
 if(!SOLOI_URL||typeof ghiLoi!=='function')return;
-const CAP='HSK'+(location.pathname.match(/hsk(\d)/)||[,''])[1];
+const CAP='HSK'+(location.pathname.match(/\/hsk(\d)\//)||[,''])[1];// phải có dấu / hai bên: tên kho cũng chứa “hsk5”
 const doc=(k,m)=>{try{return JSON.parse(localStorage.getItem(k))||m}catch(e){return m}};
 const ghiMay=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let HS=doc('solo:hs',null);                       // {code,name}
