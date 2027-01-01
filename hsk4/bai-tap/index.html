@@ -189,7 +189,7 @@ function hocTu(L,k){
     app.innerHTML=dau(L,k,'Mỏ từ '+(k+1)+': lật thẻ',i+1,lo.length,`Thẻ ${i+1}/${lo.length}`)+`<button class="fc" id="fc"></button>
     <div class="row"><button id="tr"${i?'':' disabled'}>← Trước</button><button id="sau">${i<lo.length-1?'Tiếp →':'Đào (选词填空) →'}</button></div>
     <p style="text-align:center"><button class="link" id="bo">Bỏ qua thẻ, đào luôn</button></p>`;
-    const ve=()=>{$('#fc').innerHTML=lat?`<div class="mat">${esc(g[3])}</div><div class="x">${esc(g[2])}</div>${it?`<div class="vd">${xuong(it.q.replace('____',g[0]))}</div>`:''}`:`<div class="han">${g[0]}</div><div class="x">Chạm để lật</div>`};
+    const ve=()=>{$('#fc').innerHTML=lat?`<div class="mat">${esc(g[3])}</div><div class="x">${esc(g[2])}</div>${it?`<div class="vd">${xuong((it.vd||it.q).replace('____',g[0]))}</div>`:''}`:`<div class="han">${g[0]}</div><div class="x">Chạm để lật</div>`};
     khung(L,k,0,lo.length);ve();$('#fc').onclick=()=>{lat=!lat;ve()};
     $('#tr').onclick=()=>the(i-1);$('#sau').onclick=()=>i<lo.length-1?the(i+1):dien();$('#bo').onclick=()=>dien();
   };
@@ -286,7 +286,7 @@ function route(){
   if(!L||!duong().some(x=>x.L===L&&x.k===k&&x.mo)){boKhung();home()}else k<4?hocTu(L,k):lamDe(L);
   scrollTo(0,0);
 }
-Promise.all([fetch('../data.json').then(r=>r.json()),fetch('them.json').then(r=>r.json())]).then(([d,x])=>{D=d.filter(l=>!l.on&&x[l.n]);X=x;addEventListener('hashchange',route);route();xa()})
+Promise.all([fetch('../data.json').then(r=>r.json()),fetch('them.json').then(r=>r.json()),fetch('them2.json').then(r=>r.json())]).then(([d,x,m])=>{D=d.filter(l=>!l.on&&x[l.n]).concat(m.bai);X=Object.assign(x,m.them);addEventListener('hashchange',route);route();xa()})
 .catch(()=>app.innerHTML='<p>Chưa tải được bài. Em kiểm tra mạng rồi tải lại trang.</p>');
 </script>
 <script src="../../hsk3/lo-trinh/mau.js"></script>
