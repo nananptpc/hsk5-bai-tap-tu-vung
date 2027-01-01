@@ -27,6 +27,16 @@ textarea,input{width:100%;border:1.5px solid var(--line);border-radius:10px;padd
 .han{font-size:64px}.mat{font-size:28px}.vd{margin-top:16px;font-size:19px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}.chips button{font-size:20px}
 .link{border:0;background:none;text-decoration:underline;color:var(--mut);font-size:14px}button:disabled{cursor:default}#tr:disabled{opacity:.4}
+.tong{text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:30px;padding:6px 14px;margin:0 auto 16px;max-width:280px}
+.tang{background:linear-gradient(#f6e7cb,#e7cd9f);border-radius:20px;padding:12px 10px 18px;margin:14px 0;color:#4a3217}
+.bien{text-align:center;background:#7a5530;color:#fff;border-radius:10px;padding:6px 10px;margin-bottom:8px}
+.nut{display:flex;flex-direction:column;align-items:center;width:84px;margin:10px auto;font-size:13px}
+.nut button{width:68px;height:68px;border-radius:50%;font-size:30px;line-height:1;padding:0;background:#fffaf0;border:3px solid #a97c46;box-shadow:0 5px 0 #8a6336}
+.nut.xong button{background:#fff3c4;border-color:#c8961e}
+.nut.khoa{opacity:.55}.nut.khoa button{background:#d9c7a8}
+.nut.nay button{animation:nhay 1.2s ease-in-out infinite;border-color:var(--teal-d);border-width:4px}
+@keyframes nhay{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.nut.nay button{animation:none}}
 </style>
 <script src="../../theme.js"></script></head>
 <body>
@@ -41,79 +51,92 @@ const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const HS=doc('solo:hs',null);
-let D,X,ST=doc('hsk4baitap:v1',{name:'',best:{},thuoc:{},draft:{}});
+let D,X,ST=doc('hsk4baitap:v1',{name:'',thuoc:{},draft:{},qua:{}});
+ST.qua=ST.qua||{};
 const save=()=>ghi('hsk4baitap:v1',ST);
 const ten=()=>(HS&&HS.name)||ST.name||(doc('hsk4vocab:v1',{}).name)||'';
 const words=L=>[...new Map(L.items.map(i=>[i.g[0],i.g])).values()];
-// một câu cho mỗi từ; thứ tự cố định theo bài để nháp không bị lệch
-const cauHoi=L=>{const m=[...new Map(L.items.map(i=>[i.g[0],i])).values()];let s=L.n*97+13;for(let i=m.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[m[i],m[j]]=[m[j],m[i]]}return m};
 
+const GV=/[?&]gv=1/.test(location.search)||doc('hsk_gv',0)==1;
+const chang=L=>{const w=words(L),n=Math.ceil(w.length/4);return [0,1,2,3].map(i=>w.slice(i*n,i*n+n))};
+const xongTu=(L,k)=>{const t=new Set(ST.thuoc[L.n]||[]);return chang(L)[k].every(g=>t.has(g[0]))};
+/* các chặng theo thứ tự: 4 mỏ từ vựng rồi 1 rương (luyện đề) cho mỗi bài */
+function duong(){
+  const out=[];let mo=true;
+  D.forEach(L=>{for(let k=0;k<5;k++){const xong=k<4?xongTu(L,k)||!!(ST.qua[L.n+'-'+k]):!!ST.qua[L.n+'-4'];
+    out.push({L,k,xong,mo:mo||xong||GV});mo=xong}});
+  return out;
+}
 function home(){
-  app.innerHTML='<h1>HSK4 (3.0) · Học từ và luyện đề</h1><div class="sub">Mỗi bài: học thuộc từ trước, rồi làm bài dạng đề</div>'+
-  D.map(L=>{const t=(ST.thuoc[L.n]||[]).length,n=words(L).length,b=ST.best[L.n];return `<div class="card"><b>Bài ${L.n} · ${esc(L.title)}</b>
-  <div class="x">Đã thuộc ${t}/${n} từ${b?' · điểm đề cao nhất '+b:''}</div>
-  <div class="row"><button onclick="location.hash='tu-${L.n}'">Học thuộc từ</button><button class="main" onclick="location.hash='de-${L.n}'">Làm đề</button></div></div>`}).join('')+
+  const d=duong(),nay=d.findIndex(x=>!x.xong&&x.mo),ng=d.filter(x=>x.k<4&&x.xong).length,ruong=d.filter(x=>x.k===4&&x.xong).length;
+  const lech=[0,56,80,56,0,-56,-80,-56];
+  app.innerHTML=`<h1>⛏️ Đào kho báu HSK4</h1><div class="sub">Đào hết 4 mỏ từ để mở rương đề. Mở được rương mới xuống tầng sau.</div>
+  <div class="tong">💎 ${ng}/${D.length*4} mỏ · 🏆 ${ruong}/${D.length} rương</div>`+
+  D.map((L,i)=>`<section class="tang"><div class="bien"><b>Tầng ${L.n}</b> · ${esc(L.title)}</div>${d.slice(i*5,i*5+5).map((x,k)=>{const j=i*5+k,
+    ic=!x.mo?'🔒':k===4?(x.xong?'🏆':'🧰'):x.xong?'💎':'⛏️',ten=k===4?'Rương đề':'Mỏ '+(k+1);
+    return `<div class="nut${x.mo?'':' khoa'}${x.xong?' xong':''}${j===nay?' nay':''}" style="transform:translateX(${lech[j%8]}px)">
+    <button ${x.mo?'':'disabled'} data-h="${k===4?'de-'+L.n:'tu-'+L.n+'-'+k}" aria-label="Tầng ${L.n} ${ten}">${ic}</button><span>${ten}</span></div>`}).join('')}</section>`).join('')+
   '<p class="x" style="text-align:center"><a href="../">← HSK4</a></p>';
+  app.querySelectorAll('.nut button').forEach(b=>b.onclick=()=>location.hash=b.dataset.h);
+  const n=app.querySelector('.nay');if(n&&nay>2)requestAnimationFrame(()=>n.scrollIntoView({block:'center'}));
 }
 
-/* Học thuộc: mỗi lượt 10 từ — lật flashcard, rồi điền từ vào câu (填空); sai thì gặp lại đến khi đúng */
-function hocTu(L){
-  const all=words(L),known=new Set((ST.thuoc[L.n]||[]).filter(w=>all.some(g=>g[0]===w)));
+/* Mỗi mỏ: lật flashcard, rồi 选词填空 (câu 4 đáp án); sai thì gặp lại đến khi đúng */
+function hocTu(L,k){
+  const all=words(L),lo=chang(L)[k],known=new Set(ST.thuoc[L.n]||[]);
   const cau={};L.items.forEach(i=>{if(i.o[i.a]===i.g[0]&&i.q.includes('____'))(cau[i.g[0]]=cau[i.g[0]]||[]).push(i)});
   const luu=()=>{ST.thuoc[L.n]=[...known];save()};
   const xuong=t=>esc(t).replace(/\n/g,'<br>');
-  const dau=t=>`<p><button onclick="location.hash=''">← Các bài</button></p><h1>Bài ${L.n} · Từ vựng</h1><div class="sub">Đã thuộc ${known.size}/${all.length} · ${t}</div>`;
-  const moi=()=>{
-    const chua=all.filter(g=>!known.has(g[0]));
-    if(!chua.length){app.innerHTML=dau('xong cả bài')+'<div class="card" style="text-align:center">Em đã thuộc hết từ của bài này 🎉</div><div class="row"><button id="lai">Học lại từ đầu</button><button class="main" id="de">Làm đề</button></div>';
-      $('#lai').onclick=()=>{known.clear();luu();moi()};$('#de').onclick=()=>location.hash='de-'+L.n;return}
-    the(chua.slice(0,10),0);
-  };
-  const the=(lo,k)=>{
-    const g=lo[k],it=(cau[g[0]]||[])[0];let lat=false;
-    app.innerHTML=dau(`thẻ ${k+1}/${lo.length}`)+`<button class="fc" id="fc"></button>
-    <div class="row"><button id="tr"${k?'':' disabled'}>← Trước</button><button id="sau">${k<lo.length-1?'Tiếp →':'Điền từ →'}</button></div>
-    <p style="text-align:center"><button class="link" id="bo">Bỏ qua thẻ, điền từ luôn</button></p>`;
+  const dau=t=>`<p><button onclick="location.hash=''">← Bản đồ</button></p><h1>Tầng ${L.n} · Mỏ ${k+1}</h1><div class="sub">${lo.length} từ · ${t}</div>`;
+  const the=i=>{
+    const g=lo[i],it=(cau[g[0]]||[])[0];let lat=false;
+    app.innerHTML=dau(`thẻ ${i+1}/${lo.length}`)+`<button class="fc" id="fc"></button>
+    <div class="row"><button id="tr"${i?'':' disabled'}>← Trước</button><button id="sau">${i<lo.length-1?'Tiếp →':'Đào (选词填空) →'}</button></div>
+    <p style="text-align:center"><button class="link" id="bo">Bỏ qua thẻ, đào luôn</button></p>`;
     const ve=()=>{$('#fc').innerHTML=lat?`<div class="mat">${esc(g[3])}</div><div class="x">${esc(g[2])}</div>${it?`<div class="vd">${xuong(it.q.replace('____',g[0]))}</div>`:''}`:`<div class="han">${g[0]}</div><div class="x">Chạm để lật</div>`};
     ve();$('#fc').onclick=()=>{lat=!lat;ve()};
-    $('#tr').onclick=()=>the(lo,k-1);$('#sau').onclick=()=>k<lo.length-1?the(lo,k+1):dien(lo);$('#bo').onclick=()=>dien(lo);
+    $('#tr').onclick=()=>the(i-1);$('#sau').onclick=()=>i<lo.length-1?the(i+1):dien();$('#bo').onclick=()=>dien();
   };
-  const dien=lo=>{
-    const bank=mix(lo.map(g=>g[0])),hang=mix(lo);let n=0;
+  const dien=()=>{
+    const hang=mix(lo),sai=new Map();
     const hoi=()=>{
-      if(!hang.length){app.innerHTML=dau('xong một lượt')+`<div class="card" style="text-align:center">Xong ${lo.length} từ!${n?' Em đã sai '+n+' lần.':' Không sai câu nào 👏'}</div><div class="row"><button id="on">Xem lại thẻ</button><button class="main" id="tiep">${known.size<all.length?'Học 10 từ tiếp':'Hoàn thành'}</button></div>`;
-        $('#on').onclick=()=>the(lo,0);$('#tiep').onclick=moi;return}
-      const g=hang[0],ds=cau[g[0]]||[],it=ds[Math.random()*ds.length|0];
-      app.innerHTML=dau(`填空 · còn ${hang.length} câu`)+`<div class="card" style="font-size:20px">${it?xuong(it.q):'____ : '+esc(g[3])}</div>
-      <div class="chips">${bank.map(w=>`<button data-w="${w}">${w}</button>`).join('')}</div><div id="fb"></div>`;
-      app.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
-        const dung=b.dataset.w===g[0];
-        app.querySelectorAll('.chips button').forEach(o=>{o.disabled=true;if(o.dataset.w===g[0])o.classList.add('ok')});
+      if(!hang.length){
+        ST.qua[L.n+'-'+k]=1;save();
+        const s=lo.length-sai.size,so=[...sai.keys()].map(w=>all.findIndex(g=>g[0]===w)+1);
+        gui(L,'Mỏ từ '+(k+1),s,lo.length,[...sai.values()],lo.map(g=>g[0]).filter(w=>!sai.has(w)),so);
+        app.innerHTML=dau('đã đào xong')+`<div class="card" style="text-align:center"><div class="han">💎</div>Đúng ngay ${s}/${lo.length} câu${sai.size?'<div class="x">Cần ôn: '+[...sai.keys()].join('、')+'</div>':' 👏'}</div><div class="row"><button id="on">Xem lại thẻ</button><button class="main" id="tiep">Đi tiếp trên bản đồ</button></div>`;
+        $('#on').onclick=()=>the(0);$('#tiep').onclick=()=>location.hash='';return}
+      const g=hang[0],ds=cau[g[0]],it=ds[Math.random()*ds.length|0];
+      app.innerHTML=dau(`选词填空 · còn ${hang.length} câu`)+`<div class="card" style="font-size:20px">${xuong(it.q)}</div>
+      ${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}<div id="fb"></div>`;
+      app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        const dung=+b.dataset.j===it.a;
+        app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(+o.dataset.j===it.a)o.classList.add('ok')});
         hang.shift();
-        if(dung)known.add(g[0]);else{b.classList.add('bad');known.delete(g[0]);n++;hang.push(g)}
+        if(dung)known.add(g[0]);else{b.classList.add('bad');known.delete(g[0]);hang.push(g);
+          if(!sai.has(g[0]))sai.set(g[0],{w:g[0],py:g[1],vi:g[3],q:it.q,chon:it.o[b.dataset.j],dung:it.o[it.a]})}
         luu();
-        $('#fb').innerHTML=`<div class="card ${dung?'ok':'bad'}"><b>${g[0]}</b> · ${esc(g[3])}${it&&it.x?`<div class="x">${esc(it.x)}</div>`:''}</div><div class="row"><button class="main" id="tiep">Tiếp</button></div>`;
+        $('#fb').innerHTML=`<div class="card ${dung?'ok':'bad'}"><b>${g[0]}</b> · ${esc(g[3])}<div class="x">${esc(it.x)}</div></div><div class="row"><button class="main" id="tiep">Tiếp</button></div>`;
         $('#tiep').onclick=hoi;
       });
     };hoi();
   };
-  moi();
+  the(0);
 }
 
-/* Đề: 选词填空 · 短文填空 · 阅读理解 · 书写 */
+/* Rương đề: 短文填空 · 阅读理解 · 书写 */
 function lamDe(L){
-  const E=X[L.n],mc=cauHoi(L),P=L.p,parts=P.text.split('____');
-  const d=ST.draft[L.n]=ST.draft[L.n]||{a:{},b:{},r:{},w:{}};
-  const n1=mc.length,n2=P.ans.length,n3=E.read.length,T=n1+n2+n3;
+  const E=X[L.n],P=L.p,parts=P.text.split('____');
+  const d=ST.draft['d'+L.n]=ST.draft['d'+L.n]||{b:{},r:{},w:{}};
+  const n1=0,n2=P.ans.length,n3=E.read.length,T=n1+n2+n3;
   const chon=(loai,i,so,text,opts)=>`<div class="card" id="${loai}${i}"><div>${so}. ${esc(text).replace(/\n/g,'<br>')}</div>${opts.map((o,j)=>`<button class="opt${d[loai][i]===j?' on':''}" data-k="${loai}" data-i="${i}" data-j="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}<div class="x"></div></div>`;
   let doan=parts[0];parts.slice(1).forEach((t,i)=>{doan+=`（${n1+i+1}）<select data-b="${i}"><option value="">______</option>${P.bank.map(w=>`<option${d.b[i]===w?' selected':''}>${w}</option>`).join('')}</select>${t}`});
-  app.innerHTML=`<p><button onclick="location.hash=''">← Các bài</button></p><h1>Bài ${L.n} · ${esc(L.title)}</h1>
-  <div class="sub">${T} câu chấm tự động + phần viết</div>
+  app.innerHTML=`<p><button onclick="location.hash=''">← Bản đồ</button></p><h1>🧰 Rương đề · Tầng ${L.n}</h1>
+  <div class="sub">${T} câu chấm tự động + phần viết · đúng ${Math.ceil(T*.6)} câu là mở được rương</div>
   ${ten()?'':'<input id="nm" placeholder="Họ tên của em">'}
-  <h2>第一部分 · 选词填空</h2>${mc.map((q,i)=>chon('a',i,i+1,q.q,q.o)).join('')}
-  <h2>第二部分 · 短文填空</h2><div class="card"><div class="bank">${P.bank.map(w=>`<span>${w}</span>`).join('')}</div><p class="pass">${doan}</p><div class="x" id="bx"></div></div>
-  <h2>第三部分 · 阅读理解</h2>${E.read.map((r,i)=>chon('r',i,n1+n2+i+1,r[0]+'\n★ '+r[1],r[2])).join('')}
-  <h2>第四部分 · 书写</h2>${E.write.map((w,i)=>`<div class="card">${T+i+1}. Đặt câu với từ <b>${w}</b><input data-w="${i}" value="${esc(d.w[i]||'')}"></div>`).join('')}
+  <h2>第一部分 · 短文填空</h2><div class="card"><div class="bank">${P.bank.map(w=>`<span>${w}</span>`).join('')}</div><p class="pass">${doan}</p><div class="x" id="bx"></div></div>
+  <h2>第二部分 · 阅读理解</h2>${E.read.map((r,i)=>chon('r',i,n1+n2+i+1,r[0]+'\n★ '+r[1],r[2])).join('')}
+  <h2>第三部分 · 书写</h2>${E.write.map((w,i)=>`<div class="card">${T+i+1}. Đặt câu với từ <b>${w}</b><input data-w="${i}" value="${esc(d.w[i]||'')}"></div>`).join('')}
   <div class="card">${T+6}. ${esc(E.essay)}<textarea data-w="5" rows="6">${esc(d.w[5]||'')}</textarea></div>
   <div class="row"><button class="main" id="nop">Nộp bài</button></div><div id="kq"></div>`;
   app.onclick=e=>{const b=e.target.closest('.opt[data-k]');if(!b||d.done)return;d[b.dataset.k][b.dataset.i]=+b.dataset.j;save();b.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b))};
@@ -121,39 +144,36 @@ function lamDe(L){
   let hoiLai=false;
   $('#nop').onclick=()=>{
     const nm=$('#nm');if(nm){if(!nm.value.trim()){nm.style.borderColor='var(--bad)';nm.scrollIntoView({block:'center'});return}ST.name=nm.value.trim();save()}
-    const lam=Object.keys(d.a).length+Object.keys(d.r).length+Object.values(d.b).filter(Boolean).length;
+    const lam=Object.keys(d.r).length+Object.values(d.b).filter(Boolean).length;
     if(lam<T&&!hoiLai){hoiLai=true;$('#nop').textContent=`Còn ${T-lam} câu chưa làm — bấm lần nữa để nộp`;return}
     cham();
   };
   function cham(){
     let s=0;const sai=[],dung=[],so=[];
     const them=(g,q,c,da,stt)=>{so.push(stt);sai.push({w:g[0],py:g[1],vi:g[3],q:q,chon:c,dung:da})};
-    mc.forEach((q,i)=>{const o=$('#a'+i).querySelectorAll('.opt');o[q.a].classList.add('ok');
-      if(d.a[i]===q.a){s++;dung.push(q.g[0])}else{if(d.a[i]!==undefined)o[d.a[i]].classList.add('bad');them(q.g,q.q,q.o[d.a[i]]||'(bỏ trống)',q.o[q.a],i+1)}
-      $('#a'+i+' .x').textContent=q.x});
     const bx=[];app.querySelectorAll('select[data-b]').forEach((el,i)=>{const da=P.ans[i];el.disabled=true;
       if(d.b[i]===da){s++;el.classList.add('ok');dung.push(P.gl[i][0])}else{el.classList.add('bad');them(P.gl[i],'Đoạn văn, chỗ '+(n1+i+1),d.b[i]||'(bỏ trống)',da,n1+i+1);bx.push(`(${n1+i+1}) <b>${da}</b> — ${esc(P.exp[i])}`)}});
     $('#bx').innerHTML=bx.join('<br>');
     E.read.forEach((r,i)=>{const o=$('#r'+i).querySelectorAll('.opt');o[r[3]].classList.add('ok');
       if(d.r[i]===r[3])s++;else{if(d.r[i]!==undefined)o[d.r[i]].classList.add('bad');so.push(n1+n2+i+1)}});
     app.querySelectorAll('input[data-w],textarea').forEach(el=>el.readOnly=true);
-    d.done=true;const diem=s+'/'+T;if(!ST.best[L.n]||s>parseInt(ST.best[L.n]))ST.best[L.n]=diem;
-    gui(L,s,T,sai,dung,so);
+    d.done=true;const diem=s+'/'+T,mo=s>=Math.ceil(T*.6);if(mo)ST.qua[L.n+'-4']=1;
+    gui(L,'Rương đề',s,T,sai,dung,so);
     const viet=E.write.map((w,i)=>`${w}: ${d.w[i]||''}`).join('\n')+'\n'+E.essay+'\n'+(d.w[5]||'');
-    delete ST.draft[L.n];save();
+    delete ST.draft['d'+L.n];save();
     $('#nop').parentNode.innerHTML='<button id="lai">Làm lại</button><button id="cp" class="main">Sao chép bài viết gửi cô</button>';
     $('#lai').onclick=()=>{lamDe(L);scrollTo(0,0)};
     $('#cp').onclick=e=>navigator.clipboard.writeText(`${ten()} · HSK4 bài ${L.n}\n${viet}`).then(()=>e.target.textContent='Đã sao chép ✓');
-    $('#kq').innerHTML=`<div class="card" style="text-align:center"><b style="font-size:24px">${diem}</b><div class="x">Câu sai đã được tô đỏ, đáp án đúng tô xanh.</div></div>`;
+    $('#kq').innerHTML=`<div class="card" style="text-align:center"><b style="font-size:24px">${diem}</b><div>${mo?'🏆 Mở được rương! Tầng tiếp theo đã mở.':'Chưa mở được rương, em làm lại nhé.'}</div><div class="x">Câu sai tô đỏ, đáp án đúng tô xanh.</div></div>`;
     $('#kq').scrollIntoView({block:'center'});
   }
 }
 
 /* Gửi điểm và câu sai về Google Sheet; lỗi mạng thì giữ lại gửi lần sau */
-function gui(L,s,T,sai,dung,so){
+function gui(L,phan,s,T,sai,dung,so){
   const at=new Date(),day=new Date(Date.now()+7*36e5).toISOString().slice(0,10),q=doc('hsk4baitap:q',[]);
-  q.push({u:ENDPOINT,o:{name:ten(),bai:'HSK4 · Bài '+L.n+' · Làm đề',s:s,t:T,N:'',T:'',V:so.length?'Sai câu: '+so.join(', '):'',streak:'',d7:'',done:Object.keys(ST.best).length,at:at.toISOString(),day:day}});
-  if(HS)q.push({u:SOLOI,o:{action:'ghi',id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),code:HS.code,cap:'HSK4',bai:'Bài '+L.n,loai:'Về nhà',at:Date.now(),day:day,sai:sai,dung:dung}});
+  q.push({u:ENDPOINT,o:{name:ten(),bai:'HSK4 · Bài '+L.n+' · '+phan,s:s,t:T,N:'',T:'',V:so.length?'Sai câu: '+so.join(', '):'',streak:'',d7:'',done:Object.keys(ST.qua).length,at:at.toISOString(),day:day}});
+  if(HS)q.push({u:SOLOI,o:{action:'ghi',id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),code:HS.code,cap:'HSK4',bai:'Bài '+L.n+' · '+phan,loai:'Về nhà',at:Date.now(),day:day,sai:sai,dung:dung}});
   ghi('hsk4baitap:q',q);xa();
 }
 let dangGui=false;
@@ -165,8 +185,8 @@ async function xa(){
 
 function route(){
   app.onclick=app.onchange=app.oninput=null;
-  const m=location.hash.match(/^#(tu|de)-(\d+)$/),L=m&&D.find(x=>x.n===+m[2]);
-  if(!L)home();else m[1]==='tu'?hocTu(L):lamDe(L);
+  const m=location.hash.match(/^#(tu|de)-(\d+)(?:-([0-3]))?$/),L=m&&D.find(x=>x.n===+m[2]),k=m?(m[1]==='de'?4:+(m[3]||0)):0;
+  if(!L||!duong().some(x=>x.L===L&&x.k===k&&x.mo))home();else k<4?hocTu(L,k):lamDe(L);
   scrollTo(0,0);
 }
 Promise.all([fetch('../data.json').then(r=>r.json()),fetch('them.json').then(r=>r.json())]).then(([d,x])=>{D=d.filter(l=>!l.on&&x[l.n]);X=x;addEventListener('hashchange',route);route();xa()})
