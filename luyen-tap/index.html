@@ -124,7 +124,7 @@ function quiz(){
     h+='<div class="q">';
     if(t==='x'){
       const chon=R.a[i]||[],nut=(j,tr)=>'<button data-q="'+i+'" data-w="'+j+'"'+(R.done?' disabled':'')+' class="'+(R.done&&tr?(ok?'ok':'bad'):'')+'">'+esc(it.w[j])+'</button>';
-      h+='<div class="qt"><b>'+(i+1)+'.</b> Bấm các từ theo đúng thứ tự.</div><div class="row" style="min-height:48px;border-bottom:1.5px dashed var(--line);padding-bottom:8px">'+chon.map(j=>nut(j,true)).join('')+'</div><div class="row" style="margin-top:8px">'+p.filter(j=>!chon.includes(j)).map(j=>nut(j)).join('')+'</div>';
+      h+='<div class="qt"><b>'+(i+1)+'.</b> Bấm các từ theo đúng thứ tự.</div><div class="row" style="min-height:48px;border-bottom:1.5px dashed var(--line);padding-bottom:8px">'+chon.map(j=>nut(j,true)).join('')+'<span style="align-self:flex-end;font-size:26px">'+((/[。？！]\s*$/.exec(it.day)||['。'])[0].trim())+'</span></div><div class="row" style="margin-top:8px">'+p.filter(j=>!chon.includes(j)).map(j=>nut(j)).join('')+'</div>';
     }else h+='<div class="qt"><b>'+(i+1)+'.</b> '+esc(it.q)+'</div><div class="os">'+p.map((o,j)=>{
       let cl='';if(R.done){if(o===it.a)cl='ok';else if(R.a[i]===j)cl='bad'}
       return '<button data-q="'+i+'" data-o="'+j+'" class="'+cl+'" aria-pressed="'+(R.a[i]===j)+'"'+(R.done?' disabled':'')+'>'+'ABCD'[j]+'. '+esc(it.o[o])+'</button>'}).join('')+'</div>';

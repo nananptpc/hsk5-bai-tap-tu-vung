@@ -20,7 +20,8 @@ input{font:inherit;width:100%;box-sizing:border-box;padding:10px;border:1.5px so
 #bar{position:sticky;top:0;background:#fff;padding:6px 0;border-bottom:1px solid var(--line);z-index:1}
 #bar progress{width:100%;height:10px;accent-color:var(--c)}#dem{font-size:14px;color:var(--mut)}
 audio{width:100%}#kq{text-align:center;font-size:19px;color:var(--c)}
-</style></head>
+</style><style>.chips.ans[data-dau]::after{content:attr(data-dau);align-self:flex-end;font-size:26px;line-height:1.6}</style><script>const PHAY={'王老师您好':'王老师，您好','虽然很累但是我很高兴':'虽然很累，但是我很高兴','除了他以外我们都去':'除了他以外，我们都去','如果下雨我就不去了':'如果下雨，我就不去了','先吃饭然后去图书馆':'先吃饭，然后去图书馆','只要努力就能做好':'只要努力，就能做好','只有努力才能学好':'只有努力，才能学好','为了健康我每天跑步':'为了健康，我每天跑步'},dauCuoi=v=>/[?？]\s*$/.test(v)?'？':/[!！]\s*$/.test(v)?'！':'。',cauDu=(c,v)=>/[。？！]$/.test(c)?c:(PHAY[c]||c)+dauCuoi(v);</script>
+</head>
 <body><main><h1>HSK2 (3.0) · Bài 14 · Ngày Tết, con người</h1><p><label>Họ tên<input id="nm" autocomplete="name"></label></p>
 <div id="bar"><progress id="pg" value="0" max="1"></progress><div id="dem"></div></div><div id="app"></div>
 <p id="kq" role="status"></p><button class="big" id="nop">Nộp bài</button><p id="sst" role="status"></p></main>
@@ -44,9 +45,9 @@ function make(){Q=[];done=false;let h='';
  D.nghe.forEach(([cau,o,gt],n)=>chon('<audio controls preload="metadata" src="audio/0'+(n+1)+'.mp3" data-nghe></audio><div>'+cau+'</div>',o,gt));
  sec('4. Chọn câu hợp tình huống','');mix(D.th).forEach(([d,o,gt])=>chon(d,o,gt));
  sec('5. Sắp xếp câu','Bấm các từ theo đúng thứ tự.');
- D.xep.forEach(([w,p,vi])=>{let m=mix(w.map((t,j)=>({t,p:p[j]})));if(m.map(x=>x.t).join('')===w.join(''))m.reverse();add({k:'x',w:m,r:w.join(''),a:[],gt:'Đáp án: '+zh(w.join(''),p.join(' '))},i=>vi+'<div class="chips ans"></div><div class="chips bank"></div>')});
+ D.xep.forEach(([w,p,vi])=>{let m=mix(w.map((t,j)=>({t,p:p[j]})));if(m.map(x=>x.t).join('')===w.join(''))m.reverse();add({k:'x',w:m,r:w.join(''),a:[],gt:'Đáp án: '+zh(cauDu(w.join(''),vi),p.join(' '))},i=>vi+'<div class="chips ans" data-dau="'+dauCuoi(vi)+'"></div><div class="chips bank"></div>')});
  /*DOC*/[{"t": "Điền từ vào câu 填空", "hd": "Chọn từ thích hợp cho chỗ trống.", "q": [["<span class=\"z\" lang=\"zh\">请问，您___什么？<\/span>", ["房子", "过年", "跳舞", "姓", "眼睛", "站"], 3, ""], ["<span class=\"z\" lang=\"zh\">这个小孩儿的___很大。<\/span>", ["房子", "过年", "跳舞", "姓", "眼睛", "站"], 4, ""], ["<span class=\"z\" lang=\"zh\">他们的新___很大很漂亮。<\/span>", ["房子", "过年", "跳舞", "姓", "眼睛", "站"], 0, ""], ["<span class=\"z\" lang=\"zh\">___的时候，一家人都回家。<\/span>", ["房子", "过年", "跳舞", "姓", "眼睛", "站"], 1, ""], ["<span class=\"z\" lang=\"zh\">那个女孩儿___跳得很好。<\/span>", ["房子", "过年", "跳舞", "姓", "眼睛", "站"], 2, ""]]}, {"t": "Đọc hiểu", "hd": "<div class=\"q\"><span class=\"z\" lang=\"zh\">过年了，我们一家人去爷爷的房子。那儿有一个三岁的小孩儿，是爷爷朋友的女儿。她的眼睛很大，很喜欢跳舞。大家看她跳舞，都笑了。<\/span><\/div>", "q": [["<span class=\"z\" lang=\"zh\">过年他们去哪儿？<\/span>", ["饭店", "爷爷家", "朋友家"], 1, ""], ["<span class=\"z\" lang=\"zh\">小孩儿几岁？<\/span>", ["五岁", "两岁", "三岁"], 2, ""], ["<span class=\"z\" lang=\"zh\">她喜欢做什么？<\/span>", ["唱歌", "跳舞", "画画儿"], 1, ""]]}].forEach(g=>{sec(g.t,g.hd);g.q.forEach(([d,o,r,gx])=>add({k:'c',o:o.map((t,j)=>({t,r:j===r})),a:null,gt:'Đáp án: '+o[r].split('|')[0],gx},i=>d+'<div class="ops">'+Q[i].o.map((x,j)=>'<button data-i="'+i+'" data-j="'+j+'">'+opt(x.t)+'</button>').join('')+'</div>'));
- (g.x||[]).forEach(([w,rs,vi,gx])=>{let m=mix(w.map(t=>({t,p:''})));if(rs.includes(m.map(x=>x.t).join('')))m.reverse();add({k:'x',w:m,r:rs[0],rs,a:[],gt:'Đáp án: '+zh(vi),gx},i=>'<div class="chips ans"></div><div class="chips bank"></div>')})});
+ (g.x||[]).forEach(([w,rs,vi,gx])=>{let m=mix(w.map(t=>({t,p:''})));if(rs.includes(m.map(x=>x.t).join('')))m.reverse();add({k:'x',w:m,r:rs[0],rs,a:[],gt:'Đáp án: '+zh(cauDu(vi,vi)),gx},i=>'<div class="chips ans" data-dau="'+dauCuoi(vi)+'"></div><div class="chips bank"></div>')})});
 /*/DOC*/
  sec('★ Thử thêm','Không bắt buộc, không tính điểm.');
  D.them.forEach(([cn,p,goi,o])=>chon(zh(cn,p)+'<span class="py">Gợi ý: '+goi+'</span>',o,cn+' = '+o[0],'',true));
