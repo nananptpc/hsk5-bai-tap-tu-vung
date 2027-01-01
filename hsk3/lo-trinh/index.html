@@ -37,6 +37,7 @@ details{border-top:1.5px solid var(--vien)}summary{padding:10px 14px;font-size:1
 [data-mau] .moc.c .tron b{box-shadow:0 5px 0 color-mix(in srgb,var(--do) 65%,#000)}[data-mau] .so,[data-mau] .tuan i:not(.x){background:var(--cl)}[data-mau] a.st:not(.now):hover{background:var(--cl)}
 [data-mau] .ruong{background:color-mix(in srgb,var(--do) 45%,#fff)}[data-mau] .o{background:var(--cl)}[data-mau] .o small{color:var(--do)}[data-mau] .o.c{outline-color:var(--do)}
 [data-mau] .canh{background:linear-gradient(var(--cl),#fff 70%,#b9d08a 70%,#a9c277)}
+.st.vuot{border:1.5px dashed var(--do);color:var(--do);margin-bottom:4px}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);max-width:480px}aside{position:static;grid-row:2}.canh svg{height:130px}}
 </style></head>
 <body><main><header><button class="nut" id="doi"></button><h1>HSK3 · Lộ trình học</h1><div class="s" id="dem"></div><div class="thanh"><i id="tl"></i></div></header>
@@ -47,8 +48,9 @@ let st={};try{st=JSON.parse(localStorage.getItem('hsk3-lotrinh'))||{}}catch(e){}
 const mo=+P.get('mo');if(mo){for(const[s,t]of N){if(t==='Bài '+mo)break;st[s]=[1,2,3,4]}try{localStorage.setItem('hsk3-lotrinh',JSON.stringify(st))}catch(e){}history.replaceState(null,'',location.pathname)}
 let bt={};try{bt=(JSON.parse(localStorage.getItem('hsk3-baitap:v1'))||{}).b||{}}catch(e){}
 let ngay=[];try{ngay=JSON.parse(localStorage.getItem('hsk-ngay'))||[]}catch(e){}
+let vuot=[];try{vuot=JSON.parse(localStorage.getItem('hsk3-vuot'))||[]}catch(e){}
 const nop=n=>[n+'',n+'v'].some(k=>bt[k]&&bt[k].t>0);
-const $=s=>document.querySelector(s),so=s=>(st[s]||[]).length,full=s=>so(s)===4,cur=Math.max(0,N.findIndex(([s])=>!full(s)));let chon=cur;
+const $=s=>document.querySelector(s),so=s=>(st[s]||[]).length,full=s=>so(s)===4,cur=Math.max(0,N.findIndex(([s])=>!full(s)&&!vuot.includes(s)));let chon=cur;
 const BAI=N.map((x,i)=>i).filter(i=>N[i][0].startsWith('bai')),MUC=['Đất trống','Hạt đã nảy mầm','Cây non','Cây đã lớn','Cây ra quả'];
 /* cây vẽ theo 5 mức (0–4) */
 const la=(x,y,g,r)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+r*.5+'" transform="rotate('+g+' '+x+' '+y+')" fill="#4f9a3f"/>';
@@ -64,15 +66,15 @@ function cay(m,hoa){let c='<ellipse cx="50" cy="84" rx="30" ry="8" fill="#8a5a33
 const svg=(m,hoa,ten)=>'<svg viewBox="6 2 88 92" role="img" aria-label="'+ten+'">'+cay(m,hoa)+'</svg>';
 const coHoa=i=>N[i][0].startsWith('bai')&&nop(+N[i][0].split('-')[2]||1);
 function cacBuoc(i){const[s]=N[i],on=s.startsWith('on'),x=st[s]||[];
- return '<div class="p">'+TEN.map((t,j)=>{const k=j+1,dx=x.includes(k),mk=gv||dx||k===1||x.includes(j),toi=!dx&&(k===1||x.includes(j));
+ return '<div class="p">'+(on&&!full(s)?'<a class="st vuot" href="../'+s+'/?vuot=1"><em>⏭</em>Học vượt: đúng từ 80% là mở hết các bài trước</a>':'')+TEN.map((t,j)=>{const k=j+1,dx=x.includes(k),kin=on&&!gv&&i!==cur&&!full(s)&&!vuot.includes(s),mk=!kin&&(gv||dx||k===1||x.includes(j)||vuot.includes(s)),toi=!kin&&!dx&&(k===1||x.includes(j));
   return mk?'<a class="st'+(toi?' now':'')+'" href="'+(k===1&&!on?'tu.html?bai='+s.replace(/^bai-tap-?/,'').replace(/^$/,'1')+(gv?'&gv=1':''):'../'+s+'/?buoc='+k+(gv?'&gv=1':''))+'"><em>'+(dx?'✓':'▶')+'</em>'+k+'. '+t+'</a>':'<span class="st"><em>🔒</em>'+k+'. '+t+'</span>'}).join('')+(s.startsWith('bai')&&'HSK3'==='HSK3'?'<a class="st" href="../bai-tap/#'+(+s.split('-')[2])+'"><em>'+(nop(+s.split('-')[2])?'✓':'✎')+'</em>5. Bài tập theo bài: viết, dịch</a>':'')+'<a class="st" href="../viet/'+s+'.pdf" target="_blank" rel="noopener"><em>✍</em>Phiếu viết tay (in ra làm)</a></div>'}
-function danhSach(){let h='';N.forEach(([s,ten,phu],i)=>{const on=s.startsWith('on'),done=full(s),open=gv||done||i===cur,thu=BAI.indexOf(i);
+function danhSach(){let h='';N.forEach(([s,ten,phu],i)=>{const on=s.startsWith('on'),done=full(s),open=gv||done||i===cur||on||vuot.includes(s),thu=BAI.indexOf(i);
  if(!on&&thu%5===0){const het=Math.min(thu+5,BAI.length);h+='<h2>Chặng '+(thu/5+1)+' · Bài '+(thu+1)+'–'+het+'</h2>'}
  const x=st[s]||[];
  h+='<div class="bai'+(done?' d':i===cur?' c':'')+(open?'':' khoa')+(on?' on':'')+'" id="b'+i+'"><button class="dau" data-i="'+i+'" aria-expanded="'+(i===chon&&open)+'"><span class="so">'+(done?'✓':!open?'🔒':on?'★':thu+1)+'</span><span class="ten"><b>'+ten+'</b><span>'+phu+'</span></span><span class="cham" aria-label="'+x.length+' trên 4 bước">'+[1,2,3,4].map(k=>'<i'+(x.includes(k)?' class="x"':'')+'></i>').join('')+'</span></button>';
  if(i===chon&&open)h+=cacBuoc(i);
  h+='</div>'});$('#p').innerHTML=h}
-function duongDi(){let h='';const X=[0,48,72,48,0,-48,-72,-48];N.forEach(([s,ten,phu],i)=>{const on=s.startsWith('on'),done=full(s),open=gv||done||i===cur,thu=BAI.indexOf(i),x=st[s]||[];
+function duongDi(){let h='';const X=[0,48,72,48,0,-48,-72,-48];N.forEach(([s,ten,phu],i)=>{const on=s.startsWith('on'),done=full(s),open=gv||done||i===cur||on||vuot.includes(s),thu=BAI.indexOf(i),x=st[s]||[];
  if(!on&&thu%5===0)h+='<div class="bien">Chặng '+(thu/5+1)+'<span>Bài '+(thu+1)+'–'+Math.min(thu+5,BAI.length)+'</span></div>';
  h+='<div class="moc'+(done?' d':i===cur?' c':'')+(on?' on':'')+'" id="b'+i+'" style="--x:'+X[i%8]+'px">'+(i===cur?'<div class="moi">'+(x.length?'Học tiếp':'Bắt đầu')+'</div><br>':'')+'<button class="tron" data-i="'+i+'" aria-expanded="'+(i===chon&&open)+'" aria-label="'+ten+', '+x.length+' trên 4 bước'+(open?'':', đang khoá')+'" style="--t:'+x.length*25+'"><span></span><b>'+(done?'✓':!open?'🔒':on?'★':thu+1)+'</b></button><small>'+(on?ten:ten+' · '+phu)+'</small></div>';
  if(i===chon&&open)h+='<div class="bang">'+cacBuoc(i)+'</div>'});$('#p').innerHTML=h}
@@ -89,7 +91,7 @@ function chuoi(){const iso=d=>new Date(Date.now()+7*36e5-d*864e5).toISOString().
  $('#chuoi').innerHTML='<p>🔥 <b>'+n+'</b> ngày liên tiếp · '+(co(0)?'hôm nay đã tưới cây':'hôm nay làm 1 bước để tưới cây')+'</p><div class="tuan">'+[6,5,4,3,2,1,0].map(d=>'<div><i class="'+(co(d)?'x':'')+(d?'':' nay')+'">'+(co(d)?'💧':'')+'</i>'+['CN','T2','T3','T4','T5','T6','T7'][new Date(iso(d)+'T00:00Z').getUTCDay()]+'</div>').join('')+'</div>'}
 function ve(){kieu==='duong'?duongDi():danhSach();$('#doi').textContent=kieu==='duong'?'☰ Danh sách':'〰 Đường đi';vuon();chuoi();const xong=BAI.filter(j=>full(N[j][0])).length,buoc=BAI.reduce((a,j)=>a+so(N[j][0]),0);
  $('#dem').textContent='Đã xong '+xong+'/18 bài · Xong bài trên mới mở bài dưới';$('#tl').style.width=buoc/(BAI.length*4)*100+'%'}
-const duoc=i=>gv||full(N[i][0])||i===cur;
+const duoc=i=>gv||full(N[i][0])||i===cur||N[i][0].startsWith('on')||vuot.includes(N[i][0]);
 $('#p').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;document.querySelectorAll('.nhac').forEach(x=>x.remove());
  if(duoc(i)){chon=i;ve()}else b.insertAdjacentHTML('afterend','<p class="nhac" role="status">Em học xong bài trước đã nhé.</p>')};
 $('#ruong').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;if(!duoc(i))return;chon=i;ve();$('#b'+i).scrollIntoView({block:'center'})};

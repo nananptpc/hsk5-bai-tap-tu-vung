@@ -28,7 +28,7 @@ document.head.appendChild(Object.assign(document.createElement('script'),{src:'.
 const trai=document.createElement('nav'),phai=document.createElement('aside');trai.id='trai';phai.id='phai';trai.className=phai.className='cot';
 trai.setAttribute('aria-label','Các phần của bài');
 const xong=()=>get('hsk'+C+'-lotrinh',{})[slug]||[];
-function veTrai(){const x=xong();trai.innerHTML='<div class="the"><h3>'+tieude+'</h3>'+TEN.map((t,j)=>{const n=j+1,da=x.includes(n),mo=gv||da||n===1||x.includes(j),nay=n===k,
+function veTrai(){const x=xong();trai.innerHTML='<div class="the"><h3>'+tieude+'</h3>'+TEN.map((t,j)=>{const n=j+1,da=x.includes(n),mo=gv||da||n===1||x.includes(j)||get('hsk'+C+'-vuot',[]).includes(slug),nay=n===k,
  trong='<i>'+(da?'✓':mo?'○':'🔒')+'</i><span>'+n+'. '+t+'<br><small>'+(da?'Đã hoàn thành':nay?'Đang làm':'Chưa hoàn thành')+'</small></span>';
  return mo?'<a class="muc'+(nay?' nay':'')+'" href="'+href(n)+'"'+(nay?' aria-current="page"':'')+'>'+trong+'</a>':'<div class="muc khoa">'+trong+'</div>'}).join('')+
  (C==='3'&&!on?'<a class="muc" href="../bai-tap/#'+bai+'"><i>✎</i><span>5. Bài tập theo bài</span></a>':'')+'<a class="muc" href="../viet/'+slug+'.pdf" target="_blank" rel="noopener"><i>✍</i><span>Phiếu viết tay</span></a><a class="muc" href="../lo-trinh/'+(gv?'?gv=1':'')+'"><i>‹</i><span>Lộ trình</span></a></div>'}
