@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSK4 (3.0) · Học từ và luyện đề theo bài</title>
+<style>
+:root{--teal-d:#1f7a7a;--teal-l:#d8eef0;--ink:#1d2a2c;--mut:#5d6f72;--ok:#1d8a4b;--okl:#dff3e6;--bad:#c0392b;--badl:#fbe4e1;--line:#cfe0e2}
+*{box-sizing:border-box}
+body{margin:0;background:#f6fafa;color:var(--ink);font-family:"American Typewriter","Yuanti SC","PingFang SC","Noto Sans SC",sans-serif;font-size:17px;line-height:1.65}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 14px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:24px;text-align:center;margin:8px 0 4px}h2{font-size:18px;color:var(--teal-d);margin:24px 0 8px}
+.sub{text-align:center;color:var(--mut);font-size:14px;margin-bottom:14px}
+.card{display:block;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>button{flex:1;min-width:140px}
+.main{background:var(--teal-d);border-color:var(--teal-d);color:#fff}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.on{border-color:var(--teal-d);background:var(--teal-l)}.ok{border-color:var(--ok)!important;background:var(--okl)!important}.bad{border-color:var(--bad)!important;background:var(--badl)!important}
+.big{font-size:34px;text-align:center;margin:18px 0}
+.x{font-size:14px;color:var(--mut);margin-top:4px}
+.bank{display:flex;flex-wrap:wrap;gap:6px}.bank span{background:var(--teal-l);border-radius:8px;padding:2px 10px}
+select{font:inherit;border:1.5px solid var(--line);border-radius:8px;padding:2px 6px;background:#fff;color:var(--ink)}
+textarea,input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.pass{line-height:2.4}
+</style>
+<script src="../../theme.js"></script></head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const ON=location.hostname.endsWith('.github.io');
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec';
+const SOLOI='https://script.google.com/macros/s/AKfycbyBiuD6xE6GYRegU7PoJ6f-_QJmttO9fmXz6sa2krrSoIINKxfi2r2AGIrvmtv-uTm0/exec';
+const doc=(k,m)=>{try{return JSON.parse(localStorage.getItem(k))||m}catch(e){return m}};
+const ghi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const HS=doc('solo:hs',null);
+let D,X,ST=doc('hsk4baitap:v1',{name:'',best:{},thuoc:{},draft:{}});
+const save=()=>ghi('hsk4baitap:v1',ST);
+const ten=()=>(HS&&HS.name)||ST.name||(doc('hsk4vocab:v1',{}).name)||'';
+const words=L=>[...new Map(L.items.map(i=>[i.g[0],i.g])).values()];
+// một câu cho mỗi từ; thứ tự cố định theo bài để nháp không bị lệch
+const cauHoi=L=>{const m=[...new Map(L.items.map(i=>[i.g[0],i])).values()];let s=L.n*97+13;for(let i=m.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=s%(i+1);[m[i],m[j]]=[m[j],m[i]]}return m};
+
+function home(){
+  app.innerHTML='<h1>HSK4 (3.0) · Học từ và luyện đề</h1><div class="sub">Mỗi bài: học thuộc từ trước, rồi làm bài dạng đề</div>'+
+  D.map(L=>{const t=(ST.thuoc[L.n]||[]).length,n=words(L).length,b=ST.best[L.n];return `<div class="card"><b>Bài ${L.n} · ${esc(L.title)}</b>
+  <div class="x">Đã thuộc ${t}/${n} từ${b?' · điểm đề cao nhất '+b:''}</div>
+  <div class="row"><button onclick="location.hash='tu-${L.n}'">Học thuộc từ</button><button class="main" onclick="location.hash='de-${L.n}'">Làm đề</button></div></div>`}).join('')+
+  '<p class="x" style="text-align:center"><a href="../">← HSK4</a></p>';
+}
+
+/* Học thuộc: xem bảng từ, rồi chọn chữ Hán theo nghĩa và ngược lại; sai thì gặp lại đến khi đúng */
+function hocTu(L){
+  const all=words(L),known=new Set(ST.thuoc[L.n]||[]);
+  const xem=()=>{app.innerHTML=`<p><button onclick="location.hash=''">← Các bài</button></p><h1>Bài ${L.n} · Từ vựng</h1>
+    <div class="sub">Đã thuộc ${known.size}/${all.length}. Nhìn kỹ rồi bấm kiểm tra.</div>
+    <div class="row"><button class="main" id="go">Kiểm tra ${Math.min(10,all.length-known.size)||10} từ</button><button id="lai">Học lại từ đầu</button></div>
+    ${all.map(g=>`<div class="card"><b style="font-size:22px">${g[0]}</b> ${known.has(g[0])?'<span style="color:var(--ok)">✓</span>':''}<div class="x">${esc(g[2])} · ${esc(g[3])}</div></div>`).join('')}`;
+    $('#go').onclick=kiem;$('#lai').onclick=()=>{known.clear();ST.thuoc[L.n]=[];save();xem()};};
+  const kiem=()=>{
+    let q=mix(all.filter(g=>!known.has(g[0]))).slice(0,10);if(!q.length)q=mix(all).slice(0,10);
+    const hang=q.map(g=>({g,can:2,sai:false}));
+    const hoi=()=>{
+      if(!hang.length){xem();return}
+      const h=hang[0],g=h.g,nguoc=h.can===1;// lượt 1: nghĩa → chữ, lượt 2: chữ → nghĩa
+      const lay=x=>nguoc?x[3]:x[0];
+      const op=mix([g,...mix(all.filter(x=>x[0]!==g[0]&&x[3]!==g[3])).slice(0,3)]);
+      app.innerHTML=`<p><button id="ve">← Dừng</button></p><div class="sub">Còn ${hang.length} từ</div><div class="big">${esc(nguoc?g[0]:g[3])}</div>${op.map((x,i)=>`<button class="opt" data-i="${i}">${esc(lay(x))}</button>`).join('')}<div id="fb"></div>`;
+      $('#ve').onclick=xem;
+      app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        const dung=op[b.dataset.i][0]===g[0];
+        app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(op[o.dataset.i][0]===g[0])o.classList.add('ok')});
+        hang.shift();
+        if(dung){h.can--;if(h.can)hang.splice(Math.min(3,hang.length),0,h);else{known.add(g[0]);ST.thuoc[L.n]=[...known];save()}setTimeout(hoi,600)}
+        else{b.classList.add('bad');h.can=2;known.delete(g[0]);ST.thuoc[L.n]=[...known];save();hang.splice(Math.min(2,hang.length),0,h);
+          $('#fb').innerHTML=`<div class="card"><b>${g[0]}</b>: ${esc(g[3])}</div><button class="main" id="tiep">Tiếp</button>`;$('#tiep').onclick=hoi}
+      });
+    };hoi();
+  };
+  xem();
+}
+
+/* Đề: 选词填空 · 短文填空 · 阅读理解 · 书写 */
+function lamDe(L){
+  const E=X[L.n],mc=cauHoi(L),P=L.p,parts=P.text.split('____');
+  const d=ST.draft[L.n]=ST.draft[L.n]||{a:{},b:{},r:{},w:{}};
+  const n1=mc.length,n2=P.ans.length,n3=E.read.length,T=n1+n2+n3;
+  const chon=(loai,i,so,text,opts)=>`<div class="card" id="${loai}${i}"><div>${so}. ${esc(text).replace(/\n/g,'<br>')}</div>${opts.map((o,j)=>`<button class="opt${d[loai][i]===j?' on':''}" data-k="${loai}" data-i="${i}" data-j="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}<div class="x"></div></div>`;
+  let doan=parts[0];parts.slice(1).forEach((t,i)=>{doan+=`（${n1+i+1}）<select data-b="${i}"><option value="">______</option>${P.bank.map(w=>`<option${d.b[i]===w?' selected':''}>${w}</option>`).join('')}</select>${t}`});
+  app.innerHTML=`<p><button onclick="location.hash=''">← Các bài</button></p><h1>Bài ${L.n} · ${esc(L.title)}</h1>
+  <div class="sub">${T} câu chấm tự động + phần viết</div>
+  ${ten()?'':'<input id="nm" placeholder="Họ tên của em">'}
+  <h2>第一部分 · 选词填空</h2>${mc.map((q,i)=>chon('a',i,i+1,q.q,q.o)).join('')}
+  <h2>第二部分 · 短文填空</h2><div class="card"><div class="bank">${P.bank.map(w=>`<span>${w}</span>`).join('')}</div><p class="pass">${doan}</p><div class="x" id="bx"></div></div>
+  <h2>第三部分 · 阅读理解</h2>${E.read.map((r,i)=>chon('r',i,n1+n2+i+1,r[0]+'\n★ '+r[1],r[2])).join('')}
+  <h2>第四部分 · 书写</h2>${E.write.map((w,i)=>`<div class="card">${T+i+1}. Đặt câu với từ <b>${w}</b><input data-w="${i}" value="${esc(d.w[i]||'')}"></div>`).join('')}
+  <div class="card">${T+6}. ${esc(E.essay)}<textarea data-w="5" rows="6">${esc(d.w[5]||'')}</textarea></div>
+  <div class="row"><button class="main" id="nop">Nộp bài</button></div><div id="kq"></div>`;
+  app.onclick=e=>{const b=e.target.closest('.opt[data-k]');if(!b||d.done)return;d[b.dataset.k][b.dataset.i]=+b.dataset.j;save();b.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b))};
+  app.onchange=app.oninput=e=>{const s=e.target;if(s.dataset.b!==undefined){d.b[s.dataset.b]=s.value;save()}else if(s.dataset.w!==undefined){d.w[s.dataset.w]=s.value;save()}};
+  let hoiLai=false;
+  $('#nop').onclick=()=>{
+    const nm=$('#nm');if(nm){if(!nm.value.trim()){nm.style.borderColor='var(--bad)';nm.scrollIntoView({block:'center'});return}ST.name=nm.value.trim();save()}
+    const lam=Object.keys(d.a).length+Object.keys(d.r).length+Object.values(d.b).filter(Boolean).length;
+    if(lam<T&&!hoiLai){hoiLai=true;$('#nop').textContent=`Còn ${T-lam} câu chưa làm — bấm lần nữa để nộp`;return}
+    cham();
+  };
+  function cham(){
+    let s=0;const sai=[],dung=[],so=[];
+    const them=(g,q,c,da,stt)=>{so.push(stt);sai.push({w:g[0],py:g[1],vi:g[3],q:q,chon:c,dung:da})};
+    mc.forEach((q,i)=>{const o=$('#a'+i).querySelectorAll('.opt');o[q.a].classList.add('ok');
+      if(d.a[i]===q.a){s++;dung.push(q.g[0])}else{if(d.a[i]!==undefined)o[d.a[i]].classList.add('bad');them(q.g,q.q,q.o[d.a[i]]||'(bỏ trống)',q.o[q.a],i+1)}
+      $('#a'+i+' .x').textContent=q.x});
+    const bx=[];app.querySelectorAll('select[data-b]').forEach((el,i)=>{const da=P.ans[i];el.disabled=true;
+      if(d.b[i]===da){s++;el.classList.add('ok');dung.push(P.gl[i][0])}else{el.classList.add('bad');them(P.gl[i],'Đoạn văn, chỗ '+(n1+i+1),d.b[i]||'(bỏ trống)',da,n1+i+1);bx.push(`(${n1+i+1}) <b>${da}</b> — ${esc(P.exp[i])}`)}});
+    $('#bx').innerHTML=bx.join('<br>');
+    E.read.forEach((r,i)=>{const o=$('#r'+i).querySelectorAll('.opt');o[r[3]].classList.add('ok');
+      if(d.r[i]===r[3])s++;else{if(d.r[i]!==undefined)o[d.r[i]].classList.add('bad');so.push(n1+n2+i+1)}});
+    app.querySelectorAll('input[data-w],textarea').forEach(el=>el.readOnly=true);
+    d.done=true;const diem=s+'/'+T;if(!ST.best[L.n]||s>parseInt(ST.best[L.n]))ST.best[L.n]=diem;
+    gui(L,s,T,sai,dung,so);
+    const viet=E.write.map((w,i)=>`${w}: ${d.w[i]||''}`).join('\n')+'\n'+E.essay+'\n'+(d.w[5]||'');
+    delete ST.draft[L.n];save();
+    $('#nop').parentNode.innerHTML='<button id="lai">Làm lại</button><button id="cp" class="main">Sao chép bài viết gửi cô</button>';
+    $('#lai').onclick=()=>{lamDe(L);scrollTo(0,0)};
+    $('#cp').onclick=e=>navigator.clipboard.writeText(`${ten()} · HSK4 bài ${L.n}\n${viet}`).then(()=>e.target.textContent='Đã sao chép ✓');
+    $('#kq').innerHTML=`<div class="card" style="text-align:center"><b style="font-size:24px">${diem}</b><div class="x">Câu sai đã được tô đỏ, đáp án đúng tô xanh.</div></div>`;
+    $('#kq').scrollIntoView({block:'center'});
+  }
+}
+
+/* Gửi điểm và câu sai về Google Sheet; lỗi mạng thì giữ lại gửi lần sau */
+function gui(L,s,T,sai,dung,so){
+  const at=new Date(),day=new Date(Date.now()+7*36e5).toISOString().slice(0,10),q=doc('hsk4baitap:q',[]);
+  q.push({u:ENDPOINT,o:{name:ten(),bai:'HSK4 · Bài '+L.n+' · Làm đề',s:s,t:T,N:'',T:'',V:so.length?'Sai câu: '+so.join(', '):'',streak:'',d7:'',done:Object.keys(ST.best).length,at:at.toISOString(),day:day}});
+  if(HS)q.push({u:SOLOI,o:{action:'ghi',id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),code:HS.code,cap:'HSK4',bai:'Bài '+L.n,loai:'Về nhà',at:Date.now(),day:day,sai:sai,dung:dung}});
+  ghi('hsk4baitap:q',q);xa();
+}
+let dangGui=false;
+async function xa(){
+  if(!ON||dangGui)return;dangGui=true;
+  try{let q;while((q=doc('hsk4baitap:q',[])).length){const r=await fetch(q[0].u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0].o)});if(!r.ok)break;ghi('hsk4baitap:q',doc('hsk4baitap:q',[]).slice(1))}}catch(e){}
+  dangGui=false;
+}
+
+function route(){
+  app.onclick=app.onchange=app.oninput=null;
+  const m=location.hash.match(/^#(tu|de)-(\d+)$/),L=m&&D.find(x=>x.n===+m[2]);
+  if(!L)home();else m[1]==='tu'?hocTu(L):lamDe(L);
+  scrollTo(0,0);
+}
+Promise.all([fetch('../data.json').then(r=>r.json()),fetch('them.json').then(r=>r.json())]).then(([d,x])=>{D=d.filter(l=>!l.on&&x[l.n]);X=x;addEventListener('hashchange',route);route();xa()})
+.catch(()=>app.innerHTML='<p>Chưa tải được bài. Em kiểm tra mạng rồi tải lại trang.</p>');
+</script>
+</body>
+</html>
