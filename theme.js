@@ -55,3 +55,21 @@ var HSK_MAU = 'hong';  // Màu mặc định khi học sinh chưa chọn: hong, 
   addEventListener('storage',function(e){if(e.key===K||e.key===null)tat(doc())});
   addEventListener('pageshow',function(e){if(e.persisted&&doc()!==T)tat(doc())});
 })();
+
+// Nút “Trang chủ” ở góc dưới trái cho mọi trang con (trang đã có sẵn link về trang chủ thì thôi).
+(function(){
+  var sc=document.currentScript;if(!sc)return;
+  var goc=new URL('.',sc.src),sach=function(p){return p.replace(/index\.html$/,'')};
+  if(sach(location.pathname)===goc.pathname)return;
+  function gan(){
+    if(document.getElementById('nha'))return;
+    var co=[].some.call(document.querySelectorAll('a[href]'),function(a){return a.origin===location.origin&&sach(a.pathname)===goc.pathname&&a.offsetParent});
+    if(co)return;
+    var s=document.createElement('style');
+    s.textContent='#nha{position:fixed;left:12px;bottom:12px;z-index:30;font:14px "American Typewriter",serif;background:#fff;color:#1d2430;border:1px solid #ccd6e0;border-radius:18px;padding:7px 12px;text-decoration:none;box-shadow:0 2px 8px #0002}body{padding-bottom:64px!important}.cot{max-height:calc(100vh - 90px)!important}@media print{#nha{display:none}}';
+    var a=document.createElement('a');a.id='nha';a.href=goc.href;a.textContent='⌂ Trang chủ';
+    if(/\/(thi|de-thi\/online-\d+\.html)/.test(location.pathname))a.onclick=function(){return confirm('Về trang chủ? Bài đang làm dở có thể không được giữ lại.')};
+    document.head.appendChild(s);document.body.appendChild(a)}
+  function cho(){setTimeout(gan,400)}
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',cho);else cho();
+})();
