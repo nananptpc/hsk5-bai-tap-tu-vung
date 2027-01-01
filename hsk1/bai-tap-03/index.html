@@ -45,6 +45,9 @@ function make(){Q=[];done=false;let h='';
  sec('4. Chọn câu hợp tình huống','');mix(D.th).forEach(([d,o,gt])=>chon(d,o,gt));
  sec('5. Sắp xếp câu','Bấm các từ theo đúng thứ tự.');
  D.xep.forEach(([w,p,vi])=>{let m=mix(w.map((t,j)=>({t,p:p[j]})));if(m.map(x=>x.t).join('')===w.join(''))m.reverse();add({k:'x',w:m,r:w.join(''),a:[],gt:'Đáp án: '+zh(w.join(''),p.join(' '))},i=>vi+'<div class="chips ans"></div><div class="chips bank"></div>')});
+ /*DOC*/[{"t": "Điền từ vào câu 填空", "hd": "Chọn từ thích hợp cho chỗ trống.", "q": [["<span class=\"z\" lang=\"zh\">你是___国人？<\/span><span class=\"py\">Nǐ shì    guó rén?<\/span>", ["哪|Nǎ", "谁|Shéi", "忙|Máng", "想|Xiǎng", "吗|Ma", "这|Zhè"], 0, ""], ["<span class=\"z\" lang=\"zh\">___是我姐姐。<\/span><span class=\"py\">    shì wǒ jiějie.<\/span>", ["哪|Nǎ", "谁|Shéi", "忙|Máng", "想|Xiǎng", "吗|Ma", "这|Zhè"], 5, ""], ["<span class=\"z\" lang=\"zh\">她是___？她是我女朋友。<\/span><span class=\"py\">Tā shì    ? tā shì wǒ nǚpéngyou.<\/span>", ["哪|Nǎ", "谁|Shéi", "忙|Máng", "想|Xiǎng", "吗|Ma", "这|Zhè"], 1, ""], ["<span class=\"z\" lang=\"zh\">你工作很___吗？<\/span><span class=\"py\">Nǐ gōngzuò hěn    ma?<\/span>", ["哪|Nǎ", "谁|Shéi", "忙|Máng", "想|Xiǎng", "吗|Ma", "这|Zhè"], 2, ""], ["<span class=\"z\" lang=\"zh\">我很___你。<\/span><span class=\"py\">Wǒ hěn    nǐ.<\/span>", ["哪|Nǎ", "谁|Shéi", "忙|Máng", "想|Xiǎng", "吗|Ma", "这|Zhè"], 3, ""]]}, {"t": "Đọc hiểu", "hd": "<div class=\"q\"><span class=\"z\" lang=\"zh\">我叫王一雪，我是中国人。这是我姐姐，她工作很忙。她的女朋友是法国人。<\/span><span class=\"py\">Wǒ jiào Wángyìxuě, wǒ shì Zhōngguórén. zhè shì wǒ jiějie, tā gōngzuò hěn máng. tā de nǚpéngyou shì Fǎguó rén.<\/span><\/div>", "q": [["<span class=\"z\" lang=\"zh\">王一雪 là người nước nào?<\/span><span class=\"py\">Wángyìxuě là người nước nào?<\/span>", ["Pháp", "Thái Lan", "Trung Quốc"], 2, ""], ["<span class=\"z\" lang=\"zh\">Chị gái của 王一雪 thế nào?<\/span><span class=\"py\">Chị gái của Wángyìxuě thế nào?<\/span>", ["Không đi làm", "Đang ở Pháp", "Công việc rất bận"], 2, ""], ["Ai là người Pháp?", ["王一雪|Wángyìxuě", "Chị của 王一雪|Chị của Wángyìxuě", "Bạn gái của chị"], 2, ""]]}].forEach(g=>{sec(g.t,g.hd);g.q.forEach(([d,o,r,gx])=>add({k:'c',o:o.map((t,j)=>({t,r:j===r})),a:null,gt:'Đáp án: '+o[r].split('|')[0],gx},i=>d+'<div class="ops">'+Q[i].o.map((x,j)=>'<button data-i="'+i+'" data-j="'+j+'">'+opt(x.t)+'</button>').join('')+'</div>'));
+ (g.x||[]).forEach(([w,rs,vi,gx])=>{let m=mix(w.map(t=>({t,p:''})));if(rs.includes(m.map(x=>x.t).join('')))m.reverse();add({k:'x',w:m,r:rs[0],rs,a:[],gt:'Đáp án: '+zh(vi),gx},i=>'<div class="chips ans"></div><div class="chips bank"></div>')})});
+/*/DOC*/
  sec('★ Thử thêm','Không bắt buộc, không tính điểm.');
  D.them.forEach(([cn,p,goi,o])=>chon(zh(cn,p)+'<span class="py">Gợi ý: '+goi+'</span>',o,cn+' = '+o[0],'',true));
  $('#app').innerHTML=h;Q.forEach((q,i)=>q.k==='x'&&xep(i));
@@ -53,7 +56,7 @@ function make(){Q=[];done=false;let h='';
 function xep(i){const q=Q[i],c=j=>'<button data-i="'+i+'" data-w="'+j+'">'+zh(q.w[j].t,q.w[j].p)+'</button>';
  $('#q'+i+' .ans').innerHTML=q.a.map(c).join('');$('#q'+i+' .bank').innerHTML=q.w.map((_,j)=>q.a.includes(j)?'':c(j)).join('')}
 const filled=q=>q.k==='x'?q.a.length===q.w.length:q.k==='g'?!!(q.a[0]&&q.a[1]):q.a!==null;
-const right=q=>filled(q)&&(q.k==='x'?q.a.map(j=>q.w[j].t).join('')===q.r:q.k==='g'?q.a[0]===q.p&&q.a[1]===q.n:q.o[q.a].r);
+const right=q=>filled(q)&&(q.k==='x'?[q.r].concat(q.rs||[]).includes(q.a.map(j=>q.w[j].t).join('')):q.k==='g'?q.a[0]===q.p&&q.a[1]===q.n:q.o[q.a].r);
 const tinh=()=>Q.filter(q=>!q.free);
 function dem(){const t=tinh(),n=t.filter(filled).length;$('#pg').max=t.length||1;$('#pg').value=n;$('#dem').textContent='Đã làm '+n+'/'+t.length+' câu'}
 function cham(i){const q=Q[i],el=$('#q'+i),ok=right(q);q.s=ok;
@@ -72,6 +75,7 @@ function nop(){
  const name=$('#nm').value.trim();if(!name){$('#kq').textContent='Em nhập họ tên trước khi nộp bài nhé.';$('#nm').focus();return}
  const left=tinh().filter(q=>!filled(q)).length;if(left){$('#kq').textContent='Em còn '+left+' câu chưa làm xong.';return}
  done=true;Q.forEach((q,i)=>{if(q.s===null&&!q.off&&filled(q))cham(i)});
+ Q.forEach((q,i)=>{if(q.gx)$('#q'+i+' .gt').insertAdjacentHTML('beforeend','<span class="py">'+q.gx+'</span>')});
  const t=tinh(),s=t.filter(q=>q.s).length,lan=get(KEY,{t:0}).t+1;put(KEY,{t:lan});put('hsk1-baitap:ten',name);
  $('#kq').textContent='Đúng '+s+' câu · Sai '+(t.length-s)+' câu';$('#nop').textContent='Làm lại';
  if(ENDPOINT){const sai=Q.map((q,i)=>!q.free&&!q.s?i+1:0).filter(Boolean),h=get('hsk1-baitap:cho',[]);
@@ -82,4 +86,4 @@ async function gui(){const c=get('hsk1-baitap:cho',[]);if(!ENDPOINT||dang||!c.le
  catch(e){$('#sst').textContent='Chưa gửi được kết quả. Em giữ trang này và kiểm tra mạng nhé.'}dang=false}
 $('#nm').value=(get('solo:hs',null)||{}).name||get('hsk1-baitap:ten','');
 $('#nop').onclick=nop;addEventListener('online',gui);make();gui();
-</script></body></html>
+</script><script src="../lo-trinh/buoc.js"></script></body></html>

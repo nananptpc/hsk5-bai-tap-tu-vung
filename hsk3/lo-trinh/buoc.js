@@ -2,10 +2,10 @@
 (()=>{
 const P=new URLSearchParams(location.search),k=+P.get('buoc');if(!(k>=1&&k<=4))return;
 const slug=location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop(),gv=P.get('gv')==='1';
-const LT='hsk3-lotrinh',TEN=['Từ vựng','Nghe và câu','Điền từ, đối đáp','Đọc hiểu'],st=get(LT,{}),xong=st[slug]||[];
+const C=/hsk(\d)\//.exec(location.pathname)[1],LT='hsk'+C+'-lotrinh',TEN=['Từ vựng','Nghe và câu',C==='3'?'Điền từ, đối đáp':'Điền từ','Đọc hiểu'],st=get(LT,{}),xong=st[slug]||[];
 const ve='../lo-trinh/'+(gv?'?gv=1':'');
 if(!gv&&k>1&&!xong.includes(k-1)){location.replace(ve);return}
-const buocCua=t=>/^[12]\./.test(t)?1:/^[345]\./.test(t)?2:/^阅读 [12]/.test(t)?3:/^(阅读 3|书写)/.test(t)?4:0;
+const buocCua=t=>/^[12]\./.test(t)?1:/^[345]\./.test(t)?2:/^(阅读 [12]|Điền từ)/.test(t)?3:/^(阅读 3|书写|Đọc hiểu)/.test(t)?4:0;
 let h2=null,hd=null,ds=[];
 for(const el of document.querySelector('#app').children){
  if(el.tagName==='H2'){h2=el;hd=el.nextElementSibling}
@@ -35,8 +35,8 @@ function het(){now=null;const s=get(LT,{});s[slug]=[...new Set([...(s[slug]||[])
  const ten=()=>document.querySelector('#nm').value.trim();
  d.innerHTML='<h2>Xong bước '+k+'!</h2><p>Đúng ngay lần đầu: '+dau1+'/'+tong+' câu.</p>'+(k<4?'<a class="big" href="?buoc='+(k+1)+(gv?'&gv=1':'')+'">Sang bước '+(k+1)+': '+TEN[k]+'</a>':'')+'<a href="'+ve+'">Về lộ trình</a>';
  app.after(d);
- const gd=()=>{put('hsk3-baitap:ten',ten());if(!ENDPOINT||gv)return;const c=get('hsk3-baitap:cho',[]),n=/on-tap-(.+)/.exec(slug);
-  c.push({name:ten(),bai:'HSK3 · '+(n?'Ôn tập '+n[1]:'Bài '+(+slug.split('-').pop()))+' · Bước '+k,s:dau1,t:tong,N:'—',T:'—',V:sai.size?'Sai lần đầu '+sai.size+' câu':'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk3-baitap:cho',c);gui()};
+ const gd=()=>{put('hsk'+C+'-baitap:ten',ten());if(!ENDPOINT||gv)return;const c=get('hsk'+C+'-baitap:cho',[]),n=/on-tap-(.+)/.exec(slug);
+  c.push({name:ten(),bai:'HSK'+C+' · '+(n?'Ôn tập '+n[1]:'Bài '+(+slug.split('-')[2]||1))+' · Bước '+k,s:dau1,t:tong,N:'—',T:'—',V:sai.size?'Sai lần đầu '+sai.size+' câu':'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk'+C+'-baitap:cho',c);gui()};
  if(ten())gd();else{const p=document.createElement('button');p.textContent='Nhập họ tên ở trên rồi bấm để gửi điểm cho cô';d.prepend(p);p.onclick=()=>{if(!ten()){document.querySelector('#nm').focus();return}p.remove();gd()}}}
 hien();
 })();
