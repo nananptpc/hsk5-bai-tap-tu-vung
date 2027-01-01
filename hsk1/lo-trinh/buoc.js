@@ -53,19 +53,20 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-ck]')||!now)re
  if(q.gx)now.el.querySelector('.gt').insertAdjacentHTML('beforeend','<span class="py">'+q.gx+'</span>');
  tiep.textContent=q.s||vuot?'Tiếp':'Tiếp (câu này sẽ hỏi lại)';tiep.style.display='block'});
 tiep.onclick=()=>{const q=Q[now.i],x=hang.shift();if(q.s)dung++;else{sai.add(x.i);if(!vuot){lamLai(x);hang.push(x)}}hien()};
+const dsSai=()=>'Sai câu: '+[...sai].map(i=>i+1).sort((a,b)=>a-b).join(', ');
 function ketVuot(){now=null;const dat=dung>=tong*.8,n=/on-tap-\d+-(\d+)/.exec(slug),d=document.createElement('div');d.id='xongb';
  if(dat&&n){const ds=get('hsk'+C+'-vuot',[]);for(let b=1;b<=+n[1];b++)ds.push(C==='1'&&b===1?'bai-tap':'bai-tap-'+String(b).padStart(2,'0'));
   for(const[a,b]of[[1,5],[6,10],[11,15],[16,18]])if(b<+n[1])ds.push('on-tap-'+a+'-'+b);put('hsk'+C+'-vuot',[...new Set(ds)]);const s=get(LT,{});s[slug]=[1,2,3,4];put(LT,s)}
  d.innerHTML='<h2>'+(dat?'Qua rồi!':'Chưa qua')+'</h2><p>Đúng '+dung+'/'+tong+' câu ('+Math.floor(dung/tong*100)+'%). '+(dat?'Các bài trước đã mở hết.':'Cần từ 80%. Em ôn lại rồi thử nhé.')+'</p>'+(dat?'':'<a class="big" href="?vuot=1'+(gv?'&gv=1':'')+'">Làm lại</a>')+'<a'+(dat?' class="big"':'')+' href="'+ve+'">Về lộ trình</a>';
  app.after(d);
- const ten=document.querySelector('#nm').value.trim();if(ten&&ENDPOINT&&!gv){const c=get('hsk'+C+'-baitap:cho',[]),o=/on-tap-(.+)/.exec(slug);c.push({name:ten,bai:'HSK'+C+' · Ôn tập '+o[1]+' · Học vượt',s:dung,t:tong,N:'—',T:'—',V:dat?'Qua':'Chưa qua',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk'+C+'-baitap:cho',c);gui()}}
+ const ten=document.querySelector('#nm').value.trim();if(ten&&ENDPOINT&&!gv){const c=get('hsk'+C+'-baitap:cho',[]),o=/on-tap-(.+)/.exec(slug);c.push({name:ten,bai:'HSK'+C+' · Ôn tập '+o[1]+' · Học vượt',s:dung,t:tong,N:'—',T:'—',V:(dat?'Qua':'Chưa qua')+(sai.size?' · '+dsSai():''),streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk'+C+'-baitap:cho',c);gui()}}
 function het(){if(vuot)return ketVuot();now=null;const s=get(LT,{});s[slug]=[...new Set([...(s[slug]||[]),k])];put(LT,s);put('hsk-ngay',[...new Set([...get('hsk-ngay',[]),new Date(Date.now()+7*36e5).toISOString().slice(0,10)])]);
  const dau1=tong-sai.size,d=document.createElement('div');d.id='xongb';
  const ten=()=>document.querySelector('#nm').value.trim();
  d.innerHTML='<h2>Xong bước '+k+'!</h2><p>Đúng ngay lần đầu: '+dau1+'/'+tong+' câu.</p>'+(k<4?'<a class="big" href="?buoc='+(k+1)+(gv?'&gv=1':'')+'">Sang bước '+(k+1)+': '+TEN[k]+'</a>':'')+'<a href="'+ve+'">Về lộ trình</a>';
  app.after(d);
  const gd=()=>{put('hsk'+C+'-baitap:ten',ten());if(!ENDPOINT||gv)return;const c=get('hsk'+C+'-baitap:cho',[]),n=/on-tap-(.+)/.exec(slug);
-  c.push({name:ten(),bai:'HSK'+C+' · '+(n?'Ôn tập '+n[1]:'Bài '+(+slug.split('-')[2]||1))+' · Bước '+k,s:dau1,t:tong,N:'—',T:'—',V:sai.size?'Sai lần đầu '+sai.size+' câu':'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk'+C+'-baitap:cho',c);gui()};
+  c.push({name:ten(),bai:'HSK'+C+' · '+(n?'Ôn tập '+n[1]:'Bài '+(+slug.split('-')[2]||1))+' · Bước '+k,s:dau1,t:tong,N:'—',T:'—',V:sai.size?dsSai():'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk'+C+'-baitap:cho',c);gui()};
  if(ten())gd();else{const p=document.createElement('button');p.textContent='Nhập họ tên ở trên rồi bấm để gửi điểm cho cô';d.prepend(p);p.onclick=()=>{if(!ten()){document.querySelector('#nm').focus();return}p.remove();gd()}}}
 hien();
 })();

@@ -189,7 +189,7 @@ function score(){ let l=0,r=0; for(let i=1;i<=40;i++)if(A[i]===D.key[i])i<=20?l+
 function finish(){ clearInterval(timer); au.pause(); stage='done'; save(); result(); scrollTo(0,0); send() }
 async function send(){
   if(sent||sending)return; sending=true; const {l,r}=score(), now=new Date();
-  const body={name,bai:`HSK1 · Đề ${num} · Thi thật · lần ${cur_.n} · ${cur_.min} phút`,s:l+r,t:40,N:`Nghe ${l}/20`,T:`Đọc ${r}/20`,V:'',streak:0,d7:0,done:0,at:now.toISOString(),day:now.toLocaleDateString('sv')};
+  const body={name,bai:`HSK1 · Đề ${num} · Thi thật · lần ${cur_.n} · ${cur_.min} phút`,s:l+r,t:40,N:`Nghe ${l}/20`,T:`Đọc ${r}/20`,V:[(s=>s.length?'Sai câu: '+s.join(', '):'')(Array.from({length:40},(_,i)=>i+1).filter(i=>A[i]!==D.key[i])),''].filter(Boolean).join(' · '),streak:0,d7:0,done:0,at:now.toISOString(),day:now.toLocaleDateString('sv')};
   const set=m=>{const e=$('#sst'); if(e)e.textContent=m};
   set('Đang gửi điểm cho cô, em chờ một chút…');
   try{ const x=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); if((await x.text()).trim()!=='ok')throw 0; sent=true; save(); set('✓ Cô đã nhận được bài của em.'); $('#again')?.remove() }

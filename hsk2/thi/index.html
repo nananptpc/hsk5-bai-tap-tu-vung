@@ -212,7 +212,7 @@ function finish(){ clearInterval(timer); au.pause(); stage='done'; save(); resul
 async function send(){
   if(sent)return; const {l,r,w}=score(), now=new Date();
   const essay='56-60: '+[56,57,58,59,60].map(n=>(A[n]||'—')).join(' ');
-  const body={name,bai:`HSK2 · Đề ${num} · Thi thật · lần ${cur_.n} · ${cur_.min} phút`,s:l+r+w,t:60,N:`Nghe ${l}/25`,T:`Đọc ${r}/25`,V:`Viết ${w}/10 · `+essay,streak:0,d7:0,done:0,at:now.toISOString(),day:now.toLocaleDateString('sv')};
+  const body={name,bai:`HSK2 · Đề ${num} · Thi thật · lần ${cur_.n} · ${cur_.min} phút`,s:l+r+w,t:60,N:`Nghe ${l}/25`,T:`Đọc ${r}/25`,V:[(s=>s.length?'Sai câu: '+s.join(', '):'')(Array.from({length:60},(_,i)=>i+1).filter(i=>(typeof D.key[i]==='string'&&i>=56?(A[i]||'').trim():A[i])!==D.key[i])),`Viết ${w}/10 · `+essay].filter(Boolean).join(' · '),streak:0,d7:0,done:0,at:now.toISOString(),day:now.toLocaleDateString('sv')};
   const set=m=>{const e=$('#sst'); if(e)e.textContent=m};
   set('Đang gửi điểm cho cô, em chờ một chút…');
   try{ const x=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}); if((await x.text()).trim()!=='ok')throw 0; sent=true; save(); set('✓ Cô đã nhận được bài của em.'); $('#again')?.remove() }

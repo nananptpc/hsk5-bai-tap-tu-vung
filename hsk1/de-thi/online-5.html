@@ -49,5 +49,5 @@ let hoi=false;$('#nop').onclick=()=>{if(xong){location.reload();return}
  const diem=nhom.map(g=>{const c=g.q.filter(q=>q.k!=='s');return {t:g.t,d:c.filter(q=>q.k==='c'?tra[q.n]===q.a:[q.a].concat(q.alt||[]).some(a=>chuan(tra[q.n])===chuan(a))).length,n:c.length}}).filter(x=>x.n),
   ghi=t=>{const x=diem.find(g=>g.t===t);return x?t+' '+x.d+'/'+x.n:''},khac=diem.filter(g=>g.t!=='Nghe'&&g.t!=='Đọc').map(g=>g.t+' '+g.d+'/'+g.n).join(', '),now=new Date();
  $('#kq').innerHTML+='<div>'+diem.map(g=>g.t+' '+g.d+'/'+g.n).join(' · ')+'</div><div id="gui"></div>';
- gui({name:ten,bai:"HSK1 · Đề nâng cao B1–7 · online",s:dung,t:tong,N:ghi('Nghe'),T:ghi('Đọc'),V:khac,streak:0,d7:0,done:0,at:now.toISOString(),day:now.toLocaleDateString('sv')});scrollTo(0,0)};
+ gui({name:ten,bai:"HSK1 · Đề nâng cao B1–7 · online",s:dung,t:tong,N:ghi('Nghe'),T:ghi('Đọc'),V:[(s=>s.length?'Sai câu: '+s.join(', '):'')(nhom.flatMap(g=>g.q).filter(q=>q.k!=='s'&&!(q.k==='c'?tra[q.n]===q.a:[q.a].concat(q.alt||[]).some(a=>chuan(tra[q.n])===chuan(a)))).map(q=>q.n)),khac].filter(Boolean).join(' · '),streak:0,d7:0,done:0,at:now.toISOString(),day:now.toLocaleDateString('sv')});scrollTo(0,0)};
 </script></body></html>
