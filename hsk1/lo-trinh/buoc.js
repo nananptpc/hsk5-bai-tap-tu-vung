@@ -1,4 +1,20 @@
 /* Chế độ từng bước (?buoc=1..4) cho trang bài tập HSK3: mỗi màn một câu, sai thì hỏi lại cuối lượt. */
+/* Giải thích sau khi kiểm tra: ghi chú câu sắp xếp + pinyin, nghĩa từng từ (áp dụng cho mọi chế độ). */
+(()=>{if(typeof cham!=='function'||typeof Q==='undefined')return;
+let G=null;const C=/hsk(\d)\//.exec(location.pathname)[1];
+fetch('../lo-trinh/giai.json').then(r=>r.json()).then(d=>G=d).catch(()=>{});
+const HAN=/[\u4e00-\u9fff]/,BO=new Set(['我','你','他','她','的','是']);
+const chu=h=>{const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.py,rt,select').forEach(e=>e.remove());return d.textContent};
+function tach(s){const r=[];for(let i=0;i<s.length;){if(!HAN.test(s[i])){i++;continue}let n=Math.min(6,s.length-i);while(n>0&&!G.tu[s.substr(i,n)])n--;if(n){r.push(s.substr(i,n));i+=n}else i++}return r}
+const goc=cham;
+cham=function(i){goc(i);if(!G)return;const q=Q[i],el=document.querySelector('#q'+i);let h='';
+ if(q.k==='x'){const n=G.xep[q.r];if(n&&!q.gx)h+='<div class="gn">📌 '+n+'</div>'}
+ const nguon=[q.k==='x'?q.r:q.k==='c'?(q.o.find(o=>o.r)||{}).t||'':'',chu(el.innerHTML.replace(/<div class="gt"[\s\S]*$/,'')),chu(q.gt||'')].join(' ');
+ const ds=[...new Set(tach(nguon))].filter(w=>!BO.has(w));
+ if(ds.length)h+='<details class="gn" open><summary>Nghĩa từng từ</summary>'+ds.map(w=>'<span><b>'+w+'</b> <i>'+G.tu[w][0]+'</i> '+G.tu[w][1]+'</span>').join('')+'</details>';
+ el.querySelector('.gt').insertAdjacentHTML('beforeend',h)};
+const css=document.createElement('style');css.textContent='.gn{display:block;margin-top:8px;font-size:14px;line-height:1.6;text-align:left}details.gn span{display:inline-block;margin:0 14px 2px 0}details.gn b{font-weight:400;font-size:18px}details.gn i{font-style:normal;opacity:.65}details.gn summary{cursor:pointer;opacity:.7}';
+document.head.appendChild(css)})();
 (()=>{
 const P=new URLSearchParams(location.search),k=+P.get('buoc');if(!(k>=1&&k<=4))return;
 const slug=location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop(),gv=P.get('gv')==='1';
@@ -22,10 +38,16 @@ function hien(){app.querySelectorAll('.now').forEach(e=>e.classList.remove('now'
  document.querySelector('#tb i').style.width=(dung/tong*100)+'%';document.querySelector('#tc').textContent='Đã đúng '+dung+'/'+tong+' câu';
  if(!hang.length)return het();
  now=hang[0];[now.h2,now.hd,now.el].forEach(e=>e.classList.add('now'));scrollTo(0,0)}
+function trao(x){const q=Q[x.i];
+ if(q.k==='x'){const cu=q.w.map(w=>w.t).join('');for(let n=0;n<6&&q.w.map(w=>w.t).join('')===cu;n++)q.w.sort(()=>Math.random()-.5);xep(x.i);return}
+ if(q.k==='g'){x.el.querySelectorAll('select').forEach(s=>{const[d,...o]=s.options;o.sort(()=>Math.random()-.5);s.append(d,...o)});return}
+ const b=[...x.el.querySelectorAll('button[data-j]')];if(b.length<2||b.every(e=>/^[A-F]\.?$/.test(e.textContent.trim())))return;
+ let ds=b.map((e,j)=>({o:q.o[j],h:e.innerHTML}));const cu=ds.map(d=>d.h).join();for(let n=0;n<6&&ds.map(d=>d.h).join()===cu;n++)ds.sort(()=>Math.random()-.5);
+ q.o=ds.map(d=>d.o);b.forEach((e,j)=>e.innerHTML=ds[j].h)}
 function lamLai(x){const q=Q[x.i];q.s=null;q.a=q.k==='x'?[]:q.k==='g'?['','']:null;
  x.el.querySelectorAll('.ok,.bad,.on').forEach(e=>e.classList.remove('ok','bad','on'));
  x.el.querySelectorAll('select,.ck').forEach(e=>e.disabled=false);x.el.querySelectorAll('select').forEach(e=>e.value='');
- x.el.querySelector('.gt').innerHTML='';if(q.k==='x')xep(x.i)}
+ x.el.querySelector('.gt').innerHTML='';trao(x)}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-ck]')||!now)return;const q=Q[now.i];if(q.s===null)return;
  if(q.gx)now.el.querySelector('.gt').insertAdjacentHTML('beforeend','<span class="py">'+q.gx+'</span>');
  tiep.textContent=q.s?'Tiếp':'Tiếp (câu này sẽ hỏi lại)';tiep.style.display='block'});
