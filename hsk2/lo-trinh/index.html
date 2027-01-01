@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HSK2 (3.0) · Lộ trình</title>
 <style>
 :root{--do:#9e2b25;--muc:#3a2418;--phu:#75573f;--vien:#eadbc4;--la:#2f6b2a}
-*{box-sizing:border-box}body{margin:0;background:#fbf4e8;color:var(--muc);font-family:'American Typewriter','Yuanti SC',serif;line-height:1.4}
+*{box-sizing:border-box}body{margin:0;background:var(--nen,#fbf4e8);color:var(--muc);font-family:'American Typewriter','Yuanti SC',serif;line-height:1.4}
 button,a.st,summary{font:inherit;color:inherit;cursor:pointer}
 main{max-width:980px;margin:auto;padding:18px 14px 48px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
 header{grid-column:1/-1}h1{color:var(--do);font-size:24px;margin:0}.s{font-size:13px;color:var(--phu);margin:4px 0 8px}
@@ -12,7 +12,7 @@ h2{font-size:13px;color:var(--phu);font-weight:400;margin:18px 2px 8px}#p h2:fir
 .so{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f1eadd;color:var(--phu)}.d .so{background:var(--la);color:#fff}.c .so{background:var(--do);color:#fff}
 .ten{flex:1;min-width:0}.ten b{display:block;font-weight:400;font-size:15px}.ten span{display:block;font-size:13px;color:var(--phu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cham{display:flex;gap:3px}.cham i{width:7px;height:7px;border-radius:50%;background:var(--vien)}.cham i.x{background:var(--la)}
-.khoa{background:transparent}.khoa .ten{opacity:.6}.on{border-style:dashed}
+.khoa{background:transparent}.khoa .ten{opacity:.6}.bai.on{border-style:dashed}
 .p{border-top:1.5px solid var(--vien);padding:6px 8px 8px}.st{display:flex;gap:10px;width:100%;text-decoration:none;padding:10px;border-radius:9px;font-size:14px}.st em{font-style:normal;width:18px;text-align:center;flex:none}
 a.st:hover{background:#fbf4e8}a.now,a.now:hover{background:var(--do);color:#fff}span.st{color:#a08d77}.nhac{font-size:13px;color:var(--do);padding:0 14px 10px;margin:0}
 aside{position:sticky;top:12px;background:#fff;border:1.5px solid var(--vien);border-radius:18px;overflow:hidden}
@@ -33,6 +33,10 @@ details{border-top:1.5px solid var(--vien)}summary{padding:10px 14px;font-size:1
 .moc>small{display:block;font-size:12px;color:var(--phu);margin-top:9px}.moi{display:inline-block;background:#fff;border:1.5px solid var(--vien);border-radius:10px;padding:4px 12px;font-size:13px;color:var(--do);margin-bottom:8px;animation:nhun 1.4s ease-in-out infinite}
 @keyframes nhun{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.moi{animation:none}}
 .bang{background:#fff;border:1.5px solid var(--do);border-radius:14px;max-width:340px;margin:-4px auto 20px;overflow:hidden}.bang .p{border:0}
+[data-mau] .bien:nth-of-type(n){background:var(--do)}[data-mau] .bien:nth-of-type(even){background:color-mix(in srgb,var(--do) 72%,#000)}
+[data-mau] .moc.c .tron b{box-shadow:0 5px 0 color-mix(in srgb,var(--do) 65%,#000)}[data-mau] .so,[data-mau] .tuan i:not(.x){background:var(--cl)}[data-mau] a.st:not(.now):hover{background:var(--cl)}
+[data-mau] .ruong{background:color-mix(in srgb,var(--do) 45%,#fff)}[data-mau] .o{background:var(--cl)}[data-mau] .o small{color:var(--do)}[data-mau] .o.c{outline-color:var(--do)}
+[data-mau] .canh{background:linear-gradient(var(--cl),#fff 70%,#b9d08a 70%,#a9c277)}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);max-width:480px}aside{position:static;grid-row:2}.canh svg{height:130px}}
 </style></head>
 <body><main><header><button class="nut" id="doi"></button><h1>HSK2 · Lộ trình học</h1><div class="s" id="dem"></div><div class="thanh"><i id="tl"></i></div></header>
@@ -91,4 +95,4 @@ $('#p').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;cons
 $('#ruong').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;if(!duoc(i))return;chon=i;ve();$('#b'+i).scrollIntoView({block:'center'})};
 ve();$('#vuon').open=!matchMedia('(max-width:820px)').matches;
 if(cur>2)$('#b'+cur).scrollIntoView({block:'center'});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-</script></body></html>
+</script><script src="mau.js"></script></body></html>
