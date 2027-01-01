@@ -65,7 +65,7 @@ const svg=(m,hoa,ten)=>'<svg viewBox="6 2 88 92" role="img" aria-label="'+ten+'"
 const coHoa=i=>N[i][0].startsWith('bai')&&nop(+N[i][0].split('-')[2]||1);
 function cacBuoc(i){const[s]=N[i],on=s.startsWith('on'),x=st[s]||[];
  return '<div class="p">'+TEN.map((t,j)=>{const k=j+1,dx=x.includes(k),mk=gv||dx||k===1||x.includes(j),toi=!dx&&(k===1||x.includes(j));
-  return mk?'<a class="st'+(toi?' now':'')+'" href="'+(k===1&&!on?'tu.html?bai='+s.replace(/^bai-tap-?/,'').replace(/^$/,'1')+(gv?'&gv=1':''):'../'+s+'/?buoc='+k+(gv?'&gv=1':''))+'"><em>'+(dx?'✓':'▶')+'</em>'+k+'. '+t+'</a>':'<span class="st"><em>🔒</em>'+k+'. '+t+'</span>'}).join('')+(s.startsWith('bai')&&'HSK2'==='HSK2'?'<a class="st" href="../bai-tap/#'+(+s.split('-')[2])+'"><em>'+(nop(+s.split('-')[2])?'✓':'✎')+'</em>5. Bài tập theo bài: viết, dịch</a>':'')+'</div>'}
+  return mk?'<a class="st'+(toi?' now':'')+'" href="'+(k===1&&!on?'tu.html?bai='+s.replace(/^bai-tap-?/,'').replace(/^$/,'1')+(gv?'&gv=1':''):'../'+s+'/?buoc='+k+(gv?'&gv=1':''))+'"><em>'+(dx?'✓':'▶')+'</em>'+k+'. '+t+'</a>':'<span class="st"><em>🔒</em>'+k+'. '+t+'</span>'}).join('')+(s.startsWith('bai')&&'HSK2'==='HSK2'?'<a class="st" href="../bai-tap/#'+(+s.split('-')[2])+'"><em>'+(nop(+s.split('-')[2])?'✓':'✎')+'</em>5. Bài tập theo bài: viết, dịch</a>':'')+'<a class="st" href="../viet/'+s+'.pdf" target="_blank" rel="noopener"><em>✍</em>Phiếu viết tay (in ra làm)</a></div>'}
 function danhSach(){let h='';N.forEach(([s,ten,phu],i)=>{const on=s.startsWith('on'),done=full(s),open=gv||done||i===cur,thu=BAI.indexOf(i);
  if(!on&&thu%5===0){const het=Math.min(thu+5,BAI.length);h+='<h2>Chặng '+(thu/5+1)+' · Bài '+(thu+1)+'–'+het+'</h2>'}
  const x=st[s]||[];

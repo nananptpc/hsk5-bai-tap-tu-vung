@@ -31,7 +31,7 @@ const xong=()=>get('hsk'+C+'-lotrinh',{})[slug]||[];
 function veTrai(){const x=xong();trai.innerHTML='<div class="the"><h3>'+tieude+'</h3>'+TEN.map((t,j)=>{const n=j+1,da=x.includes(n),mo=gv||da||n===1||x.includes(j),nay=n===k,
  trong='<i>'+(da?'✓':mo?'○':'🔒')+'</i><span>'+n+'. '+t+'<br><small>'+(da?'Đã hoàn thành':nay?'Đang làm':'Chưa hoàn thành')+'</small></span>';
  return mo?'<a class="muc'+(nay?' nay':'')+'" href="'+href(n)+'"'+(nay?' aria-current="page"':'')+'>'+trong+'</a>':'<div class="muc khoa">'+trong+'</div>'}).join('')+
- (C==='3'&&!on?'<a class="muc" href="../bai-tap/#'+bai+'"><i>✎</i><span>5. Bài tập theo bài</span></a>':'')+'<a class="muc" href="../lo-trinh/'+(gv?'?gv=1':'')+'"><i>‹</i><span>Lộ trình</span></a></div>'}
+ (C==='3'&&!on?'<a class="muc" href="../bai-tap/#'+bai+'"><i>✎</i><span>5. Bài tập theo bài</span></a>':'')+'<a class="muc" href="../viet/'+slug+'.pdf" target="_blank" rel="noopener"><i>✍</i><span>Phiếu viết tay</span></a><a class="muc" href="../lo-trinh/'+(gv?'?gv=1':'')+'"><i>‹</i><span>Lộ trình</span></a></div>'}
 
 /* bạn cáo trong vườn ngôn ngữ: 0 chào, 1 vui, 2 động viên */
 const cao=v=>'<img src="../../cao/fox-'+[0,7,12][v]+'.webp" width="130" height="130" style="display:block;margin:auto" alt="'+['Bạn cáo đang chào','Bạn cáo đang vui','Bạn cáo động viên em'][v]+'">';
