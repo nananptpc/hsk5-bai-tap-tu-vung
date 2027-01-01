@@ -67,6 +67,24 @@ details{border-top:1.5px solid var(--vien)}summary{padding:10px 14px;font-size:1
 .lt{max-width:980px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;padding-bottom:48px}
 .lt h1{text-align:left}.lt .nut{cursor:pointer;width:auto;margin:0}.lt a.nut{margin-bottom:10px}button.st{border:0;background:none;text-align:left;border-radius:9px}button.st:hover{background:var(--cl,#fbf4e8)}button.st.now{background:var(--do);color:#fff}
 @media(max-width:820px){.lt{grid-template-columns:minmax(0,1fr);max-width:480px}}
+
+/* trang làm bài: cùng khung với HSK1–3 (cột bước bên trái, cột cáo và tiến độ bên phải) */
+:root:not([data-mau]) body.lam{--do:#004A94;--teal-d:#004A94;--ink:#1d2430;--mut:#5d6877;--line:#d5dce5;--teal-l:#eef2f7;background:#f5f8fb}
+body.lam .wrap{max-width:640px;line-height:1.5}body.lam h2{font-size:18px;color:var(--teal-d);margin:22px 0 8px}
+body.lam .q{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;font-size:21px;background:var(--cl,#fff)}
+body.lam .opt{font-size:20px;min-height:46px;margin:8px 0}
+.m{font-size:14px;color:var(--mut)}#tb{height:10px;background:var(--cl,#eef2f7);border-radius:5px;margin:8px 0}#tb i{display:block;height:10px;background:var(--teal-d);border-radius:5px}
+#ve{color:var(--teal-d);font-size:14px}
+.cot{display:none;position:fixed;top:24px;width:190px;max-height:calc(100vh - 90px);overflow:auto;font-size:14px;line-height:1.45;color:var(--ink)}
+.the{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}.the h3{margin:0 0 8px;font-size:14px;color:var(--teal-d)}.the p{margin:0}
+.muc{display:flex;gap:8px;padding:8px;border-radius:7px;color:inherit;text-decoration:none;margin-top:2px}.muc i{font-style:normal;width:14px;flex:none;text-align:center}
+.muc.nay{background:var(--teal-d);color:#fff}.muc.khoa{color:#8a98a8}a.muc:not(.nay):hover{background:var(--cl,#eef4fa)}
+.so2{display:flex;justify-content:space-between;margin-top:4px}.so2 b{font-weight:400;color:var(--teal-d);font-size:16px}
+.tuz{display:flex;flex-wrap:wrap;gap:5px}.tuz span{border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-family:'Yuanti SC',sans-serif;font-size:16px}
+.cot svg{display:block;margin:auto;width:90px}
+#nha{position:fixed;left:12px;bottom:12px;z-index:30;background:#fff;border:1px solid #ccd6e0;border-radius:18px;padding:7px 12px;font-size:14px;color:#1d2430;text-decoration:none}
+@media(min-width:900px){#trai{display:block;left:12px}body.lam{padding-left:206px}}
+@media(min-width:1200px){body.lam{padding:0}#trai{left:calc(50% - 526px)}#phai{display:block;left:calc(50% + 336px)}}
 </style>
 </head>
 <body>
@@ -84,7 +102,7 @@ const HS=doc('solo:hs',null);
 let D,X,ST=doc('hsk4baitap:v1',{name:'',thuoc:{},draft:{},qua:{}});
 ST.qua=ST.qua||{};
 const save=()=>ghi('hsk4baitap:v1',ST);
-const ten=()=>(HS&&HS.name)||ST.name||(doc('hsk4vocab:v1',{}).name)||'';
+const ten=()=>ST.name||(HS&&HS.name)||(doc('hsk4vocab:v1',{}).name)||'';
 const words=L=>[...new Map(L.items.map(i=>[i.g[0],i.g])).values()];
 
 const GV=/[?&]gv=1/.test(location.search)||doc('hsk_gv',0)==1;
@@ -140,20 +158,39 @@ function home(){
   $('#doi').onclick=()=>{kieu=kieu==='duong'?'the':'duong';try{localStorage.setItem('hsk-xem',kieu)}catch(e){}home()};
 }
 
+/* khung trang làm bài giống HSK1–3 */
+let lan=0,trung=0,mat=0;
+function dau(L,k,moTa,da,tong,dem){
+  return `<a id="ve" href="#">‹ Lộ trình</a><p><label>Họ tên<input id="nm" autocomplete="name" value="${esc(ten())}"></label></p><div class="m">Bài ${L.n} · Bước ${k+1}/5 · ${moTa}</div><div id="tb"><i style="width:${tong?da/tong*100:0}%"></i></div><div class="m">${dem}</div>`;
+}
+function khung(L,k,da,tong){
+  document.body.classList.add('lam');
+  let t=$('#trai'),p=$('#phai');
+  if(!t){document.body.insertAdjacentHTML('beforeend','<nav class="cot" id="trai" aria-label="Các phần của bài"></nav><div class="cot" id="phai"></div><a id="nha" href="../../">⌂ Trang chủ</a>');t=$('#trai');p=$('#phai')}
+  const nm=$('#nm');if(nm)nm.oninput=()=>{ST.name=nm.value.trim();save()};
+  const b=duong().filter(x=>x.L===L),n=b.filter(x=>x.xong).length;
+  t.innerHTML=`<div class="the"><h3>HSK4 – Bài ${String(L.n).padStart(2,'0')}</h3>${b.map((c,j)=>{const trong=`<i>${c.xong?'✓':c.mo?'○':'🔒'}</i><span>${j+1}. ${j<4?'Mỏ từ '+(j+1):'Rương đề'}<br><small>${c.xong?'Đã hoàn thành':j===k?'Đang làm':'Chưa hoàn thành'}</small></span>`;
+    return c.mo?`<a class="muc${j===k?' nay':''}" href="#${j<4?'tu-'+L.n+'-'+j:'de-'+L.n}">${trong}</a>`:`<div class="muc khoa">${trong}</div>`}).join('')}<a class="muc" href="#"><i>‹</i><span>Lộ trình</span></a></div>`;
+  p.innerHTML=`<div class="the"><img src="../../cao/fox-${[0,7,12][mat]}.webp" width="130" height="130" style="display:block;margin:auto" alt="Bạn cáo"><p lang="zh" style="text-align:center;font-size:18px">${['我们一起学习吧！','太好了！','加油！'][mat]}</p></div>
+  <div class="the"><h3>Tiến độ</h3><div class="so2">Câu đúng<b>${da}/${tong}</b></div><div class="so2">Lượt trả lời<b>${lan}</b></div><div class="so2">Lượt đúng<b>${trung}</b></div>${ruong(n,'Rương của bài')}<p style="text-align:center;font-size:12px">Rương của bài · ${n}/5 bước</p></div>
+  <div class="the"><h3>Ghi chú</h3><p>${k<4?'Đọc cả câu trước khi chọn. Câu sai sẽ hỏi lại đến khi đúng.':'Đọc câu hỏi trước, rồi tìm câu trong đoạn nhắc đến ý đó.'}</p></div>
+  <div class="the"><h3>Từ của bài</h3><div class="tuz">${words(L).map(g=>`<span lang="zh">${g[0]}</span>`).join('')}</div></div>`;
+}
+function boKhung(){document.body.classList.remove('lam');['#trai','#phai','#nha'].forEach(x=>{const e=$(x);if(e)e.remove()})}
+
 /* Mỗi mỏ: lật flashcard, rồi 选词填空 (câu 4 đáp án); sai thì gặp lại đến khi đúng */
 function hocTu(L,k){
   const all=words(L),lo=chang(L)[k],known=new Set(ST.thuoc[L.n]||[]);
   const cau={};L.items.forEach(i=>{if(i.o[i.a]===i.g[0]&&i.q.includes('____'))(cau[i.g[0]]=cau[i.g[0]]||[]).push(i)});
   const luu=()=>{ST.thuoc[L.n]=[...known];save()};
   const xuong=t=>esc(t).replace(/\n/g,'<br>');
-  const dau=t=>`<p><button onclick="location.hash=''">← Bản đồ</button></p><h1>Tầng ${L.n} · Mỏ ${k+1}</h1><div class="sub">${lo.length} từ · ${t}</div>`;
   const the=i=>{
     const g=lo[i],it=(cau[g[0]]||[])[0];let lat=false;
-    app.innerHTML=dau(`thẻ ${i+1}/${lo.length}`)+`<button class="fc" id="fc"></button>
+    app.innerHTML=dau(L,k,'Mỏ từ '+(k+1)+': lật thẻ',i+1,lo.length,`Thẻ ${i+1}/${lo.length}`)+`<button class="fc" id="fc"></button>
     <div class="row"><button id="tr"${i?'':' disabled'}>← Trước</button><button id="sau">${i<lo.length-1?'Tiếp →':'Đào (选词填空) →'}</button></div>
     <p style="text-align:center"><button class="link" id="bo">Bỏ qua thẻ, đào luôn</button></p>`;
     const ve=()=>{$('#fc').innerHTML=lat?`<div class="mat">${esc(g[3])}</div><div class="x">${esc(g[2])}</div>${it?`<div class="vd">${xuong(it.q.replace('____',g[0]))}</div>`:''}`:`<div class="han">${g[0]}</div><div class="x">Chạm để lật</div>`};
-    ve();$('#fc').onclick=()=>{lat=!lat;ve()};
+    khung(L,k,0,lo.length);ve();$('#fc').onclick=()=>{lat=!lat;ve()};
     $('#tr').onclick=()=>the(i-1);$('#sau').onclick=()=>i<lo.length-1?the(i+1):dien();$('#bo').onclick=()=>dien();
   };
   const dien=()=>{
@@ -163,18 +200,19 @@ function hocTu(L,k){
         ST.qua[L.n+'-'+k]=1;save();
         const s=lo.length-sai.size,so=[...sai.keys()].map(w=>all.findIndex(g=>g[0]===w)+1);
         gui(L,'Mỏ từ '+(k+1),s,lo.length,[...sai.values()],lo.map(g=>g[0]).filter(w=>!sai.has(w)),so);
-        app.innerHTML=dau('đã đào xong')+`<div class="card" style="text-align:center"><div class="han">💎</div>Đúng ngay ${s}/${lo.length} câu${sai.size?'<div class="x">Cần ôn: '+[...sai.keys()].join('、')+'</div>':' 👏'}</div><div class="row"><button id="on">Xem lại thẻ</button><button class="main" id="tiep">Đi tiếp trên bản đồ</button></div>`;
-        $('#on').onclick=()=>the(0);$('#tiep').onclick=()=>location.hash='';return}
+        app.innerHTML=dau(L,k,'Mỏ từ '+(k+1)+': đã đào xong',lo.length,lo.length,`Đã đúng ${lo.length}/${lo.length} câu`)+`<div class="card" style="text-align:center"><div class="han">💎</div>Đúng ngay ${s}/${lo.length} câu${sai.size?'<div class="x">Cần ôn: '+[...sai.keys()].join('、')+'</div>':' 👏'}</div><div class="row"><button id="on">Xem lại thẻ</button><button class="main" id="tiep">Đi tiếp trên bản đồ</button></div>`;
+        khung(L,k,lo.length,lo.length);$('#on').onclick=()=>the(0);$('#tiep').onclick=()=>location.hash='';return}
       const g=hang[0],ds=cau[g[0]],it=ds[Math.random()*ds.length|0];
-      app.innerHTML=dau(`选词填空 · còn ${hang.length} câu`)+`<div class="card" style="font-size:20px">${xuong(it.q)}</div>
-      ${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}<div id="fb"></div>`;
+      app.innerHTML=dau(L,k,'Mỏ từ '+(k+1)+': 选词填空',lo.length-hang.length,lo.length,`Đã đúng ${lo.length-hang.length}/${lo.length} câu`)+`<div class="q">${xuong(it.q)}</div>
+      ${it.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join('')}<div id="fb"></div>`;
+      khung(L,k,lo.length-hang.length,lo.length);scrollTo(0,0);
       app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
         const dung=+b.dataset.j===it.a;
         app.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(+o.dataset.j===it.a)o.classList.add('ok')});
         hang.shift();
         if(dung)known.add(g[0]);else{b.classList.add('bad');known.delete(g[0]);hang.push(g);
           if(!sai.has(g[0]))sai.set(g[0],{w:g[0],py:g[1],vi:g[3],q:it.q,chon:it.o[b.dataset.j],dung:it.o[it.a]})}
-        luu();
+        luu();lan++;if(dung)trung++;mat=dung?1:2;khung(L,k,lo.length-hang.length,lo.length);
         $('#fb').innerHTML=`<div class="card ${dung?'ok':'bad'}"><b>${g[0]}</b> · ${esc(g[3])}<div class="x">${esc(it.x)}</div></div><div class="row"><button class="main" id="tiep">Tiếp</button></div>`;
         $('#tiep').onclick=hoi;
       });
@@ -190,9 +228,7 @@ function lamDe(L){
   const n1=0,n2=P.ans.length,n3=E.read.length,T=n1+n2+n3;
   const chon=(loai,i,so,text,opts)=>`<div class="card" id="${loai}${i}"><div>${so}. ${esc(text).replace(/\n/g,'<br>')}</div>${opts.map((o,j)=>`<button class="opt${d[loai][i]===j?' on':''}" data-k="${loai}" data-i="${i}" data-j="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}<div class="x"></div></div>`;
   let doan=parts[0];parts.slice(1).forEach((t,i)=>{doan+=`（${n1+i+1}）<select data-b="${i}"><option value="">______</option>${P.bank.map(w=>`<option${d.b[i]===w?' selected':''}>${w}</option>`).join('')}</select>${t}`});
-  app.innerHTML=`<p><button onclick="location.hash=''">← Bản đồ</button></p><h1>🧰 Rương đề · Tầng ${L.n}</h1>
-  <div class="sub">${T} câu chấm tự động + phần viết · đúng ${Math.ceil(T*.6)} câu là mở được rương</div>
-  ${ten()?'':'<input id="nm" placeholder="Họ tên của em">'}
+  app.innerHTML=dau(L,4,'Rương đề',0,T,`${T} câu chấm tự động + phần viết · đúng ${Math.ceil(T*.6)} câu là mở được rương`)+`
   <h2>第一部分 · 短文填空</h2><div class="card"><div class="bank">${P.bank.map(w=>`<span>${w}</span>`).join('')}</div><p class="pass">${doan}</p><div class="x" id="bx"></div></div>
   <h2>第二部分 · 阅读理解</h2>${E.read.map((r,i)=>chon('r',i,n1+n2+i+1,r[0]+'\n★ '+r[1],r[2])).join('')}
   <h2>第三部分 · 书写</h2>${E.write.map((w,i)=>`<div class="card">${T+i+1}. Đặt câu với từ <b>${w}</b><input data-w="${i}" value="${esc(d.w[i]||'')}"></div>`).join('')}
@@ -200,6 +236,7 @@ function lamDe(L){
   <div class="row"><button class="main" id="nop">Nộp bài</button></div><div id="kq"></div>`;
   app.onclick=e=>{const b=e.target.closest('.opt[data-k]');if(!b||d.done)return;d[b.dataset.k][b.dataset.i]=+b.dataset.j;save();b.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o===b))};
   app.onchange=app.oninput=e=>{const s=e.target;if(s.dataset.b!==undefined){d.b[s.dataset.b]=s.value;save()}else if(s.dataset.w!==undefined){d.w[s.dataset.w]=s.value;save()}};
+  khung(L,4,0,T);
   let hoiLai=false;
   $('#nop').onclick=()=>{
     const nm=$('#nm');if(nm){if(!nm.value.trim()){nm.style.borderColor='var(--bad)';nm.scrollIntoView({block:'center'});return}ST.name=nm.value.trim();save()}
@@ -217,7 +254,7 @@ function lamDe(L){
       if(d.r[i]===r[3])s++;else{if(d.r[i]!==undefined)o[d.r[i]].classList.add('bad');so.push(n1+n2+i+1)}});
     app.querySelectorAll('input[data-w],textarea').forEach(el=>el.readOnly=true);
     d.done=true;const diem=s+'/'+T,mo=s>=Math.ceil(T*.6);if(mo)ST.qua[L.n+'-4']=1;
-    gui(L,'Rương đề',s,T,sai,dung,so);
+    gui(L,'Rương đề',s,T,sai,dung,so);lan+=T;trung+=s;mat=mo?1:2;khung(L,4,s,T);
     const viet=E.write.map((w,i)=>`${w}: ${d.w[i]||''}`).join('\n')+'\n'+E.essay+'\n'+(d.w[5]||'');
     delete ST.draft['d'+L.n];save();
     $('#nop').parentNode.innerHTML='<button id="lai">Làm lại</button><button id="cp" class="main">Sao chép bài viết gửi cô</button>';
@@ -244,9 +281,9 @@ async function xa(){
 }
 
 function route(){
-  app.onclick=app.onchange=app.oninput=null;app.className='wrap';chon=null;
+  app.onclick=app.onchange=app.oninput=null;app.className='wrap';chon=null;lan=trung=mat=0;
   const m=location.hash.match(/^#(tu|de)-(\d+)(?:-([0-3]))?$/),L=m&&D.find(x=>x.n===+m[2]),k=m?(m[1]==='de'?4:+(m[3]||0)):0;
-  if(!L||!duong().some(x=>x.L===L&&x.k===k&&x.mo))home();else k<4?hocTu(L,k):lamDe(L);
+  if(!L||!duong().some(x=>x.L===L&&x.k===k&&x.mo)){boKhung();home()}else k<4?hocTu(L,k):lamDe(L);
   scrollTo(0,0);
 }
 Promise.all([fetch('../data.json').then(r=>r.json()),fetch('them.json').then(r=>r.json())]).then(([d,x])=>{D=d.filter(l=>!l.on&&x[l.n]);X=x;addEventListener('hashchange',route);route();xa()})
