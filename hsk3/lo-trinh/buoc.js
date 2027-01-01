@@ -30,7 +30,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-ck]')||!now)re
  if(q.gx)now.el.querySelector('.gt').insertAdjacentHTML('beforeend','<span class="py">'+q.gx+'</span>');
  tiep.textContent=q.s?'Tiếp':'Tiếp (câu này sẽ hỏi lại)';tiep.style.display='block'});
 tiep.onclick=()=>{const q=Q[now.i],x=hang.shift();if(q.s)dung++;else{sai.add(x.i);lamLai(x);hang.push(x)}hien()};
-function het(){now=null;const s=get(LT,{});s[slug]=[...new Set([...(s[slug]||[]),k])];put(LT,s);
+function het(){now=null;const s=get(LT,{});s[slug]=[...new Set([...(s[slug]||[]),k])];put(LT,s);put('hsk-ngay',[...new Set([...get('hsk-ngay',[]),new Date(Date.now()+7*36e5).toISOString().slice(0,10)])]);
  const dau1=tong-sai.size,d=document.createElement('div');d.id='xongb';
  const ten=()=>document.querySelector('#nm').value.trim();
  d.innerHTML='<h2>Xong bước '+k+'!</h2><p>Đúng ngay lần đầu: '+dau1+'/'+tong+' câu.</p>'+(k<4?'<a class="big" href="?buoc='+(k+1)+(gv?'&gv=1':'')+'">Sang bước '+(k+1)+': '+TEN[k]+'</a>':'')+'<a href="'+ve+'">Về lộ trình</a>';

@@ -32,7 +32,7 @@ function doan(p){let i=0;const bank=mix(p.bank);
  $('#kt').onclick=()=>{const s=[...$('#app').querySelectorAll('select')];if(s.some(e=>!e.value)){$('#gt').textContent='Em điền hết chỗ trống đã nhé.';return}
   let ok=true;s.forEach((e,k)=>{const d=e.value===p.ans[k];ok=ok&&d;e.classList.add(d?'ok':'bad');e.disabled=true});$('#kt').remove();
   $('#gt').innerHTML=ok?'<b>✓ Đúng hết</b>':'<b>✗ Đáp án:</b> '+p.ans.map(esc).join(' · ');nutTiep(ok)}}
-function het(){const k='hsk'+C+'-lotrinh',s=get(k,{});s[slug]=[...new Set([...(s[slug]||[]),1])];put(k,s);
+function het(){const k='hsk'+C+'-lotrinh',s=get(k,{});s[slug]=[...new Set([...(s[slug]||[]),1])];put(k,s);put('hsk-ngay',[...new Set([...get('hsk-ngay',[]),new Date(Date.now()+7*36e5).toISOString().slice(0,10)])]);
  const dau=tong-sai.size;$('#app').innerHTML='<h2>Xong bài về nhà!</h2><p id="kq">Đúng ngay lần đầu: '+dau+'/'+tong+' câu.</p><a class="big" href="../'+slug+'/?buoc=2'+(gv?'&gv=1':'')+'">Sang bước 2: Nghe và câu</a><a class="big" href="./'+(gv?'?gv=1':'')+'">Về lộ trình</a>';
  const ten=()=>$('#nm').value.trim(),gui=async()=>{put('hsk'+C+'-baitap:ten',ten());if(!ENDPOINT||gv)return;const q=get('hsk'+C+'-baitap:cho',[]);
   q.push({name:ten(),bai:'HSK'+C+' · Bài '+N+' · Bài về nhà (lộ trình)',s:dau,t:tong,N:'—',T:'—',V:sai.size?[...sai].join(' '):'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk'+C+'-baitap:cho',q);
