@@ -1,3 +1,4 @@
+document.head.appendChild(Object.assign(document.createElement('script'),{src:'../lo-trinh/khung.js'}));
 /* Chế độ từng bước (?buoc=1..4) cho trang bài tập HSK3: mỗi màn một câu, sai thì hỏi lại cuối lượt. */
 /* Giải thích sau khi kiểm tra: ghi chú câu sắp xếp + pinyin, nghĩa từng từ (áp dụng cho mọi chế độ). */
 (()=>{if(typeof cham!=='function'||typeof Q==='undefined')return;

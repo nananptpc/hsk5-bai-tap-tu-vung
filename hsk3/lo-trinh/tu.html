@@ -38,4 +38,4 @@ function het(){const k='hsk'+C+'-lotrinh',s=get(k,{});s[slug]=[...new Set([...(s
   q.push({name:ten(),bai:'HSK'+C+' · Bài '+N+' · Bài về nhà (lộ trình)',s:dau,t:tong,N:'—',T:'—',V:sai.size?[...sai].join(' '):'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk'+C+'-baitap:cho',q);
   try{while(q.length){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});if((await r.text()).trim()!=='ok')break;q.shift();put('hsk'+C+'-baitap:cho',q)}}catch(e){}};
  if(ten())gui();else{const b=document.createElement('button');b.className='big';b.textContent='Nhập họ tên ở trên rồi bấm để gửi điểm cho cô';$('#kq').after(b);b.onclick=()=>{if(!ten())return $('#nm').focus();b.remove();gui()}}}
-</script></body></html>
+</script><script src="khung.js"></script></body></html>
