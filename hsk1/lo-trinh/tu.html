@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bài về nhà · từ vựng</title>
+<style>:root{--c:#1f3a5f;--cl:#eef2f7;--line:#d5dce5}body{margin:0;font-family:'American Typewriter','Yuanti SC',serif;color:#1d2430;background:#fff;line-height:1.5}main{max-width:640px;margin:auto;padding:14px}
+button,input,select{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;min-height:46px;cursor:pointer}input{width:100%;box-sizing:border-box}
+.q{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;font-size:21px;white-space:pre-line}.o{display:grid;gap:8px;margin:10px 0}.o button{text-align:left;font-size:20px}
+.ok{border-color:#1d7a45!important;background:#e2f3e8!important}.bad{border-color:#b3362a!important;background:#fbe6e3!important}.big{display:block;width:100%;box-sizing:border-box;background:var(--c);color:#fff;border:0;border-radius:10px;padding:12px;margin:10px 0;text-align:center;text-decoration:none}
+.m{font-size:14px;color:#5d6877}#tb{height:10px;background:var(--cl);border-radius:5px;margin:8px 0}#tb i{display:block;height:10px;background:var(--c);border-radius:5px;width:0}select{min-height:40px;padding:4px;font-size:18px}</style></head>
+<body><main><a id="ve" href="./">‹ Lộ trình</a><p><label>Họ tên<input id="nm" autocomplete="name"></label></p><div class="m" id="dau"></div><div id="tb"><i></i></div><div class="m" id="tc"></div><div id="app">Đang tải…</div></main><script>
+const C=/hsk(\d)\//.exec(location.pathname)[1],P=new URLSearchParams(location.search),N=+P.get('bai')||1,gv=P.get('gv')==='1';
+const $=s=>document.querySelector(s),get=(k,m)=>{try{return JSON.parse(localStorage.getItem(k))||m}catch(e){return m}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const ENDPOINT=location.hostname.endsWith('.github.io')?'https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec':'';
+const slug=C==='1'&&N===1?'bai-tap':'bai-tap-'+String(N).padStart(2,'0');
+if(gv)$('#ve').href='./?gv=1';
+$('#nm').value=(get('solo:hs',null)||{}).name||get('hsk'+C+'-baitap:ten','');
+let hang=[],tong=0,dung=0,sai=new Set(),B;
+(async()=>{let D;try{D=await(await fetch('../data.json',{cache:'no-cache'})).json()}catch(e){$('#app').textContent='Không tải được dữ liệu. Em tải lại trang nhé.';return}
+ B=D.find(b=>b.n===N&&!b.on&&b.items.length);const G={};B.items.forEach(it=>(G[it.g[0]]=G[it.g[0]]||[]).push(it));
+ hang=mix(Object.keys(G)).map(w=>({w,ds:mix(G[w]),i:0}));if(B.p&&B.p.ans&&B.p.ans.length)hang.push({doan:B.p});tong=hang.length;
+ $('#dau').textContent='Bài '+N+' · Bước 1/4 · Bài về nhà: mỗi từ một câu';hien()})();
+function thanh(){$('#tb i').style.width=dung/tong*100+'%';$('#tc').textContent='Đã đúng '+dung+'/'+tong+' câu'}
+function tiep(ok){const x=hang.shift(),k=x.w||'đoạn';if(ok)dung++;else{sai.add(k);if(x.ds)x.i=(x.i+1)%x.ds.length;hang.push(x)}hien()}
+function nutTiep(ok){const b=document.createElement('button');b.className='big';b.textContent=ok?'Tiếp':'Tiếp (câu này sẽ hỏi lại)';b.onclick=()=>tiep(ok);$('#app').append(b)}
+function hien(){thanh();scrollTo(0,0);if(!hang.length)return het();const x=hang[0];
+ if(x.doan)return doan(x.doan);
+ const it=x.ds[x.i],p=mix([0,1,2,3]),g=it.g;
+ $('#app').innerHTML='<div class="q">'+esc(it.q)+'</div><div class="o">'+p.map(o=>'<button data-o="'+o+'">'+esc(it.o[o])+'</button>').join('')+'</div><div role="status" id="gt"></div>';
+ $('#app').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.o===it.a;$('#app').querySelectorAll('[data-o]').forEach(y=>{y.disabled=true;if(+y.dataset.o===it.a)y.classList.add('ok')});if(!ok)b.classList.add('bad');
+  $('#gt').innerHTML='<b>'+(ok?'✓ Đúng':'✗ Chưa đúng')+'</b> · '+esc(g[0])+' '+esc(g[1])+' · '+esc(g[3])+(it.p?'<div class="m">'+esc(it.p)+'</div>':'')+(it.x?'<div>'+esc(it.x)+'</div>':'');nutTiep(ok)})}
+function doan(p){let i=0;const bank=mix(p.bank);
+ $('#app').innerHTML='<p class="m">Chọn từ điền vào đoạn văn.</p><div class="q">'+esc(p.text).replace(/_{2,}/g,()=>'<select data-k="'+(i++)+'" aria-label="Chỗ trống '+i+'"><option value="">____</option>'+bank.map(w=>'<option>'+esc(w)+'</option>').join('')+'</select>')+'</div><div role="status" id="gt"></div><button class="big" id="kt">Kiểm tra</button>';
+ $('#kt').onclick=()=>{const s=[...$('#app').querySelectorAll('select')];if(s.some(e=>!e.value)){$('#gt').textContent='Em điền hết chỗ trống đã nhé.';return}
+  let ok=true;s.forEach((e,k)=>{const d=e.value===p.ans[k];ok=ok&&d;e.classList.add(d?'ok':'bad');e.disabled=true});$('#kt').remove();
+  $('#gt').innerHTML=ok?'<b>✓ Đúng hết</b>':'<b>✗ Đáp án:</b> '+p.ans.map(esc).join(' · ');nutTiep(ok)}}
+function het(){const k='hsk'+C+'-lotrinh',s=get(k,{});s[slug]=[...new Set([...(s[slug]||[]),1])];put(k,s);
+ const dau=tong-sai.size;$('#app').innerHTML='<h2>Xong bài về nhà!</h2><p id="kq">Đúng ngay lần đầu: '+dau+'/'+tong+' câu.</p><a class="big" href="../'+slug+'/?buoc=2'+(gv?'&gv=1':'')+'">Sang bước 2: Nghe và câu</a><a class="big" href="./'+(gv?'?gv=1':'')+'">Về lộ trình</a>';
+ const ten=()=>$('#nm').value.trim(),gui=async()=>{put('hsk'+C+'-baitap:ten',ten());if(!ENDPOINT||gv)return;const q=get('hsk'+C+'-baitap:cho',[]);
+  q.push({name:ten(),bai:'HSK'+C+' · Bài '+N+' · Bài về nhà (lộ trình)',s:dau,t:tong,N:'—',T:'—',V:sai.size?[...sai].join(' '):'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk'+C+'-baitap:cho',q);
+  try{while(q.length){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});if((await r.text()).trim()!=='ok')break;q.shift();put('hsk'+C+'-baitap:cho',q)}}catch(e){}};
+ if(ten())gui();else{const b=document.createElement('button');b.className='big';b.textContent='Nhập họ tên ở trên rồi bấm để gửi điểm cho cô';$('#kq').after(b);b.onclick=()=>{if(!ten())return $('#nm').focus();b.remove();gui()}}}
+</script></body></html>

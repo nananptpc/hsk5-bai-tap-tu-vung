@@ -139,7 +139,8 @@ function view(b,o,day){
   if(!o)return b;
   return Object.assign({},b,{day:day||'',items:o.i.map(([i,p])=>{const it=b.items[i];return Object.assign({},it,{o:p.map(j=>it.o[j]),a:p.indexOf(it.a)})}),p:day?NOP:Object.assign({},b.p,{bank:o.b})});
 }
-let MODE='nha';
+let MODE=location.search==='?quiz'?'quiz':'nha';
+if(MODE==='quiz')document.head.insertAdjacentHTML('beforeend','<style>#mn{display:none}.modes{grid-template-columns:1fr}</style>');
 let DATA=[],ST={name:'',rec:{},draft:{},days:{}},cur=null,vt=0;
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return dk(d)};

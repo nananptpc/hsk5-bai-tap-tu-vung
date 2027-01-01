@@ -2,7 +2,7 @@
 (()=>{
 const P=new URLSearchParams(location.search),k=+P.get('buoc');if(!(k>=1&&k<=4))return;
 const slug=location.pathname.replace(/\/(index\.html)?$/,'').split('/').pop(),gv=P.get('gv')==='1';
-const C=/hsk(\d)\//.exec(location.pathname)[1],LT='hsk'+C+'-lotrinh',TEN=['Từ vựng','Nghe và câu',C==='3'?'Điền từ, đối đáp':'Điền từ','Đọc hiểu'],st=get(LT,{}),xong=st[slug]||[];
+const C=/hsk(\d)\//.exec(location.pathname)[1],LT='hsk'+C+'-lotrinh',TEN=['Bài về nhà','Nghe và câu',C==='3'?'Điền từ, đối đáp':'Điền từ','Đọc hiểu'],st=get(LT,{}),xong=st[slug]||[];
 const ve='../lo-trinh/'+(gv?'?gv=1':'');
 if(!gv&&k>1&&!xong.includes(k-1)){location.replace(ve);return}
 const buocCua=t=>/^[12]\./.test(t)?1:/^[345]\./.test(t)?2:/^(阅读 [12]|Điền từ)/.test(t)?3:/^(阅读 3|书写|Đọc hiểu)/.test(t)?4:0;

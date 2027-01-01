@@ -35,8 +35,8 @@ body.veil #veil{display:flex}body.veil .wrap{filter:blur(22px);pointer-events:no
 const LV=[1,2,3,4,5],$=s=>document.querySelector(s),app=$('#app');
 let c=+new URLSearchParams(location.search).get('c')||1;if(!LV.includes(c))c=1;
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-const KEY='hskluyen:v1:'+c;
-let ST={sel:[],n:20,seen:[],run:null};
+const KEY='hskluyen:v2:'+c;
+let ST={sel:[],n:20,seen:[],run:null,dang:null};
 try{Object.assign(ST,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 function mix(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
@@ -64,6 +64,30 @@ function pick(ids,n){
   if([...all].every(w=>seen.has(w)))all.forEach(w=>seen.delete(w));
   ST.seen=[...seen];return mix(out);
 }
+const DANG={d:'Điền từ, phân biệt từ',n:'Chọn nghĩa',v:'Nghĩa → chữ Hán',p:'Chọn pinyin',x:'Sắp xếp câu'};
+const dang=()=>(ST.dang&&ST.dang.length?ST.dang:Object.keys(DANG));
+const SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter('zh',{granularity:'word'}):null;
+// Từ một câu trong ngân hàng dựng ra dạng bài khác; không dựng được thì giữ câu gốc.
+function tao(k,t){
+  const it=BY[k],g=it.g,b=L.find(b=>lid(b)===k.split(':')[0]),ban=[k,mix([0,1,2,3]),'d'];
+  if(t==='x'){
+    const cau=it.q.replace(/\s*\([^()]*[a-zà-ỹ][^()]*\)/gi,'').trim();
+    if(!SEG||!/_{2,}/.test(cau)||/[A-Za-zÀ-ỹ“”]{2,}/.test(cau.replace(/[AB]：/g,''))||/[\nAB，,；;]/.test(cau))return ban;
+    const day=cau.replace(/_{2,}/,it.o[it.a]),w=[...SEG.segment(day)].filter(z=>z.isWordLike).map(z=>z.segment);
+    if(w.length<4||w.length>10)return ban;
+    let m=mix(w.map((_,i)=>i));if(m.map(i=>w[i]).join('')===w.join(''))m.reverse();
+    return [k,m,'x',{w,day}];
+  }
+  if(t==='d')return ban;
+  const f=t==='n'?3:t==='v'?0:1,khac=[...new Set(mix(b.items).map(i=>i.g).filter(z=>z[0]!==g[0]&&z[f]!==g[f]&&z[3]!==g[3]).map(z=>z[f]))].slice(0,3);
+  if(khac.length<3)return ban;
+  const q=t==='n'?'“'+g[0]+'” nghĩa là gì?':t==='v'?'Từ nào nghĩa là “'+g[3]+'”?':'“'+g[0]+'” đọc thế nào?';
+  return [k,mix([0,1,2,3]),t,{q,o:[g[f],...khac],a:0}];
+}
+const dung=ks=>{const d=mix(dang());return ks.map((k,i)=>tao(k,d[i%d.length]))};
+const cau=r=>Object.assign({},BY[r[0]],r[3]||{});
+const chuoi=(r,a)=>(a||[]).map(i=>r[3].w[i]).join('');
+const dungSai=(r,a)=>r[2]==='x'?!!a&&chuoi(r,a)===r[3].w.join(''):r[1][a]===cau(r).a;
 function setup(){
   document.body.classList.remove('prot');
   ST.sel=ST.sel.filter(id=>L.some(b=>lid(b)===id));
@@ -78,6 +102,7 @@ function setup(){
   const t=total(ST.sel),custom=![10,20,30,50].includes(ST.n);
   h+='<h2>2. Chọn số câu</h2><div class="row">'+[10,20,30,50].map(n=>'<button data-n="'+n+'" aria-pressed="'+(ST.n===n)+'">'+n+' câu</button>').join('')+'<label>hoặc <input type="number" id="num" min="1" max="200" inputmode="numeric" value="'+(custom?ST.n:'')+'" aria-label="Số câu tự nhập"> câu</label></div>';
   h+='<div class="n">'+(ST.sel.length?'Đã chọn '+ST.sel.length+' bài · '+words(ST.sel)+' từ · tối đa '+Math.min(200,t)+' câu mỗi lượt':'Em chọn ít nhất một bài nhé.')+'</div>';
+  h+='<h2>3. Dạng bài</h2><div class="row">'+Object.entries(DANG).map(([k,t])=>'<button data-d="'+k+'" aria-pressed="'+dang().includes(k)+'">'+t+'</button>').join('')+'</div>';
   h+='<div class="foot"><button class="btn" id="go"'+(ST.sel.length?'':' disabled')+'>Bắt đầu</button></div>';
   app.innerHTML=h;
   const re=()=>{const y=scrollY;save();setup();scrollTo(0,y)};
@@ -85,30 +110,36 @@ function setup(){
   app.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>{const id=x.dataset.l;ST.sel=ST.sel.includes(id)?ST.sel.filter(i=>i!==id):[...ST.sel,id];re();app.querySelector('[data-l="'+id+'"]').focus({preventScroll:true})});
   app.querySelectorAll('[data-all]').forEach(x=>x.onclick=()=>{const ids=L.filter(b=>group(b)===x.dataset.all).map(lid),all=ids.every(i=>ST.sel.includes(i));ST.sel=ST.sel.filter(i=>!ids.includes(i));if(!all)ST.sel.push(...ids);re()});
   app.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{ST.n=+x.dataset.n;re()});
+  app.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{const k=x.dataset.d,d=dang().includes(k)?dang().filter(i=>i!==k):[...dang(),k];if(d.length){ST.dang=d;re()}});
   $('#num').oninput=e=>{const v=parseInt(e.target.value,10);if(v>0){ST.n=Math.min(200,v);save();app.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===ST.n))}};
-  $('#go').onclick=()=>{const q=pick(ST.sel,Math.min(ST.n,200,total(ST.sel)));ST.run={q:q.map(k=>[k,mix([0,1,2,3])]),a:{},done:false,h:hash};save();quiz();scrollTo(0,0)};
+  $('#go').onclick=()=>{const q=pick(ST.sel,Math.min(ST.n,200,total(ST.sel)));ST.run={q:dung(q),a:{},done:false,h:hash};save();quiz();scrollTo(0,0)};
 }
 function quiz(){
   const R=ST.run,N=R.q.length;document.body.classList.add('prot');
-  const right=R.q.filter(([k,p],i)=>p[R.a[i]]===BY[k].a).length,left=N-Object.keys(R.a).length;
+  const right=R.q.filter((r,i)=>dungSai(r,R.a[i])).length,lam=()=>R.q.filter((r,i)=>r[2]==='x'?(R.a[i]||[]).length===r[3].w.length:R.a[i]!==undefined).length,left=N-lam();
   let h='<div class="bar"><button id="back">← Chọn lại</button><span>HSK'+c+' · '+N+' câu</span><span id="cnt">'+(R.done?right+'/'+N:(N-left)+'/'+N)+'</span></div>';
   if(R.done)h+='<div class="score"><b>'+right+'/'+N+'</b>Đúng '+Math.round(right*100/N)+'% · xem đáp án và giải thích bên dưới</div>';
-  R.q.forEach(([k,p],i)=>{
-    const it=BY[k],g=it.g;
-    h+='<div class="q"><div class="qt"><b>'+(i+1)+'.</b> '+esc(it.q)+'</div><div class="os">'+p.map((o,j)=>{
+  R.q.forEach((r,i)=>{
+    const [k,p,t]=r,it=cau(r),g=BY[k].g,ok=dungSai(r,R.a[i]);
+    h+='<div class="q">';
+    if(t==='x'){
+      const chon=R.a[i]||[],nut=(j,tr)=>'<button data-q="'+i+'" data-w="'+j+'"'+(R.done?' disabled':'')+' class="'+(R.done&&tr?(ok?'ok':'bad'):'')+'">'+esc(it.w[j])+'</button>';
+      h+='<div class="qt"><b>'+(i+1)+'.</b> Bấm các từ theo đúng thứ tự.</div><div class="row" style="min-height:48px;border-bottom:1.5px dashed var(--line);padding-bottom:8px">'+chon.map(j=>nut(j,true)).join('')+'</div><div class="row" style="margin-top:8px">'+p.filter(j=>!chon.includes(j)).map(j=>nut(j)).join('')+'</div>';
+    }else h+='<div class="qt"><b>'+(i+1)+'.</b> '+esc(it.q)+'</div><div class="os">'+p.map((o,j)=>{
       let cl='';if(R.done){if(o===it.a)cl='ok';else if(R.a[i]===j)cl='bad'}
       return '<button data-q="'+i+'" data-o="'+j+'" class="'+cl+'" aria-pressed="'+(R.a[i]===j)+'"'+(R.done?' disabled':'')+'>'+'ABCD'[j]+'. '+esc(it.o[o])+'</button>'}).join('')+'</div>';
-    if(R.done)h+='<div class="ex"><div><b>'+(p[R.a[i]]===it.a?'✓ Đúng':R.a[i]===undefined?'✗ Chưa làm':'✗ Sai')+'</b> · '+esc(g[0])+' <span class="py">'+esc(g[1])+'</span> · '+esc(g[3])+'</div>'+(it.p?'<div class="py">'+esc(it.p)+'</div>':'')+(it.x?'<div>'+esc(it.x)+'</div>':'')+'</div>';
+    if(R.done)h+='<div class="ex"><div><b>'+(ok?'✓ Đúng':R.a[i]===undefined?'✗ Chưa làm':'✗ Sai')+'</b> · '+esc(g[0])+' <span class="py">'+esc(g[1])+'</span> · '+esc(g[3])+'</div>'+(t==='x'?'<div>Đáp án: '+esc(it.day)+'</div>':'')+(t==='d'&&it.p?'<div class="py">'+esc(it.p)+'</div>':'')+(t==='d'&&it.x?'<div>'+esc(it.x)+'</div>':'')+'</div>';
     h+='</div>';
   });
   h+='<div class="foot">'+(R.done?'<button class="btn" id="again">Làm bộ câu khác</button>':'<div class="n" id="warn" role="alert"></div><button class="btn" id="sub">Nộp bài</button>')+'</div>';
   app.innerHTML=h;
   $('#back').onclick=()=>{ST.run=null;save();setup();scrollTo(0,0)};
-  app.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{R.a[x.dataset.q]=+x.dataset.o;save();
-    app.querySelectorAll('[data-q="'+x.dataset.q+'"]').forEach(b=>b.setAttribute('aria-pressed',b===x));$('#cnt').textContent=Object.keys(R.a).length+'/'+N});
-  if(R.done){$('#again').onclick=()=>{ST.run=null;const q=pick(ST.sel,Math.min(ST.n,200,total(ST.sel)));ST.run={q:q.map(k=>[k,mix([0,1,2,3])]),a:{},done:false,h:hash};save();quiz();scrollTo(0,0)};return}
+  app.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{const i=x.dataset.q,j=+x.dataset.w,a=R.a[i]||[];R.a[i]=a.includes(j)?a.filter(z=>z!==j):[...a,j];if(!R.a[i].length)delete R.a[i];save();const y=scrollY;quiz();scrollTo(0,y)});
+  app.querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{R.a[x.dataset.q]=+x.dataset.o;save();
+    app.querySelectorAll('[data-q="'+x.dataset.q+'"]').forEach(b=>b.setAttribute('aria-pressed',b===x));$('#cnt').textContent=lam()+'/'+N});
+  if(R.done){$('#again').onclick=()=>{ST.run=null;const q=pick(ST.sel,Math.min(ST.n,200,total(ST.sel)));ST.run={q:dung(q),a:{},done:false,h:hash};save();quiz();scrollTo(0,0)};return}
   let asked=false;
-  $('#sub').onclick=()=>{const l=N-Object.keys(R.a).length;if(l&&!asked){asked=true;$('#warn').textContent='Em còn '+l+' câu chưa làm. Bấm “Nộp bài” lần nữa nếu muốn nộp luôn.';return}R.done=true;save();quiz();scrollTo(0,0)};
+  $('#sub').onclick=()=>{const l=N-lam();if(l&&!asked){asked=true;$('#warn').textContent='Em còn '+l+' câu chưa làm. Bấm “Nộp bài” lần nữa nếu muốn nộp luôn.';return}R.done=true;save();quiz();scrollTo(0,0)};
 }
 ['copy','cut','contextmenu','dragstart','selectstart'].forEach(ev=>document.addEventListener(ev,e=>{if(document.body.classList.contains('prot')&&e.target.tagName!=='INPUT')e.preventDefault()}));
 const veil=on=>document.body.classList.toggle('veil',on&&document.body.classList.contains('prot'));
