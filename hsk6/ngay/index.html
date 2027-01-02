@@ -15,11 +15,9 @@ const HS=get('solo:hs',null),nay=new Date(Date.now()+7*36e5).toISOString().slice
 async function xa(){if(!location.hostname.endsWith('.github.io'))return;try{let q;while((q=get('hsk6ngay:q',[])).length){const r=await fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});if((await r.text()).trim()!=='ok')break;put('hsk6ngay:q',get('hsk6ngay:q',[]).slice(1))}}catch(e){}}
 addEventListener('online',xa);xa();
 const lay=async f=>(await fetch('data/'+f+'.json',{cache:'no-cache'})).json();
-async function ds(){const L=await lay('ngay');
- M.innerHTML='<a href="../../#hsk6">⌂ Trang chủ</a><h1>HSK6 · Nhiệm vụ mỗi ngày</h1><p class="m">Mỗi ngày: nghe ngắn, nghe dài, đọc và ôn từ. Bấm vào từ để tra nghĩa; bật Highlight rồi bôi đen để tô bút. Thi ngày 27/2.</p><div class="ds">'+L.map(x=>{const s=get('hsk6ngay:'+x.n,{});return '<a class="'+(x.d===nay?'nay ':'')+(s.xong?'xong':'')+'" href="?n='+x.n+GV+'"><span><b>Ngày '+x.n+'</b> · '+dm(x.d)+(x.d===nay?' · hôm nay':'')+'</span><span>'+(s.xong?'✓ '+s.xong:'')+'</span></a>'}).join('')+'</div><h2>Từ 1/2: đề thi thử (3.0)</h2><div class="ds">'+['1/2','4/2','6/2','9/2','11/2','14/2','16/2','19/2','22/2','24/2'].map((d,i)=>'<a href="../thi/de'+String(i+1).padStart(2,'0')+'.html'+(gv?'?gv=1':'')+'"><span><b>Đề '+String(i+1).padStart(2,'0')+'</b></span><span>'+d+'</span></a>').join('')+'</div>'}
 async function ngay(){const [Y,L]=await Promise.all([lay(N),lay('ngay')]),I=L[N-1],KEY='hsk6ngay:'+N,S=get(KEY,{a:{}});window.TD=Y.td;
  let tong=0;const ghi=()=>put(KEY,S),cham=()=>{const v=Object.values(S.a);document.getElementById('tc').textContent='Đã làm '+v.length+'/'+tong+' · đúng '+v.filter(x=>x[1]).length;if(v.length>=tong&&!S.xong)xong()};
- M.className='hl';M.innerHTML='<a href="./'+(gv?'?gv=1':'')+'">‹ Danh sách ngày</a><h1>Ngày '+N+' · '+dm(I.d)+'</h1><div class="thanh"><b id="tc"></b><button class="nut" id="to">Ẩn/hiện từ khó</button></div>';
+ M.className='hl';M.innerHTML='<a href="../lo-trinh/'+(gv?'?gv=1':'')+'">‹ Lộ trình học</a><h1>Ngày '+N+' · '+dm(I.d)+'</h1><div class="thanh"><b id="tc"></b><button class="nut" id="to">Ẩn/hiện từ khó</button></div>';
  document.getElementById('to').onclick=()=>M.classList.toggle('hl');
  TRA.gan(M,document.querySelector('.thanh'),'.zh p,.zh>b,.zh>div,.opt>span,.tu>div');
  const h=t=>M.append(el(t,'')),bang=x=>x.tu.length?'<div class="tu">'+x.tu.filter(w=>TD[w]).map(w=>'<div><b>'+esc(w)+'</b> '+esc(TD[w][0])+' · '+esc(TD[w][2])+'</div>').join('')+'</div>':'';
@@ -50,5 +48,5 @@ async function ngay(){const [Y,L]=await Promise.all([lay(N),lay('ngay')]),I=L[N-
   put('hsk6ngay:q',[...get('hsk6ngay:q',[]),{name:HS.name,bai:'HSK6 · Ngày '+N+' · Nhiệm vụ '+dm(I.d),s:d,t:tong,N:'—',T:'—',V:sai.length?'Sai: '+sai.join(' '):'—',streak:0,d7:0,done:1,at:now.toISOString(),day:nay}]);xa()}
  function hienKq(){kq.hidden=false;kq.innerHTML='<b>Xong ngày '+N+'!</b> Đúng '+S.xong+' câu.'+(N<L.length?' <a href="?n='+(N+1)+GV+'">Xem ngày '+(N+1)+'</a>':'')}
  cham();if(S.xong)hienKq()}
-(N?ngay():ds()).catch(e=>{console.error(e);M.textContent='Không tải được bài. Em tải lại trang nhé.'});
+if(!N)location.replace('../lo-trinh/'+(gv?'?gv=1':''));else ngay().catch(e=>{console.error(e);M.textContent='Không tải được bài. Em tải lại trang nhé.'});
 </script></body></html>

@@ -41,7 +41,7 @@ details{border-top:1.5px solid var(--vien)}summary{padding:10px 14px;font-size:1
 .st.vuot{border:1.5px dashed var(--do);color:var(--do);margin-bottom:4px}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr);max-width:480px}aside{position:static;grid-row:2}.canh svg{height:130px}}
 </style></head>
-<body><main><header><button class="nut" id="doi"></button><a class="nut" href="../../" style="float:none;display:inline-block;text-decoration:none;margin-bottom:10px">⌂ Trang chủ</a><h1>HSK6 · Lộ trình học</h1><div class="s" id="dem"></div><div class="thanh"><i id="tl"></i></div></header>
+<body><main><header><button class="nut" id="doi"></button><a class="nut" href="../../" style="float:none;display:inline-block;text-decoration:none;margin-bottom:10px">⌂ Trang chủ</a><h1>HSK6 · Lộ trình học</h1><div class="s" id="dem"></div><div class="thanh"><i id="tl"></i></div><div id="nv"></div></header>
 <div id="p"></div>
 <aside aria-label="Vườn cây của em"><div class="canh" id="canh"></div><div class="tin" id="tin"></div><div class="chuoi" id="chuoi"></div><details id="vuon"><summary id="vs"></summary><div class="ruong" id="ruong"></div></details></aside></main><script>
 const N=[["bai-tap-01", "Bài 1", "孩子给我们的启示"], ["bai-tap-02", "Bài 2", "父母之爱"], ["bai-tap-03", "Bài 3", "一盒月饼"], ["bai-tap-04", "Bài 4", "完美的胜利"], ["bai-tap-05", "Bài 5", "学一门外语需要理由吗"], ["bai-tap-06", "Bài 6", "当好职场插班生"], ["bai-tap-07", "Bài 7", "我的人生我做主"], ["bai-tap-08", "Bài 8", "遇见原来的我"], ["bai-tap-09", "Bài 9", "不用手机的日子"], ["bai-tap-10", "Bài 10", "全球化视野中的中国饮食"], ["bai-tap-11", "Bài 11", "我不在时，猫在干什么"], ["bai-tap-12", "Bài 12", "我们都爱白噪音"], ["bai-tap-13", "Bài 13", "从旅游指南看世事变迁"], ["bai-tap-14", "Bài 14", "背着电饭锅拍北极"], ["bai-tap-15", "Bài 15", "山脉上的雕刻"], ["bai-tap-16", "Bài 16", "徐健和他的野生动物摄影师们"], ["bai-tap-17", "Bài 17", "小动物眼中的慢世界"], ["bai-tap-18", "Bài 18", "神奇的丝瓜"], ["bai-tap-19", "Bài 19", "无阳光的深海世界"], ["bai-tap-20", "Bài 20", "金鸡窝"], ["bai-tap-21", "Bài 21", "未来商店"], ["bai-tap-22", "Bài 22", "2050年的汽车什么样"], ["bai-tap-23", "Bài 23", "大数据时代"], ["bai-tap-24", "Bài 24", "体育明星们的离奇遭遇"], ["bai-tap-25", "Bài 25", "草船借箭"], ["bai-tap-26", "Bài 26", "奇异的灯光"], ["bai-tap-27", "Bài 27", "完璧归赵"], ["bai-tap-28", "Bài 28", "高山流水遇知音"], ["bai-tap-29", "Bài 29", "“笑”的备忘录"], ["bai-tap-30", "Bài 30", "你睡好了吗"], ["bai-tap-31", "Bài 31", "运动的学问"], ["bai-tap-32", "Bài 32", "有时，不妨悲伤"], ["bai-tap-33", "Bài 33", "怀念慢生活"], ["bai-tap-34", "Bài 34", "为文物而生的人"], ["bai-tap-35", "Bài 35", "走近木版年画"], ["bai-tap-36", "Bài 36", "中国古代书院"], ["bai-tap-37", "Bài 37", "警察的故事"], ["bai-tap-38", "Bài 38", "慧眼捕捉商机"], ["bai-tap-39", "Bài 39", "互联网时代的生活"], ["bai-tap-40", "Bài 40", "人类超能力会改变世界纪录吗"]],TEN=["Bài về nhà (từ vựng)", "Nghĩa và pinyin"],P=new URLSearchParams(location.search),gv=P.get('gv')==='1';
@@ -98,4 +98,14 @@ $('#p').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;cons
 $('#ruong').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;if(!duoc(i))return;chon=i;ve();$('#b'+i).scrollIntoView({block:'center'})};
 ve();$('#vuon').open=!matchMedia('(max-width:820px)').matches;
 if(cur>2)$('#b'+cur).scrollIntoView({block:'center'});addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-</script><script src="mau.js"></script></body></html>
+</script><style>#nv{margin:12px 0}#nv a,#nv summary{display:flex;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid var(--vien);border-radius:14px;padding:10px 14px;margin:7px 0;text-decoration:none;color:inherit;cursor:pointer}#nv .nay{border:3px solid var(--do)}#nv h3{color:var(--do);font-size:16px;margin:16px 0 4px}</style>
+<script>(async()=>{try{const L=await(await fetch('../ngay/data/ngay.json',{cache:'no-cache'})).json(),q=/[?&]gv=1/.test(location.search),
+nay=new Date(Date.now()+7*36e5).toISOString().slice(0,10),dm=d=>+d.slice(8)+'/'+ +d.slice(5,7),
+kq=n=>{try{return JSON.parse(localStorage.getItem('hsk6ngay:'+n)).xong||''}catch(e){return''}},
+the=(x,c,t)=>'<a class="'+c+'" href="../ngay/?n='+x.n+(q?'&gv=1':'')+'"><span>'+t+'</span><span>'+(kq(x.n)?'✓ '+kq(x.n):'›')+'</span></a>',
+h=L.find(x=>x.d===nay)||L.find(x=>x.d>nay&&!kq(x.n))||L.find(x=>!kq(x.n)),
+thi=['1/2','4/2','6/2','9/2','11/2','14/2','16/2','19/2','22/2','24/2'];
+document.getElementById('nv').innerHTML=(h?the(h,'nay','<b>'+(h.d===nay?'Nhiệm vụ hôm nay':'Nhiệm vụ tiếp theo')+'</b> · Ngày '+h.n+' ('+dm(h.d)+')'):'')+
+'<details><summary><span>Tất cả nhiệm vụ ngày và đề thi thử</span><span>▾</span></summary><h3>Nghe + đọc mỗi ngày</h3>'+L.map(x=>the(x,'','Ngày '+x.n+' · '+dm(x.d))).join('')+
+'<h3>Đề thi thử (3.0), từ 1/2</h3>'+thi.map((d,i)=>{const n=String(i+1).padStart(2,'0');return '<a href="../thi/de'+n+'.html'+(q?'?gv=1':'')+'"><span>Đề '+n+'</span><span>'+d+'</span></a>'}).join('')+'</details>'}catch(e){}})();</script>
+<script src="mau.js"></script></body></html>
