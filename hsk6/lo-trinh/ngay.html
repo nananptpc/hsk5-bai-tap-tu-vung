@@ -14,28 +14,47 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const ENDPOINT=location.hostname.endsWith('.github.io')?'https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec':'';
 if(gv)$('#ve').href='./?gv=1';
 $('#nm').value=(get('solo:hs',null)||{}).name||get('hsk6-baitap:ten','');
-let hang=[],tong=0,dung=0,sai=new Set(),TD={};
+let hang=[],tong=0,dung=0,sai=new Set(),TD={},dungTu=[];
 TRA.gan($('#app'),$('#app'),'.q,#gt,.o button,.lt p,.tu div');
 const boc=(s,tu)=>TRA.boc(Array.isArray(s)?s.join('　'):s,tu||[]);
 const bang=x=>x.tu.filter(w=>TD[w]).length?'<div class="tu">'+x.tu.filter(w=>TD[w]).map(w=>'<div><b>'+esc(w)+'</b> '+esc(TD[w][0])+' · '+esc(TD[w][2])+'</div>').join('')+'</div>':'';
-(async()=>{let D,T={};try{D=await(await fetch('../ngay/data/'+N+'.json',{cache:'no-cache'})).json();T=await(await fetch('../tudien.json')).json()}catch(e){if(!D){$('#app').textContent='Không tải được dữ liệu. Em tải lại trang nhé.';return}}
- TD=window.TD=Object.assign(T,D.td);
+const ON_TU=LOAI==='hoc'||LOAI==='quiz';let ON={};
+(async()=>{let D={ngan:[],dai:[],dien:[],cau:[],hieu:[],td:{}};
+ try{const T=await(await fetch('../tudien.json')).json();
+  if(ON_TU){ON=await(await fetch('../onTu.json',{cache:'no-cache'})).json();TD=window.TD=T;await TRA.dongBo()}
+  else{for(const g of H.goi){const x=await(await fetch('../ngay/data/'+g+'.json',{cache:'no-cache'})).json();for(const k in D)if(k==='td')Object.assign(D.td,x.td);else D[k].push(...x[k])}TD=window.TD=Object.assign(T,D.td)}
+ }catch(e){$('#app').textContent='Không tải được dữ liệu. Em tải lại trang nhé.';return}
  if(LOAI==='ngan')hang=D.ngan.map((x,i)=>({k:'Nghe ngắn '+(i+1),x,au:x.au,opt:x.opt,ans:x.ans,sau:()=>'<div class="lt"><p>'+boc(x.text,x.tu)+'</p></div>'+bang(x)}));
  if(LOAI==='dai')D.dai.forEach((x,g)=>{const con={n:x.qs.length};x.qs.forEach((q,i)=>hang.push({k:'Nghe dài '+(g+1)+'.'+(i+1),x,au:'../ngay/'+x.au,dau:'Đoạn '+(g+1)+' · câu '+(i+1)+'/'+x.qs.length,opt:q.opt,ans:q.ans,hoi:q.q,sau:()=>i===x.qs.length-1?'<details open class="lt"><summary>Lời thoại và từ mới</summary>'+x.text.map(p=>'<p>'+boc(p,x.tu)+'</p>').join('')+'</details>'+bang(x):''}))});
  if(LOAI==='ngan')hang.forEach(h=>h.au='../ngay/'+h.au);
  if(LOAI==='dien')hang=D.dien.map((x,i)=>({k:'Điền từ '+(i+1),x,de:x.text,opt:x.opt,ans:x.ans,dien:x.opt[ABC.indexOf(x.ans)],sau:()=>bang(x)}));
  if(LOAI==='hieu')D.hieu.forEach((x,g)=>x.qs.forEach((q,i)=>hang.push({k:'Đọc hiểu '+(g+1)+'.'+(i+1),x,de:x.doan.join('\n'),cau:q.q,opt:q.opt,ans:q.ans,sau:()=>''})));
  if(LOAI==='cau')hang=D.cau.map((x,i)=>({k:'Chọn câu '+(i+1),x,cauDien:true}));
- if(LOAI==='on'){const kho=[...new Set([...D.ngan,...D.dai].flatMap(x=>x.tu))].filter(w=>TD[w]);
-  hang=mix(kho).slice(0,10).map(w=>{const o=mix([TD[w][2],...mix([...new Set(kho.map(k=>TD[k][2]))].filter(v=>v!==TD[w][2])).slice(0,3)]);return{k:w,x:{tu:[]},de:w,opt:o,ans:ABC[o.indexOf(TD[w][2])],tron:true,giai:()=>esc(w)+' '+esc(TD[w][0])+' · '+esc(TD[w][2]),sau:()=>''}})}
- if(LOAI==='dai'||LOAI==='hieu'){}else if(LOAI!=='on')hang=mix(hang);
+ if(ON_TU){const ds=tuOn();
+  if(!ds.length){$('#dau').textContent='Ngày '+N+' · '+lichDM(H.d)+' · '+TENB;$('#app').innerHTML='<p>Chưa có từ nào cần ôn. Ở ngày học, bấm vào từ (HSK4 trở lên) để tra, từ đó sẽ vào đây.</p><a class="big" href="./'+(gv?'?gv=1':'')+'">Về lộ trình</a>';$('#tb').hidden=true;return}
+  if(LOAI==='hoc')hang=ds.map(w=>({k:w,the:true}));
+  else hang=mix(ds).map(w=>cauOn(w))}
+ if(LOAI!=='dai'&&LOAI!=='hieu'&&!ON_TU)hang=mix(hang);
  tong=hang.reduce((a,h)=>a+1,0);
  $('#dau').textContent='Ngày '+N+' · '+lichDM(H.d)+' · Bước '+K+'/'+H.b.length+' · '+TENB;hien()})();
-function thanh(){$('#tb i').style.width=dung/tong*100+'%';$('#tc').textContent='Đã đúng '+dung+'/'+tong+' câu'}
-function tiep(ok){const h=hang.shift();if(ok)dung++;else{sai.add(h.k);hang.push(h)}hien()}
-function nutTiep(ok){const b=document.createElement('button');b.className='big';b.textContent=ok?'Tiếp':'Tiếp (câu này sẽ hỏi lại)';b.onclick=()=>tiep(ok);$('#app').append(b)}
+/* từ đã tra, từ HSK4 trở lên (hoặc chưa rõ cấp), chưa làm đúng trong quiz nào */
+function tuOn(){const T=get('hsk6-tu',{});return Object.keys(T).filter(w=>!T[w].xoa&&!T[w].da&&TD[w]&&(ON[w]||TD[w][3]>=4)).sort((a,b)=>T[a].luc-T[b].luc)}
+function cauOn(w){const e=ON[w],loai=TD[w][1],chu=new Set(w);
+ const hop=k=>k!==w&&TD[k]&&![...k].some(c=>chu.has(c))&&TD[k][2]!==TD[w][2]&&!(e&&e[0].includes(k));
+ let nhieu=e&&e[3].length===3?e[3]:[];
+ if(!nhieu.length){const kho=mix(Object.keys(ON).filter(k=>hop(k)&&TD[k][1]===loai));nhieu=[...kho.filter(k=>k.length===w.length),...kho.filter(k=>k.length!==w.length)].slice(0,3)}
+ const o=mix([w,...nhieu]),an=()=>'<b>'+esc(w)+'</b> '+esc(TD[w][0])+' · '+esc(TD[w][2]);
+ return{k:w,x:{tu:[]},de:e?e[0]:'“'+w+'” nghĩa là gì?',opt:e?o:mix([TD[w][2],...mix(Object.keys(ON).filter(hop)).slice(0,3).map(k=>TD[k][2])]),tron:true,mot:true,
+  get ans(){return ABC[this.opt.indexOf(e?w:TD[w][2])]},giai:an,sau:()=>e?'<p class="m">'+esc(e[1])+'</p><p>'+esc(e[2])+'</p>':''}}
+function the(h){const w=h.k,e=ON[w];$('#app').innerHTML='<div class="q" style="text-align:center"><div style="font-size:44px">'+esc(w)+'</div><div>'+esc(TD[w][0])+'</div><div>'+esc(TD[w][2])+'</div></div>'+
+ (e?'<div class="q">'+boc(e[0].replace('____',w))+'<div class="m">'+esc(e[1])+'</div><div style="font-size:16px">'+esc(e[2])+'</div></div>':'')+'<button class="big">Từ tiếp theo</button>';
+ $('#app').querySelector('.big').onclick=()=>tiep(true)}
+function thanh(){$('#tb i').style.width=(LOAI==='quiz'?tong-hang.length:dung)/tong*100+'%';$('#tc').textContent=LOAI==='quiz'?'Câu '+Math.min(tong-hang.length+1,tong)+'/'+tong+' · đúng '+dung+' · cần trên 60% để đạt':LOAI==='hoc'?'Đã học '+dung+'/'+tong+' từ':'Đã đúng '+dung+'/'+tong+' câu'}
+function tiep(ok){const h=hang.shift();if(ok){dung++;if(h.mot)dungTu.push(h.k)}else{sai.add(h.k);if(!h.mot)hang.push(h)}hien()}
+function nutTiep(ok){const b=document.createElement('button');b.className='big';b.textContent=ok||LOAI==='quiz'?'Tiếp':'Tiếp (câu này sẽ hỏi lại)';b.onclick=()=>tiep(ok);$('#app').append(b)}
 function hien(){thanh();scrollTo(0,0);$('#app').className='hl';if(!hang.length)return het();const h=hang[0];
  if(h.cauDien)return doan(h.x);
+ if(h.the)return the(h);
  const cu=$('#app audio'),choi=cu&&!cu.paused;
  $('#app').innerHTML=(h.dau?'<div class="m">'+h.dau+'</div>':'')+(h.au?'<audio controls preload="auto" src="'+h.au+'"></audio>':'')+(h.de?'<div class="q" id="de">'+boc(h.de)+'</div>':'')+(h.cau?'<div class="q">'+boc(h.cau)+'</div>':'')+
   '<div class="o">'+h.opt.map((o,i)=>'<button data-o="'+ABC[i]+'">'+(h.tron?'':'<b>'+ABC[i]+'</b> ')+boc(o)+'</button>').join('')+'</div><div role="status" id="gt"></div>';
@@ -50,9 +69,11 @@ function doan(x){const so=Object.keys(x.ans);
  $('#kt').onclick=()=>{const s=[...$('#app').querySelectorAll('select')];if(s.some(e=>!e.value)){$('#gt').textContent='Em điền hết chỗ trống đã nhé.';return}
   let ok=true;s.forEach(e=>{const d=e.value===x.ans[e.dataset.q];ok=ok&&d;e.classList.add(d?'ok':'bad');e.disabled=true});$('#kt').remove();
   $('#gt').innerHTML=ok?'<b>✓ Đúng hết</b>':'<b>✗ Đáp án:</b> '+so.map(q=>'（'+q+'）'+x.ans[q]).join(' ');nutTiep(ok)}}
-function het(){const slug='ngay-'+String(N).padStart(2,'0'),s=get('hsk6-lotrinh',{});s[slug]=[...new Set([...(s[slug]||[]),LOAI])];put('hsk6-lotrinh',s);put('hsk-ngay',[...new Set([...get('hsk-ngay',[]),new Date(Date.now()+7*36e5).toISOString().slice(0,10)])]);
+function het(){const dat=LOAI!=='quiz'||dung/tong>0.6,slug='ngay-'+String(N).padStart(2,'0'),s=get('hsk6-lotrinh',{});if(dat){s[slug]=[...new Set([...(s[slug]||[]),LOAI])];put('hsk6-lotrinh',s)}
+ if(LOAI==='quiz'&&dat)dungTu.forEach(w=>TRA.ghiTu(w,t=>t.da=true));put('hsk-ngay',[...new Set([...get('hsk-ngay',[]),new Date(Date.now()+7*36e5).toISOString().slice(0,10)])]);
  const dau=tong-sai.size,x=lichXong(N),sau=H.b.findIndex((b,j)=>j+1>K&&!x.includes(j+1))+1||H.b.findIndex((b,j)=>!x.includes(j+1))+1;
- $('#app').innerHTML='<h2>Xong bước '+K+'!</h2><p id="kq">Đúng ngay lần đầu: '+dau+'/'+tong+' câu.</p>'+(sau?'<a class="big" href="'+lichHref(N,sau,GV)+'">Sang bước '+sau+': '+H.b[sau-1][1]+'</a>':N<LICH.length?'<a class="big" href="./?ngay='+(N+1)+GV+'">Xong ngày '+N+'! Sang ngày '+(N+1)+'</a>':'')+'<a class="big" href="./'+(gv?'?gv=1':'')+'">Về lộ trình</a>';
+ $('#app').innerHTML=(LOAI==='hoc'?'<h2>Học xong '+tong+' từ!</h2><p id="kq">Giờ làm quiz để kiểm tra nhé.</p>':LOAI==='quiz'?'<h2>'+(dat?'Đạt! 🎉':'Chưa đạt')+'</h2><p id="kq">Đúng '+dung+'/'+tong+' câu ('+Math.round(dung/tong*100)+'%). Cần trên 60%.'+(dat?' Từ làm đúng được đánh dấu đã thuộc, từ sai sẽ ôn lại lần sau.':'')+'</p>'+(dat?'':'<a class="big" href="ngay.html?n='+N+'&buoc='+K+GV+'">Làm lại quiz</a>'):'<h2>Xong bước '+K+'!</h2><p id="kq">Đúng ngay lần đầu: '+dau+'/'+tong+' câu.</p>')+(!dat?'':sau?'<a class="big" href="'+lichHref(N,sau,GV)+'">Sang bước '+sau+': '+H.b[sau-1][1]+'</a>':N<LICH.length?'<a class="big" href="./?ngay='+(N+1)+GV+'">Xong ngày '+N+'! Sang ngày '+(N+1)+'</a>':'')+'<a class="big" href="./'+(gv?'?gv=1':'')+'">Về lộ trình</a>';
+ if(LOAI==='hoc')return;
  const ten=()=>$('#nm').value.trim(),gui=async()=>{put('hsk6-baitap:ten',ten());if(!ENDPOINT||gv)return;const q=get('hsk6-baitap:cho',[]);
   q.push({name:ten(),bai:'HSK6 · Ngày '+N+' · '+TENB+' (lộ trình)',s:dau,t:tong,N:'—',T:'—',V:sai.size?[...sai].join(' '):'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk6-baitap:cho',q);
   try{while(q.length){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});if((await r.text()).trim()!=='ok')break;q.shift();put('hsk6-baitap:cho',q)}}catch(e){}};

@@ -91,5 +91,5 @@ function gan(v,cho,sel){vung=v;chon=sel;
  thanh.querySelector('.so').onclick=onTu;
  let h;new MutationObserver(()=>{clearTimeout(h);h=setTimeout(ve,80)}).observe(v,{childList:true,subtree:true,characterData:true});
  dem();ap();dongBo()}
-window.TRA={boc,cat,gan};
+window.TRA={boc,cat,gan,dongBo,ghiTu};
 })();
