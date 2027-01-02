@@ -31,7 +31,8 @@ const ON_TU=LOAI==='hoc'||LOAI==='quiz';let ON={};
  if(LOAI==='hieu')D.hieu.forEach((x,g)=>x.qs.forEach((q,i)=>hang.push({k:'Đọc hiểu '+(g+1)+'.'+(i+1),x,de:x.doan.join('\n'),cau:q.q,opt:q.opt,ans:q.ans,sau:()=>''})));
  if(LOAI==='cau')hang=D.cau.map((x,i)=>({k:'Chọn câu '+(i+1),x,cauDien:true}));
  if(ON_TU){const ds=tuOn();
-  if(!ds.length){$('#dau').textContent='Ngày '+N+' · '+lichDM(H.d)+' · '+TENB;$('#app').innerHTML='<p>Chưa có từ nào cần ôn. Ở ngày học, bấm vào từ (HSK4 trở lên) để tra, từ đó sẽ vào đây.</p><a class="big" href="./'+(gv?'?gv=1':'')+'">Về lộ trình</a>';$('#tb').hidden=true;return}
+  if(!ds.length){if(H.d<=new Date(Date.now()+7*36e5).toISOString().slice(0,10)&&!gv){const s=get('hsk6-lotrinh',{}),key='ngay-'+String(N).padStart(2,'0');s[key]=[...new Set([...(s[key]||[]),LOAI])];localStorage.setItem('hsk6-lotrinh',JSON.stringify(s))}
+  $('#dau').textContent='Ngày '+N+' · '+lichDM(H.d)+' · '+TENB;$('#app').innerHTML='<p>Chưa có từ nào cần ôn. Ở ngày học, bấm vào từ (HSK4 trở lên) để tra, từ đó sẽ vào đây.</p><a class="big" href="./'+(gv?'?gv=1':'')+'">Về lộ trình</a>';$('#tb').hidden=true;return}
   if(LOAI==='hoc')hang=ds.map(w=>({k:w,the:true}));
   else hang=mix(ds).map(w=>cauOn(w))}
  if(LOAI!=='dai'&&LOAI!=='hieu'&&!ON_TU)hang=mix(hang);
