@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HSK6 · Nhiệm vụ ngày</title>
+<style>:root{--c:#1f3a5f;--cl:#eef2f7;--line:#d5dce5}body{margin:0;font-family:'American Typewriter','Yuanti SC',serif;color:#1d2430;background:#fff;line-height:1.5}main{max-width:640px;margin:auto;padding:14px}
+button,input,select{font:inherit;color:inherit;border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;min-height:46px;cursor:pointer}input{width:100%;box-sizing:border-box}
+.q{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;font-size:21px;white-space:pre-line}.o{display:grid;gap:8px;margin:10px 0}.o button{text-align:left;font-size:20px}
+.ok{border-color:#1d7a45!important;background:#e2f3e8!important}.bad{border-color:#b3362a!important;background:#fbe6e3!important}.big{display:block;width:100%;box-sizing:border-box;background:var(--c);color:#fff;border:0;border-radius:10px;padding:12px;margin:10px 0;text-align:center;text-decoration:none}
+.m{font-size:14px;color:#5d6877}#tb{height:10px;background:var(--cl);border-radius:5px;margin:8px 0}#tb i{display:block;height:10px;background:var(--c);border-radius:5px;width:0}select{min-height:40px;padding:4px;font-size:18px}audio{width:100%;margin:6px 0}.lt p{margin:6px 0;font-size:18px}.tu{font-size:15px;border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}.tu b{font-size:18px}.hl .q u{font-weight:bold}</style></head>
+<body><main><a id="ve" href="./">‹ Lộ trình</a><p><label>Họ tên<input id="nm" autocomplete="name"></label></p><div class="m" id="dau"></div><div id="tb"><i></i></div><div class="m" id="tc"></div><div id="app">Đang tải…</div></main><script src="../ngay/tra.js"></script><script src="lich.js"></script><script>
+const P=new URLSearchParams(location.search),N=Math.min(Math.max(+P.get('n')||1,1),LICH.length),gv=P.get('gv')==='1',GV=gv?'&gv=1':'';
+const H=LICH[N-1],K=+P.get('buoc')||H.b.findIndex(x=>x[0]!=='bai')+1,[LOAI,TENB]=H.b[K-1]||[];
+if(!LOAI||LOAI==='bai')location.replace(lichHref(N,K,GV));
+const $=s=>document.querySelector(s),get=(k,m)=>{try{return JSON.parse(localStorage.getItem(k))||m}catch(e){return m}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])),ABC='ABCDE';
+const ENDPOINT=location.hostname.endsWith('.github.io')?'https://script.google.com/macros/s/AKfycbzbh7gYDL1cCdJU1wxbrKD1mPB0SZRvmGX1LXcBZe564gYRuixV9ADWBxXTAGxYEP0/exec':'';
+if(gv)$('#ve').href='./?gv=1';
+$('#nm').value=(get('solo:hs',null)||{}).name||get('hsk6-baitap:ten','');
+let hang=[],tong=0,dung=0,sai=new Set(),TD={};
+TRA.gan($('#app'),$('#app'),'.q,#gt,.o button,.lt p,.tu div');
+const boc=(s,tu)=>TRA.boc(Array.isArray(s)?s.join('　'):s,tu||[]);
+const bang=x=>x.tu.filter(w=>TD[w]).length?'<div class="tu">'+x.tu.filter(w=>TD[w]).map(w=>'<div><b>'+esc(w)+'</b> '+esc(TD[w][0])+' · '+esc(TD[w][2])+'</div>').join('')+'</div>':'';
+(async()=>{let D,T={};try{D=await(await fetch('../ngay/data/'+N+'.json',{cache:'no-cache'})).json();T=await(await fetch('../tudien.json')).json()}catch(e){if(!D){$('#app').textContent='Không tải được dữ liệu. Em tải lại trang nhé.';return}}
+ TD=window.TD=Object.assign(T,D.td);
+ if(LOAI==='ngan')hang=D.ngan.map((x,i)=>({k:'Nghe ngắn '+(i+1),x,au:x.au,opt:x.opt,ans:x.ans,sau:()=>'<div class="lt"><p>'+boc(x.text,x.tu)+'</p></div>'+bang(x)}));
+ if(LOAI==='dai')D.dai.forEach((x,g)=>{const con={n:x.qs.length};x.qs.forEach((q,i)=>hang.push({k:'Nghe dài '+(g+1)+'.'+(i+1),x,au:'../ngay/'+x.au,dau:'Đoạn '+(g+1)+' · câu '+(i+1)+'/'+x.qs.length,opt:q.opt,ans:q.ans,hoi:q.q,sau:()=>i===x.qs.length-1?'<details open class="lt"><summary>Lời thoại và từ mới</summary>'+x.text.map(p=>'<p>'+boc(p,x.tu)+'</p>').join('')+'</details>'+bang(x):''}))});
+ if(LOAI==='ngan')hang.forEach(h=>h.au='../ngay/'+h.au);
+ if(LOAI==='dien')hang=D.dien.map((x,i)=>({k:'Điền từ '+(i+1),x,de:x.text,opt:x.opt,ans:x.ans,dien:x.opt[ABC.indexOf(x.ans)],sau:()=>bang(x)}));
+ if(LOAI==='hieu')D.hieu.forEach((x,g)=>x.qs.forEach((q,i)=>hang.push({k:'Đọc hiểu '+(g+1)+'.'+(i+1),x,de:x.doan.join('\n'),cau:q.q,opt:q.opt,ans:q.ans,sau:()=>''})));
+ if(LOAI==='cau')hang=D.cau.map((x,i)=>({k:'Chọn câu '+(i+1),x,cauDien:true}));
+ if(LOAI==='on'){const kho=[...new Set([...D.ngan,...D.dai].flatMap(x=>x.tu))].filter(w=>TD[w]);
+  hang=mix(kho).slice(0,10).map(w=>{const o=mix([TD[w][2],...mix([...new Set(kho.map(k=>TD[k][2]))].filter(v=>v!==TD[w][2])).slice(0,3)]);return{k:w,x:{tu:[]},de:w,opt:o,ans:ABC[o.indexOf(TD[w][2])],tron:true,giai:()=>esc(w)+' '+esc(TD[w][0])+' · '+esc(TD[w][2]),sau:()=>''}})}
+ if(LOAI==='dai'||LOAI==='hieu'){}else if(LOAI!=='on')hang=mix(hang);
+ tong=hang.reduce((a,h)=>a+1,0);
+ $('#dau').textContent='Ngày '+N+' · '+lichDM(H.d)+' · Bước '+K+'/'+H.b.length+' · '+TENB;hien()})();
+function thanh(){$('#tb i').style.width=dung/tong*100+'%';$('#tc').textContent='Đã đúng '+dung+'/'+tong+' câu'}
+function tiep(ok){const h=hang.shift();if(ok)dung++;else{sai.add(h.k);hang.push(h)}hien()}
+function nutTiep(ok){const b=document.createElement('button');b.className='big';b.textContent=ok?'Tiếp':'Tiếp (câu này sẽ hỏi lại)';b.onclick=()=>tiep(ok);$('#app').append(b)}
+function hien(){thanh();scrollTo(0,0);$('#app').className='hl';if(!hang.length)return het();const h=hang[0];
+ if(h.cauDien)return doan(h.x);
+ const cu=$('#app audio'),choi=cu&&!cu.paused;
+ $('#app').innerHTML=(h.dau?'<div class="m">'+h.dau+'</div>':'')+(h.au?'<audio controls preload="auto" src="'+h.au+'"></audio>':'')+(h.de?'<div class="q" id="de">'+boc(h.de)+'</div>':'')+(h.cau?'<div class="q">'+boc(h.cau)+'</div>':'')+
+  '<div class="o">'+h.opt.map((o,i)=>'<button data-o="'+ABC[i]+'">'+(h.tron?'':'<b>'+ABC[i]+'</b> ')+boc(o)+'</button>').join('')+'</div><div role="status" id="gt"></div>';
+ /* cùng đoạn nghe thì giữ nguyên trình phát (đang nghe tới đâu vẫn ở đó) */
+ if(cu&&cu.getAttribute('src')===h.au){$('#app audio').replaceWith(cu);if(choi)cu.play().catch(()=>{})}
+ $('#app').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(b.dataset.xong||String(getSelection()))return;const l=b.dataset.o,ok=l===h.ans;
+  $('#app').querySelectorAll('[data-o]').forEach((y,i)=>{y.dataset.xong=1;y.setAttribute('aria-disabled',true);if(y.dataset.o===h.ans)y.classList.add('ok');if(!h.tron)y.innerHTML='<b>'+ABC[i]+'</b> '+boc(h.opt[i],h.x.tu)});if(!ok)b.classList.add('bad');
+  if(h.dien){let i=0;$('#de').innerHTML=h.de.split('＿＿').map((p,k)=>(k?'<u>'+boc(h.dien[i++]||'',h.x.tu)+'</u>':'')+boc(p,h.x.tu)).join('')}
+  $('#gt').innerHTML='<b>'+(ok?'✓ Đúng':'✗ Chưa đúng')+'</b>'+(h.giai?' · '+h.giai():' · đáp án '+h.ans)+(h.hoi?'<p class="m">'+boc(h.hoi,h.x.tu)+'</p>':'')+h.sau();nutTiep(ok)})}
+function doan(x){const so=Object.keys(x.ans);
+ $('#app').innerHTML='<p class="m">Chọn câu điền vào chỗ trống.</p><div class="q">'+x.doan.map(p=>boc(p,x.tu)).join('\n')+'</div><div class="lt">'+x.opt.map((o,i)=>'<p><b>'+ABC[i]+'</b> '+boc(o,x.tu)+'</p>').join('')+'</div>'+so.map(q=>'<label>（'+q+'） <select data-q="'+q+'"><option value="">—</option>'+[...ABC].map(c=>'<option>'+c+'</option>').join('')+'</select></label> ').join('')+'<div role="status" id="gt"></div><button class="big" id="kt">Kiểm tra</button>';
+ $('#kt').onclick=()=>{const s=[...$('#app').querySelectorAll('select')];if(s.some(e=>!e.value)){$('#gt').textContent='Em điền hết chỗ trống đã nhé.';return}
+  let ok=true;s.forEach(e=>{const d=e.value===x.ans[e.dataset.q];ok=ok&&d;e.classList.add(d?'ok':'bad');e.disabled=true});$('#kt').remove();
+  $('#gt').innerHTML=ok?'<b>✓ Đúng hết</b>':'<b>✗ Đáp án:</b> '+so.map(q=>'（'+q+'）'+x.ans[q]).join(' ');nutTiep(ok)}}
+function het(){const slug='ngay-'+String(N).padStart(2,'0'),s=get('hsk6-lotrinh',{});s[slug]=[...new Set([...(s[slug]||[]),LOAI])];put('hsk6-lotrinh',s);put('hsk-ngay',[...new Set([...get('hsk-ngay',[]),new Date(Date.now()+7*36e5).toISOString().slice(0,10)])]);
+ const dau=tong-sai.size,x=lichXong(N),sau=H.b.findIndex((b,j)=>j+1>K&&!x.includes(j+1))+1||H.b.findIndex((b,j)=>!x.includes(j+1))+1;
+ $('#app').innerHTML='<h2>Xong bước '+K+'!</h2><p id="kq">Đúng ngay lần đầu: '+dau+'/'+tong+' câu.</p>'+(sau?'<a class="big" href="'+lichHref(N,sau,GV)+'">Sang bước '+sau+': '+H.b[sau-1][1]+'</a>':N<LICH.length?'<a class="big" href="./?ngay='+(N+1)+GV+'">Xong ngày '+N+'! Sang ngày '+(N+1)+'</a>':'')+'<a class="big" href="./'+(gv?'?gv=1':'')+'">Về lộ trình</a>';
+ const ten=()=>$('#nm').value.trim(),gui=async()=>{put('hsk6-baitap:ten',ten());if(!ENDPOINT||gv)return;const q=get('hsk6-baitap:cho',[]);
+  q.push({name:ten(),bai:'HSK6 · Ngày '+N+' · '+TENB+' (lộ trình)',s:dau,t:tong,N:'—',T:'—',V:sai.size?[...sai].join(' '):'—',streak:0,d7:0,done:1,at:new Date().toISOString(),day:new Date(Date.now()+7*36e5).toISOString().slice(0,10)});put('hsk6-baitap:cho',q);
+  try{while(q.length){const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q[0])});if((await r.text()).trim()!=='ok')break;q.shift();put('hsk6-baitap:cho',q)}}catch(e){}};
+ if(ten())gui();else{const b=document.createElement('button');b.className='big';b.textContent='Nhập họ tên ở trên rồi bấm để gửi điểm cho cô';$('#kq').after(b);b.onclick=()=>{if(!ten())return $('#nm').focus();b.remove();gui()}}}
+</script><script src="khung-ngay.js"></script></body></html>
