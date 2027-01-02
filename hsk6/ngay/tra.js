@@ -26,14 +26,14 @@ function khoang(v,a,b){const w=document.createTreeWalker(v,NodeFilter.SHOW_TEXT)
 function ve(){if(!window.CSS||!CSS.highlights)return;
  const ds=Object.fromEntries(Object.keys(MAU).map(k=>[k,[]])),S=get('hsk6-hl',{}),tu=get('hsk6-tu',{}),da=[];
  doan().forEach(v=>{const s=v.textContent;(S[bam(s)]||[]).forEach(([a,b,m])=>{const r=khoang(v,a,b);if(r&&ds[m])ds[m].push(r)});
-  if(CC.tra)Object.keys(tu).forEach(w=>{for(let i=s.indexOf(w);i>=0;i=s.indexOf(w,i+w.length)){const r=khoang(v,i,i+w.length);if(r)da.push(r)}})});
+  if(CC.tra)Object.keys(tu).filter(w=>w.length>1&&!tu[w].xoa).forEach(w=>{for(let i=s.indexOf(w);i>=0;i=s.indexOf(w,i+w.length)){const r=khoang(v,i,i+w.length);if(r)da.push(r)}})});
  for(const k in ds)CSS.highlights.set('hl-'+k,new Highlight(...ds[k]));CSS.highlights.set('datra',new Highlight(...da))}
 function dongHop(){if(hop)hop.hidden=true}
 function hien(words){const d=D(),a=words.filter(w=>d[w]);if(!a.length)return dongHop();
  if(!hop){hop=document.createElement('div');hop.id='hop';hop.setAttribute('role','status');document.body.append(hop)}
  hop.innerHTML='<button aria-label="Đóng">✕</button>'+a.map(w=>{const e=d[w];return '<b>'+esc(w)+'</b><i>'+esc(e[0])+(e[1]?' · '+esc(POS[e[1]]||e[1]):'')+'</i><p>'+esc(e[2])+'</p>'}).join('');
  hop.querySelector('button').onclick=dongHop;hop.hidden=false;
- const tu=get('hsk6-tu',{});a.filter(w=>w.length>1).forEach(w=>tu[w]={py:d[w][0],vi:d[w][2],luc:Date.now()});put('hsk6-tu',tu);dem();ve()}
+ const tu=get('hsk6-tu',{});a.forEach(w=>tu[w]={py:d[w][0],vi:d[w][2],luc:Date.now(),sua:Date.now()});put('hsk6-tu',tu);dem();ve();henDB()}
 const diem=(x,y)=>{if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p&&[p.offsetNode,p.offset]}const r=document.caretRangeFromPoint&&document.caretRangeFromPoint(x,y);return r&&[r.startContainer,r.startOffset]};
 const trong=(r,x,y)=>r&&[...r.getClientRects()].some(h=>x>=h.left-1&&x<=h.right+1&&y>=h.top-1&&y<=h.bottom+1);
 const chuaDoan=node=>{const e=node&&(node.nodeType===1?node:node.parentElement);return e&&doan().find(v=>v.contains(e))};
@@ -55,15 +55,29 @@ document.addEventListener('click',e=>{
  const bt=e.target.closest('button');if(bt&&!bt.dataset.xong)return dongHop();if(!CC.tra)return;
  const t=tai(e.clientX,e.clientY);if(!t||!/[\u4e00-\u9fff]/.test(t.s[t.j]))return dongHop();
  let i=0;for(const w of cat(t.s)){if(t.j<i+w.length)return hien([w]);i+=w.length}});
-function dem(){if(!thanh)return;const n=Object.keys(get('hsk6-tu',{})).length;thanh.querySelector('.so').textContent='📒 Từ đã tra ('+n+')'}
-function onTu(){const T=get('hsk6-tu',{});let hang=Object.entries(T).filter(x=>!x[1].da).sort((a,b)=>a[1].luc-b[1].luc);if(!hang.length)hang=Object.entries(T);if(!hang.length)return;
+/* đồng bộ theo mã học sinh (chọn tên ở trang chủ) qua máy chủ Sổ lỗi */
+const MAY='https://script.google.com/macros/s/AKfycbyBiuD6xE6GYRegU7PoJ6f-_QJmttO9fmXz6sa2krrSoIINKxfi2r2AGIrvmtv-uTm0/exec';
+const song=()=>Object.entries(get('hsk6-tu',{})).filter(x=>!x[1].xoa);
+let tt='',henG;
+const ma=()=>(get('solo:hs',null)||{}).code;
+async function dongBo(){const code=ma();if(!code)return;
+ try{const r=await(await fetch(MAY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'tu',code,tu:get('hsk6-tu',{})})})).json();
+  if(!r.ok||!r.tu)throw 0;const T=get('hsk6-tu',{});
+  for(const w in r.tu)if(!T[w]||r.tu[w].sua>(T[w].sua||0))T[w]=r.tu[w];
+  put('hsk6-tu',T);tt='ok';dem();ve()}catch(e){tt='loi'}}
+const henDB=()=>{clearTimeout(henG);henG=setTimeout(dongBo,2500)};
+const ghiTu=(w,f)=>{const t=get('hsk6-tu',{});if(t[w]){f(t[w]);t[w].sua=Date.now();put('hsk6-tu',t);henDB()}};
+const chuThich=()=>!ma()?'Chưa đồng bộ: <a href="../../?gv=0">chọn tên của em</a> để xem trên máy khác.':tt==='ok'?'✓ Đã đồng bộ giữa các máy':'Chưa đồng bộ được, danh sách vẫn lưu trên máy này.';
+document.addEventListener('visibilitychange',()=>{if(vung)dongBo()});
+function dem(){if(!thanh)return;const n=song().length;thanh.querySelector('.so').textContent='📒 Từ đã tra ('+n+')'}
+async function onTu(){await dongBo();const T=song();let hang=T.filter(x=>!x[1].da).sort((a,b)=>a[1].luc-b[1].luc);if(!hang.length)hang=T;
  let lat=false;const phu=document.createElement('div');phu.className='phu';const g=document.createElement('div');g.className='goi';phu.append(g);document.body.append(phu);
  const dong=()=>{phu.remove();dem();ve()};
- const ve1=()=>{if(!hang.length){g.innerHTML='<p>🌳 Ôn xong rồi!</p><button>Đóng</button>';g.querySelector('button').onclick=dong;return}
-  const [w,x]=hang[0];g.innerHTML='<div>Còn '+hang.length+' từ</div><button class="the"><b>'+esc(w)+'</b>'+(lat?esc(x.py)+'<br>'+esc(x.vi):'Chạm để xem nghĩa')+'</button><div class="hang"><button>Chưa nhớ</button><button>Nhớ rồi ✓</button></div><div class="hang"><button>Bỏ từ này</button><button>Để sau</button></div>';
+ const ve1=()=>{if(!hang.length){g.innerHTML='<p>'+(T.length?'🌳 Ôn xong rồi!':'Chưa có từ nào. Bấm vào một từ để tra.')+'</p><p><small>'+chuThich()+'</small></p><button>Đóng</button>';g.querySelector('button').onclick=dong;return}
+  const [w,x]=hang[0];g.innerHTML='<div>Còn '+hang.length+' từ</div><button class="the"><b>'+esc(w)+'</b>'+(lat?esc(x.py)+'<br>'+esc(x.vi):'Chạm để xem nghĩa')+'</button><div class="hang"><button>Chưa nhớ</button><button>Nhớ rồi ✓</button></div><div class="hang"><button>Bỏ từ này</button><button>Để sau</button></div><p><small>'+chuThich()+'</small></p>';
   const b=g.querySelectorAll('button');b[0].onclick=()=>{lat=!lat;ve1()};
-  const tiep=nho=>{const m=hang.shift(),t=get('hsk6-tu',{});if(t[w]){t[w].da=nho;put('hsk6-tu',t)}if(!nho)hang.push(m);lat=false;ve1()};
-  b[1].onclick=()=>tiep(false);b[2].onclick=()=>tiep(true);b[3].onclick=()=>{const t=get('hsk6-tu',{});delete t[w];put('hsk6-tu',t);hang.shift();lat=false;ve1()};b[4].onclick=dong};
+  const tiep=nho=>{const m=hang.shift();ghiTu(w,t=>t.da=nho);if(!nho)hang.push(m);lat=false;ve1()};
+  b[1].onclick=()=>tiep(false);b[2].onclick=()=>tiep(true);b[3].onclick=()=>{ghiTu(w,t=>t.xoa=true);hang.shift();lat=false;ve1()};b[4].onclick=dong};
  ve1()}
 function ap(){put('hsk6-cc',CC);if(!CC.tra)dongHop();if(!thanh)return;
  thanh.querySelectorAll('[role=switch]').forEach(b=>b.setAttribute('aria-checked',!!CC[b.dataset.k]));
@@ -76,6 +90,6 @@ function gan(v,cho,sel){vung=v;chon=sel;
  thanh.querySelectorAll('.cham').forEach(b=>b.onclick=()=>{CC.mau=b.dataset.m;ap()});
  thanh.querySelector('.so').onclick=onTu;
  let h;new MutationObserver(()=>{clearTimeout(h);h=setTimeout(ve,80)}).observe(v,{childList:true,subtree:true,characterData:true});
- dem();ap()}
+ dem();ap();dongBo()}
 window.TRA={boc,cat,gan};
 })();
