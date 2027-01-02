@@ -5,7 +5,7 @@ const doc=(k,m)=>{try{return JSON.parse(localStorage.getItem(k))||m}catch(e){ret
 const ghi=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 if(qs.get('gv')==='1')ghi('hsk_gv',1);if(qs.get('gv')==='0')ghi('hsk_gv',0);
 if(!SOLOI_URL||doc('hsk_gv',0))return;
-const ve=/^hsk[1-6]\/(lo-trinh\/|thi\/|#[\w-]*)?$/.test(qs.get('ve')||'')?qs.get('ve'):'';   // bài em đang mở dở
+const ve=/^hsk[1-6]\/(lo-trinh\/|thi\/|ngay\/|#[\w-]*)?$/.test(qs.get('ve')||'')?qs.get('ve'):'';   // bài em đang mở dở
 const caps=h=>{const m=h&&/^HSK([1-6]{1,2})_/.exec(h.code);return m?m[1].split(''):[]};
 const muc=[...document.querySelectorAll('details.cap')],wrap=document.querySelector('main');
 const css=document.createElement('style');
